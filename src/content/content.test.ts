@@ -82,3 +82,98 @@ describe('nội dung theo GDD', () => {
     expect(rankOf(1299)).toBe('C')
   })
 })
+
+// ---------- Văn phong GDD 4 "Quy chuẩn văn phong" ----------
+import { BULLETINS, BOX_COLS, BOX_ITEMS, BOX_ROWS, RUMORS, STATION_PINS } from './ch2'
+import { DOCS_1956_A, DOCS_1956_B, DOCS_1961_1973, RULES_1956, RULES_1961_1973, isValid } from './ch3'
+import { LEGAL_MILESTONES, ISLAND_TASKS } from './ch4'
+import { LEGS, MAP_1838, OLD_MAP, SAFE_DEPTH, WESTERN_RECORDS } from './ch1Voyage'
+import { NOTES, ORDER_LINES } from './ch1Island'
+import { COMPASS } from './intro'
+import { APPRAISAL } from './outro'
+
+const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length
+const sentences = (s: string) => s.split(/[.!?…]+/).filter((x) => x.trim().length > 0).length
+
+describe('văn phong và độ dài chữ (GDD 4, 5)', () => {
+  it('mỗi lời dẫn, câu báo sai, gợi ý, trang nhật ký tối đa 40 từ', () => {
+    const lines = [
+      ...SCENES.map((s) => s.diary.text),
+      ...ALL_ACTIVITIES.flatMap((a) => [a.line, a.fail, ...a.hints]),
+      ...ORDER_LINES,
+      ...ISLAND_TASKS.map((t) => t.line),
+      ...RUMORS.flatMap((r) => [r.claim, r.reply]),
+      ...LEGS.map((l) => l.line),
+    ]
+    for (const l of lines) expect(words(l), l).toBeLessThanOrEqual(40)
+  })
+
+  it('hoạt động có thao tác đều có lời dẫn, câu báo sai và 2 cấp gợi ý', () => {
+    for (const a of ALL_ACTIVITIES.filter((x) => x.kind === 'play')) {
+      expect(a.line, a.id).toBeTruthy()
+      expect(a.fail, a.id).toBeTruthy()
+      expect(a.hints.every(Boolean), a.id).toBe(true)
+      expect(sentences(a.fail), a.id).toBeLessThanOrEqual(2)
+    }
+  })
+
+  it('mỗi Thẻ Di Sản 50–80 chữ, có nguồn; thẻ hư cấu ghi rõ trong lời giải thích', () => {
+    for (const c of CARDS) {
+      expect(words(c.text), `thẻ ${c.id}`).toBeGreaterThanOrEqual(50)
+      expect(words(c.text), `thẻ ${c.id}`).toBeLessThanOrEqual(80)
+      expect(c.source).not.toMatch(/TODO/)
+      if (c.fictionNote) expect(c.text, `thẻ ${c.id}`).toMatch(/hư cấu/)
+    }
+  })
+
+  it('thẻ phản biện tối đa 40 từ, giải thích tối đa 2 câu', () => {
+    for (const r of FORUM_ROUNDS)
+      for (const o of r.options) {
+        expect(words(o.text), o.id).toBeLessThanOrEqual(40)
+        if (o.why) expect(sentences(o.why), o.id).toBeLessThanOrEqual(2)
+      }
+  })
+
+  it('ghi chép trên đảo mở đúng thẻ của Chương 1', () => {
+    for (const n of Object.values(NOTES)) if (n.card) expect(sceneDef('ch1').cards).toContain(n.card)
+  })
+})
+
+describe('dữ liệu mini-game nhất quán', () => {
+  it('mỗi bộ kéo-thả: ô nào cũng nhận một vật có thật, không hai ô chung một vật', () => {
+    for (const set of [COMPASS, OLD_MAP, WESTERN_RECORDS, MAP_1838, STATION_PINS, LEGAL_MILESTONES]) {
+      const ids = set.items.map((i) => i.id)
+      for (const s of set.slots) expect(ids, set.id).toContain(s.accepts)
+      expect(new Set(set.slots.map((s) => s.accepts)).size, set.id).toBe(set.slots.length)
+    }
+  })
+
+  it('mỗi chặng hải trình có đúng một luồng an toàn', () => {
+    for (const l of LEGS) expect(l.channels.filter((c) => c.depth >= SAFE_DEPTH), l.title).toHaveLength(1)
+  })
+
+  it('hộp chống nước xếp vừa đủ 4 giấy tờ cho 4 tin đồn', () => {
+    const evidence = BOX_ITEMS.filter((i) => i.evidence)
+    expect(RUMORS.map((r) => r.evidence).sort()).toEqual(evidence.map((e) => e.id).sort())
+    expect(evidence.reduce((t, i) => t + i.w, 0)).toBeLessThanOrEqual(BOX_COLS * BOX_ROWS)
+  })
+
+  it('bản tin bão: đáp án nằm trong các lựa chọn', () => {
+    for (const b of BULLETINS) expect(b.options).toContain(b.answer)
+  })
+
+  it('băng chuyền: giấy giả đúng là không hợp lệ, giấy thật hợp lệ; mỗi nhịp có giả lẫn thật', () => {
+    for (const [docs, rules] of [
+      [DOCS_1956_A, RULES_1956],
+      [DOCS_1956_B, RULES_1956],
+      [DOCS_1961_1973, RULES_1961_1973],
+    ] as const) {
+      for (const doc of docs) expect(isValid(doc, rules), doc.id).toBe(!doc.fake)
+      expect(docs.some((x) => x.fake) && docs.some((x) => !x.fake)).toBe(true)
+    }
+  })
+
+  it('Góc Giám Định có cả sự thật lẫn hư cấu', () => {
+    expect(APPRAISAL.some((a) => a.fact) && APPRAISAL.some((a) => !a.fact)).toBe(true)
+  })
+})

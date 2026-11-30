@@ -1,13 +1,12 @@
 // Trạng thái riêng của Chương 1, hoạt động B "Dựng mốc Hoàng Sa" (GDD 4): khoảnh khắc đặt chân trên đảo năm 1836.
 //   1. Tới trại nhận lệnh của Chánh đội trưởng Phạm Hữu Nhật
 //   2. Ghép chữ khắc lên cọc (mỗi ô là một yếu tố chứng minh chủ quyền: thời điểm, người đại diện, mệnh lệnh)
-//   3. Hạ đủ 10 cọc mốc (canh nhịp nện vồ)
+//   3. Hạ đủ 10 cọc mốc (canh nhịp nện vồ) và trồng cây quanh miếu trước khi nước dâng
 //   4. Ghi chép miếu và bia đá vào Sổ (mở Thẻ Di Sản)
-//   5. Ra ghe bầu để về
-// TODO(gameplay): GDD 1B còn "trồng cây xanh trước khi nước dâng" và hậu quả "bỏ trồng cây thì tàu mắc cạn".
+//   5. Ra ghe bầu để về. Thiếu cây: tàu buôn mắc cạn, quay lại trồng bù (GDD 1B: hậu quả hiện ngay, làm bù tại chỗ)
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { EVIDENCE } from '../content/ch1'
+import { NOTES, TREES } from '../content/ch1Island'
 import { SESSION } from '../systems/session'
 import { useFp } from './fpStore'
 import { useGame } from './gameStore'
@@ -19,17 +18,21 @@ export const MARKERS_ACTIVITY = 'ch1.markers' as const
 export const REQUIRED_NOTES = ['mieu', 'bia'] as const
 
 /** Bảng đang mở trên đảo (người chơi đứng yên khi bảng mở) */
-export type Ch1Overlay = 'order' | 'inscription' | 'hammer' | 'leave' | null
+export type Ch1Overlay = 'order' | 'inscription' | 'hammer' | 'aground' | 'leave' | null
 
 interface Ch1State {
   ordered: boolean
   inscribed: boolean
   inscriptionMistakes: number
   planted: number[]
+  /** Cây đã trồng (số thứ tự chỗ trồng) */
+  trees: number[]
   goodHits: number
   totalHits: number
-  /** Ghi chép hiện vật đã ghi vào Sổ (id trong content/ch1.ts EVIDENCE) */
+  /** Ghi chép hiện vật đã ghi vào Sổ (id trong content/ch1Island.ts NOTES) */
   recorded: string[]
+  /** Đã từng gặp hậu quả tàu mắc cạn */
+  aground: boolean
   overlay: Ch1Overlay
   hammerSlot: number | null
   hammerDepth: number
@@ -41,8 +44,13 @@ interface Ch1State {
   finishInscription: () => void
   startHammer: (slot: number) => void
   hit: (good: boolean) => void
+  plantTree: (slot: number) => void
   record: (noteId: string) => void
-  /** Lên ghe bầu về: hoàn thành hoạt động 1B */
+  /** Bấm ghe bầu: đủ việc thì rời đảo; thiếu cây thì xem hậu quả tàu mắc cạn */
+  tryLeave: () => 'leave' | 'aground' | 'not-ready'
+  /** Nước dâng mà chưa xong việc: tính một lần sai, nước rút rồi làm tiếp (không thua) */
+  tideRose: () => void
+  /** Hết cảnh rời đảo: hoàn thành hoạt động 1B */
   leave: () => void
   reset: () => void
   /** Bản dev: điền sẵn như đã làm xong mọi việc trên đảo, chỉ còn rời đảo */
@@ -54,9 +62,11 @@ const initial = {
   inscribed: false,
   inscriptionMistakes: 0,
   planted: [] as number[],
+  trees: [] as number[],
   goodHits: 0,
   totalHits: 0,
   recorded: [] as string[],
+  aground: false,
   overlay: null as Ch1Overlay,
   hammerSlot: null as number | null,
   hammerDepth: 0,
@@ -64,8 +74,11 @@ const initial = {
 
 const game = () => useGame.getState()
 
-export const ch1AllDone = (s: Pick<Ch1State, 'inscribed' | 'planted' | 'recorded'>) =>
+/** Đủ việc bắt buộc trừ cây (cọc, khắc chữ, ghi chép) */
+export const ch1CoreDone = (s: Pick<Ch1State, 'inscribed' | 'planted' | 'recorded'>) =>
   s.inscribed && s.planted.length === STAKES && REQUIRED_NOTES.every((n) => s.recorded.includes(n))
+
+export const ch1AllDone = (s: Pick<Ch1State, 'inscribed' | 'planted' | 'recorded' | 'trees'>) => ch1CoreDone(s) && s.trees.length >= TREES
 
 export const useCh1 = create<Ch1State>()(
   persist(
@@ -113,16 +126,38 @@ export const useCh1 = create<Ch1State>()(
         })
       },
 
+      plantTree: (slot) => {
+        const s = get()
+        if (!s.ordered || s.trees.includes(slot) || s.trees.length >= TREES) return
+        set({ trees: [...s.trees, slot] })
+      },
+
       record: (noteId) => {
         if (get().recorded.includes(noteId)) return
-        const card = EVIDENCE[noteId]?.card
+        const card = NOTES[noteId]?.card
         if (card) game().unlockCard(card)
         set((s) => ({ recorded: [...s.recorded, noteId] }))
       },
 
-      leave: () => {
+      tryLeave: () => {
         const s = get()
-        if (!ch1AllDone(s)) return
+        if (!ch1CoreDone(s)) return 'not-ready'
+        if (s.trees.length < TREES) {
+          game().failAttempt(MARKERS_ACTIVITY, 'skip-trees')
+          set({ aground: true, overlay: 'aground' })
+          return 'aground'
+        }
+        set({ overlay: 'leave' })
+        return 'leave'
+      },
+
+      tideRose: () => {
+        if (ch1AllDone(get())) return
+        game().failAttempt(MARKERS_ACTIVITY, 'tide')
+      },
+
+      leave: () => {
+        if (!ch1AllDone(get())) return
         game().completeActivity({ activityId: MARKERS_ACTIVITY })
         set({ overlay: null })
         useFp.getState().setView('map')
@@ -136,15 +171,17 @@ export const useCh1 = create<Ch1State>()(
           ordered: true,
           inscribed: true,
           planted: Array.from({ length: STAKES }, (_, i) => i + 1),
+          trees: Array.from({ length: TREES }, (_, i) => i + 1),
           recorded: ['trai', 'khac', 'mieu', 'bia'],
         }),
     }),
     {
       name: `${SESSION.saveKey}:ch1`,
-      version: 2,
+      version: 3,
       storage: createJSONStorage(browserStorage),
       // Không lưu trạng thái đang diễn ra (bảng đang mở, cọc đang đóng): tải lại thì làm lại bước đó
       partialize: ({ overlay: _o, hammerSlot: _h, hammerDepth: _d, ...rest }) => rest,
+      migrate: (old) => ({ ...initial, ...(old as object), trees: (old as { trees?: number[] }).trees ?? [] }),
     },
   ),
 )

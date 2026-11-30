@@ -1,5 +1,6 @@
 // Điều phối màn chơi: chọn sân khấu (sa bàn, góc nhìn thứ nhất, bàn làm việc 2D) theo hoạt động đang làm,
 // đặt component hoạt động lên trên, cho chọn thứ tự khi GDD cho phép, và lật trang Sổ khi xong màn.
+// Mở màn: trang nhật ký của một thế hệ (GDD 3 "Sợi chỉ đỏ"). Vào / ra khoảnh khắc đặt chân: màn đen mờ dần.
 import { motion } from 'motion/react'
 import { createElement, useEffect, useRef, useState } from 'react'
 import { ACTIVITY_COMPONENTS } from '../chapters/registry'
@@ -7,9 +8,10 @@ import type { ActivityId } from '../contracts/ids'
 import { cardDef } from '../content/cards'
 import { BADGES, KEY_NUMBERS } from '../content/progression'
 import { activityDef, nextScene, sceneDef } from '../content/scenes'
-import { SandTable } from '../engine3d/SandTable'
+import { DioramaCanvas } from '../engine3d/diorama/DioramaCanvas'
 import { World } from '../engine3d/World'
-import { firstPersonScene, SCENE_3D } from '../scenes3d'
+import { dioramaLayer, firstPersonScene } from '../scenes3d'
+import { useDiorama } from '../state/dioramaStore'
 import { useFp } from '../state/fpStore'
 import { useGame } from '../state/gameStore'
 import { availableActivities } from '../systems/flow'
@@ -17,6 +19,8 @@ import { flushAll, pendingLogs, telemetryConfigured, track, sessionInfo } from '
 import { ActivityStub } from '../ui/activity/ActivityStub'
 import { FirstPersonHud } from '../ui/hud/FirstPersonHud'
 import { ArchiveDesk, StampButton } from '../ui/kit/parts'
+import { DiaryPage } from '../ui/notebook/DiaryPage'
+import { Appraisal, ArchiveShelf } from '../chapters/outro/OutroActivities'
 
 export function ActivityHost() {
   const scene = useGame((s) => s.currentScene)
@@ -25,7 +29,9 @@ export function ActivityHost() {
   const def = sceneDef(scene)
   const available = availableActivities(def, completed)
   const act = current ? activityDef(current) : undefined
-  const Fp = firstPersonScene(scene, current)
+  const Fp = firstPersonScene(current)
+  const Layer = dioramaLayer(current)
+  const diarySeen = useGame((s) => s.diarySeen.includes(scene))
   const stage = act?.stage ?? 'sandtable'
   const firstPerson = stage === 'firstPerson' && !!Fp
 
@@ -33,15 +39,17 @@ export function ActivityHost() {
   useEffect(() => {
     const g = useGame.getState()
     if (current && !available.includes(current)) useGame.setState({ currentActivity: null })
-    else if (!current && available.length === 1) g.startActivity(available[0])
-  }, [current, available])
+    else if (!current && available.length === 1 && diarySeen) g.startActivity(available[0])
+  }, [current, available, diarySeen])
+
+  // Trạng thái 3D tạm thời (thuyền, phao, điểm đo, công trình dựng dở) thuộc về từng hoạt động
+  useEffect(() => useDiorama.getState().reset(), [current])
 
   useEffect(() => {
     const view = firstPerson ? 'world' : 'map'
     if (useFp.getState().view !== view) useFp.getState().setView(view)
   }, [firstPerson])
 
-  const SandScene = SCENE_3D[scene].sandTable
   const Comp = act ? (ACTIVITY_COMPONENTS[act.id] ?? ActivityStub) : null
 
   return (
@@ -53,15 +61,21 @@ export function ActivityHost() {
           </World>
           <FirstPersonHud />
         </>
-      ) : stage === 'desk' || stage === 'cutscene' ? (
+      ) : stage === 'desk' ? (
         <ArchiveDesk>{null}</ArchiveDesk>
       ) : (
-        <SandTable>
-          {createElement(SandScene)}
-        </SandTable>
+        <DioramaCanvas>{Layer && createElement(Layer)}</DioramaCanvas>
       )}
-      {act && Comp && <Comp key={act.id} def={act} />}
-      {!act && available.length > 1 && <ActivityPicker ids={available} />}
+      <motion.div
+        key={firstPerson ? 'fp' : 'map'}
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.9, ease: 'easeOut' }}
+        className="pointer-events-none absolute inset-0 z-[35] bg-black"
+      />
+      {!diarySeen && <DiaryPage scene={scene} />}
+      {diarySeen && act && Comp && <Comp key={act.id} def={act} />}
+      {diarySeen && !act && available.length > 1 && <ActivityPicker ids={available} />}
       {!act && available.length === 0 && (scene === 'outro' ? <GameEnd /> : <SceneComplete />)}
     </>
   )
@@ -145,12 +159,36 @@ function GameEnd() {
     }
     void flushAll().then((ok) => setState(ok ? 'done' : 'pending'))
   }, [])
+  const [extra, setExtra] = useState<'archive' | 'appraisal' | null>(null)
+  if (extra === 'archive')
+    return (
+      <ArchiveDesk>
+        <ArchiveShelf onClose={() => setExtra(null)} />
+      </ArchiveDesk>
+    )
+  if (extra === 'appraisal')
+    return (
+      <ArchiveDesk>
+        <Appraisal onClose={() => setExtra(null)} />
+      </ArchiveDesk>
+    )
   return (
     <ArchiveDesk>
       <div className="flex min-h-full items-center justify-center p-6">
-        <section className="paper w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
+        <section className="paper paper-grain w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
           <h2 className="font-serif text-2xl font-semibold">Hải trình đã được viết tiếp</h2>
           <p className="mt-3 leading-relaxed">Cảm ơn bạn đã cùng gia tộc giữ gìn Sổ Hải Trình.</p>
+          {/* Mục tùy chọn sau màn kết (GDD 4). Buổi thực nghiệm ẩn đi để không kéo dài thời gian trước post-test. */}
+          {!experiment && (
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button className="rounded-full border border-muc/30 px-4 py-2 font-semibold" onClick={() => setExtra('archive')}>
+                Kho Tư Liệu Thật
+              </button>
+              <button className="rounded-full border border-muc/30 px-4 py-2 font-semibold" onClick={() => setExtra('appraisal')}>
+                Góc Giám Định Sử Học
+              </button>
+            </div>
+          )}
           {experiment && (
             <p className="mt-4 rounded-lg bg-muc/5 px-3 py-2" aria-live="polite">
               {state === 'sending' && 'Đang lưu kết quả…'}

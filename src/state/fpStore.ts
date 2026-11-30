@@ -15,7 +15,7 @@ export interface Goal {
   id?: string
 }
 
-/** Trang ghi chép mở ra khi xem một hiện vật; "Ghi vào hồ sơ" là thu bằng chứng. */
+/** Trang ghi chép mở ra khi xem một hiện vật; "Ghi vào Sổ Hải Trình" mở Thẻ Di Sản. */
 export interface Note {
   title: string
   source?: string

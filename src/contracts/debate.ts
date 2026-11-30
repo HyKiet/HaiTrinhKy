@@ -10,9 +10,15 @@ export interface DebateOption {
   correct: boolean
   /** Giải thích ngắn (tối đa 2 câu, GDD 5) khi chọn sai */
   why?: string
+  /** Nhãn thay cho "Căn cứ lịch sử / pháp lý" (ví dụ "Giấy tờ trong hộp") */
+  tag?: string
+  /** Thẻ đúng nhưng yếu: vẫn bác được, tính một lần sai (2C: kể theo trí nhớ) */
+  weak?: boolean
 }
 
 export interface DebateRound {
   claim: string
   options: DebateOption[]
+  /** Lời đáp hiện ra khi bác thành công */
+  reply?: string
 }

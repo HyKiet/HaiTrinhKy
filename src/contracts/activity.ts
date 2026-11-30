@@ -33,6 +33,22 @@ export interface ActivityDef {
   measured?: boolean
   /** Thẻ mở khi ghi chép trong hoạt động (GDD 3: ghi hiện vật vào Sổ để mở Thẻ Di Sản) */
   cards?: CardId[]
+  /** Lời dẫn khi bắt đầu hoạt động (GDD 4 "Quy chuẩn văn phong": tối đa 40 từ, sắc, giàu hình ảnh) */
+  line: string
+  /** Thông báo khi làm sai: hậu quả + giải thích, tối đa 2 câu (GDD 5) */
+  fail: string
+  /** Gợi ý của hải âu: cấp 1 chỉ hướng, cấp 2 chỉ thẳng vào vật (GDD 5) */
+  hints: [string, string]
+  /** Đảo / vị trí trên sa bàn mà máy quay hướng tới khi hoạt động bắt đầu (id trong content/archipelago.ts) */
+  focus?: string
+}
+
+/** Nét bút của một thế hệ trên trang Sổ Hải Trình, hiện khi mở màn (GDD 3 "Sợi chỉ đỏ"). */
+export interface DiaryPage {
+  /** Ai viết trang này (nhân vật hư cấu, GDD 2 "minh bạch phần hư cấu") */
+  writer: string
+  /** Tối đa 40 từ */
+  text: string
 }
 
 /**

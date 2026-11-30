@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { EXP } from '../content/progression'
+import { TREES } from '../content/ch1Island'
 import { STAKES, useCh1 } from './ch1Store'
 import { useGame } from './gameStore'
 
@@ -97,10 +98,11 @@ describe('tiến trình theo hợp đồng GameState (GDD 8)', () => {
 })
 
 describe('Chương 1B: dựng mốc Hoàng Sa', () => {
-  it('chưa xong việc thì chưa rời đảo được; xong thì hoàn thành 1B và mở thẻ 2, 3', () => {
+  it('chưa xong việc thì chưa rời đảo được; thiếu cây thì tàu mắc cạn; đủ thì hoàn thành 1B và mở thẻ 2, 3', () => {
     const c = useCh1.getState()
     c.receiveOrder()
     c.finishInscription()
+    expect(c.tryLeave()).toBe('not-ready')
     c.leave()
     expect(g().completedActivities).not.toContain('ch1.markers')
     for (let n = 1; n <= STAKES; n++) {
@@ -110,6 +112,10 @@ describe('Chương 1B: dựng mốc Hoàng Sa', () => {
     expect(useCh1.getState().planted).toHaveLength(STAKES)
     useCh1.getState().record('mieu')
     useCh1.getState().record('bia')
+    expect(useCh1.getState().tryLeave()).toBe('aground')
+    expect(g().attemptCounts['ch1.markers']).toBe(1)
+    for (let n = 1; n <= TREES; n++) useCh1.getState().plantTree(n)
+    expect(useCh1.getState().tryLeave()).toBe('leave')
     useCh1.getState().leave()
     expect(g().completedActivities).toContain('ch1.markers')
     expect(g().unlockedCards).toEqual(expect.arrayContaining([2, 3]))

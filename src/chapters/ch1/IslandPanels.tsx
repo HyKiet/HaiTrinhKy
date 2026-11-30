@@ -2,7 +2,7 @@
 // Nhận lệnh, ghép chữ khắc lên cọc, đóng cọc, rời đảo. Cảnh 3D nằm ở scenes3d/Ch1Island.tsx.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { BLANKS, EVIDENCE, INSCRIPTION_PARTS, type Blank } from '../../content/ch1'
+import { AGROUND, BLANKS, INSCRIPTION_PARTS, LEAVE_CARD, LEAVE_LINES, NOTES, ORDER_LINES, ORDER_SPEAKER, type Blank } from '../../content/ch1Island'
 import { STAKES, useCh1 } from '../../state/ch1Store'
 import { useFp } from '../../state/fpStore'
 import { useGame } from '../../state/gameStore'
@@ -21,26 +21,27 @@ const Backdrop = ({ children }: { children: React.ReactNode }) => (
 // ---------- Nhận lệnh ----------
 
 function OrderDialog() {
-  const receive = () => {
+  const [turn, setTurn] = useState(0)
+  const last = turn >= ORDER_LINES.length - 1
+  const next = () => {
     sfx('paper')
+    if (!last) return setTurn(turn + 1)
     useCh1.getState().receiveOrder()
-    useFp.getState().showToast(`Đã ghi vào Sổ Hải Trình: ${EVIDENCE.trai.title}`)
+    useFp.getState().showToast(`Đã ghi vào Sổ Hải Trình: ${NOTES.trai.title}`)
   }
   return (
     <Backdrop>
       <motion.section initial={{ y: 20 }} animate={{ y: 0 }} className="paper w-full max-w-xl rounded-2xl p-6 text-muc shadow-2xl">
-        <p className="text-sm font-semibold text-trien">Chánh đội trưởng Phạm Hữu Nhật</p>
-        <div className="mt-2 space-y-2 leading-relaxed">
-          <p>"Đội ta vâng mệnh vua ra đây đo đạc, vẽ bản đồ và cắm mốc.</p>
-          <p>
-            Đội Hoàng Sa có từ thời các chúa Nguyễn, thế kỷ 17. Người trong đội có tên trong sổ, ra đảo theo lệnh chứ không tự ý đi, mỗi năm
-            ở đây chừng sáu tháng.
-          </p>
-          <p>Mười cọc gỗ này phải khắc chữ để đời sau biết: năm nào, ai cắm, vì sao cắm. Ngươi khắc giúp ta."</p>
-        </div>
-        <div className="mt-5 flex justify-end">
-          <button onClick={receive} className="rounded-full bg-trien px-5 py-2 font-semibold text-giay shadow hover:brightness-110">
-            Nhận cọc, bắt đầu khắc
+        <p className="text-sm font-semibold text-trien">{ORDER_SPEAKER}</p>
+        <motion.p key={turn} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-lg leading-relaxed">
+          {ORDER_LINES[turn]}
+        </motion.p>
+        <div className="mt-5 flex items-center justify-between">
+          <span className="text-sm text-muc/50">
+            {turn + 1}/{ORDER_LINES.length}
+          </span>
+          <button onClick={next} className="stamp-btn">
+            {last ? 'Nhận cọc, bắt đầu khắc' : 'Tiếp'}
           </button>
         </div>
       </motion.section>
@@ -153,7 +154,7 @@ function InscriptionPuzzle() {
               <button
                 onClick={carve}
                 disabled={!complete}
-                className="rounded-full bg-trien px-5 py-2 font-semibold text-giay shadow transition hover:brightness-110 disabled:opacity-40"
+                className="stamp-btn"
               >
                 Khắc lên cọc
               </button>
@@ -184,7 +185,7 @@ function InscriptionPuzzle() {
                   useCh1.getState().finishInscription()
                   useFp.getState().showToast('Mang cọc ra bờ đông. Bấm vào vòng sáng vàng để đóng cọc.')
                 }}
-                className="rounded-full bg-trien px-5 py-2 font-semibold text-giay shadow hover:brightness-110"
+                className="stamp-btn"
               >
                 Mang cọc ra bờ đông
               </button>
@@ -298,6 +299,30 @@ function HammerGame() {
   )
 }
 
+// ---------- Tàu buôn mắc cạn (GDD 1B: thiếu cây) ----------
+
+function AgroundScene() {
+  return (
+    <Backdrop>
+      <motion.section
+        initial={{ y: 20, rotate: -1 }}
+        animate={{ y: 0, rotate: 0, x: [0, -8, 8, -4, 0] }}
+        className="paper w-full max-w-lg rounded-2xl border-l-8 border-trien p-6 text-muc shadow-2xl"
+        role="alert"
+      >
+        <p className="font-serif text-sm text-trien">✗ Hậu quả</p>
+        <h2 className="font-serif text-2xl font-semibold">{AGROUND.title}</h2>
+        <p className="mt-2 text-lg leading-relaxed">{AGROUND.text}</p>
+        <div className="mt-5 flex justify-end">
+          <button onClick={() => useCh1.setState({ overlay: null })} className="stamp-btn">
+            Quay lại trồng cây
+          </button>
+        </div>
+      </motion.section>
+    </Backdrop>
+  )
+}
+
 // ---------- Rời đảo ----------
 
 function LeaveScene() {
@@ -306,7 +331,6 @@ function LeaveScene() {
     const t = [setTimeout(() => setStep(1), 1800), setTimeout(() => setStep(2), 3800)]
     return () => t.forEach(clearTimeout)
   }, [])
-  const e = EVIDENCE.dainam
   return (
     <motion.div
       className="absolute inset-0 z-40 flex items-center justify-center bg-[#120e0a] p-4 text-giay"
@@ -316,11 +340,11 @@ function LeaveScene() {
     >
       <div className="w-full max-w-xl text-center">
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="font-serif text-2xl">
-          Tháng Tám, đội thuyền về tới đất liền.
+          {LEAVE_LINES[0]}
         </motion.p>
         {step >= 1 && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-3 font-serif text-xl text-giay/80">
-            Hai năm sau, năm 1838…
+            {LEAVE_LINES[1]}
           </motion.p>
         )}
         {step >= 2 && (
@@ -329,16 +353,15 @@ function LeaveScene() {
             animate={{ opacity: 1, y: 0 }}
             className="paper mt-6 rounded-2xl p-5 text-left text-muc shadow-2xl"
           >
-            <p className="font-serif text-lg font-semibold">{e.title}</p>
-            <p className="text-sm text-muc/60">{e.source}</p>
-            <p className="mt-2 leading-relaxed">{e.text}</p>
+            <p className="font-serif text-lg font-semibold">{LEAVE_CARD.title}</p>
+            <p className="mt-2 leading-relaxed">{LEAVE_CARD.text}</p>
             <div className="mt-4 flex justify-end">
               <button
                 onClick={() => {
                   sfx('paper')
                   useCh1.getState().leave()
                 }}
-                className="rounded-full bg-trien px-5 py-2 font-semibold text-giay shadow hover:brightness-110"
+                className="stamp-btn"
               >
                 Trở về sa bàn
               </button>
@@ -357,6 +380,7 @@ export function IslandPanels() {
       {overlay === 'order' && <OrderDialog key="order" />}
       {overlay === 'inscription' && <InscriptionPuzzle key="inscription" />}
       {overlay === 'hammer' && <HammerGame key="hammer" />}
+      {overlay === 'aground' && <AgroundScene key="aground" />}
       {overlay === 'leave' && <LeaveScene key="leave" />}
     </AnimatePresence>
   )

@@ -29,6 +29,8 @@ export interface GameActions {
   readCard: (id: CardId, readMs: number) => void
   completeScene: (scene: SceneId) => void
   setRelaxedMode: (on: boolean) => void
+  /** Đã đọc xong trang nhật ký mở màn */
+  closeDiary: (scene: SceneId) => void
   reset: () => void
 }
 
@@ -128,11 +130,13 @@ export const useGame = create<GameStore>()(
         set({ isRelaxedMode: on })
       },
 
+      closeDiary: (scene) => set((s) => (s.diarySeen.includes(scene) ? s : { diarySeen: [...s.diarySeen, scene] })),
+
       reset: () => set(freshState()),
     }),
     {
       name: SESSION.saveKey,
-      version: 2,
+      version: 3,
       storage: createJSONStorage(browserStorage),
       // Phiên hiện tại luôn thắng phần đã lưu: mã và chế độ thực nghiệm lấy từ link, không lấy từ save
       merge: (saved, current) => ({

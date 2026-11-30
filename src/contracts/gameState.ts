@@ -30,6 +30,8 @@ export interface GameStateExtras {
   /** Thời điểm bắt đầu hoạt động đang làm (ms, Date.now()). */
   activityStartedAt: number
   completedScenes: SceneId[]
+  /** Màn đã đọc trang nhật ký mở màn (GDD 3 "Sợi chỉ đỏ") */
+  diarySeen: SceneId[]
 }
 
 export type FullGameState = GameState & GameStateExtras
@@ -50,4 +52,5 @@ export const initialGameState = (): FullGameState => ({
   currentActivity: null,
   activityStartedAt: 0,
   completedScenes: [],
+  diarySeen: [],
 })

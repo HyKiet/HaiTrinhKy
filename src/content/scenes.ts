@@ -1,7 +1,11 @@
 // 6 màn và mọi hoạt động của game, chép từ GDD mục 3–4 (design/gdd/hai-trinh-ky-gdd.md).
-// Đây là dữ liệu, không có logic. Đổi thời lượng, thứ tự, thẻ mở ở đây; code đọc theo.
-// Câu chữ "does"/"feedback" là tóm tắt từ GDD để dev và bản dựng tạm hiển thị, không phải lời thoại cuối.
-import type { ActivityDef, ActivitySequence } from '../contracts/activity'
+// Đây là dữ liệu, không có logic. Đổi thời lượng, thứ tự, thẻ mở, lời dẫn ở đây; code đọc theo.
+//
+// Văn phong (GDD 4 "Quy chuẩn văn phong lời thoại và thẻ bài"): tự nhiên, sắc, giàu hình ảnh, hợp tuổi 16–22,
+// tối đa 40 từ mỗi lượt; không viết kiểu sách giáo khoa hay khẩu hiệu. Test content.test.ts đếm từ.
+// `does` / `feedback`: tóm tắt nguyên văn bảng GDD (cho nhóm đọc). `line` / `fail` / `hints`: chữ người chơi thấy.
+// Lời dẫn là BẢN NHÁP do nhóm soạn, chờ thầy hướng dẫn duyệt trước buổi thực nghiệm.
+import type { ActivityDef, ActivitySequence, DiaryPage } from '../contracts/activity'
 import type { ActivityId, BadgeId, CardId, KeyNumberId, SceneId } from '../contracts/ids'
 
 export interface SceneDef {
@@ -18,6 +22,8 @@ export interface SceneDef {
   /** Trang Sổ Hải Trình sáng lên (1–4), chỉ các chương */
   page?: 1 | 2 | 3 | 4
   goal: string
+  /** Nét bút trên trang Sổ, hiện khi mở màn */
+  diary: DiaryPage
   activities: ActivityDef[]
   sequence: ActivitySequence
 }
@@ -34,26 +40,37 @@ export const SCENES: SceneDef[] = [
     cards: [],
     numbers: [],
     goal: 'Khôi phục chiếc la bàn đồng cổ và đánh thức Sổ Hải Trình',
+    diary: {
+      writer: 'Lời dẫn trên bìa Sổ Hải Trình',
+      // Nguyên văn câu mẫu trong GDD 4 "Quy chuẩn văn phong"
+      text: 'Nét mực triều Nguyễn đã mờ, nhưng mốc sóng thì chưa bao giờ lặng. Hãy giở trang sổ này và tự tay viết tiếp hải trình của cha ông.',
+    },
     activities: [
       {
         id: 'intro.flashlight',
         key: '1',
         title: 'Soi đèn pin',
         minutes: 1,
-        stage: 'sandtable',
+        stage: 'desk',
         kind: 'play',
         does: 'Soi đèn vào 3 tủ kính để tìm 3 con số: số cọc gỗ (10), mã trạm khí tượng (48860), năm hoàn thành bản đồ (1838).',
         feedback: 'Mở khóa bàn nghiên cứu.',
+        line: 'Mất điện đúng lúc đang số hóa kho lưu trữ. Chỉ còn cây đèn pin. Ba tủ kính kia giấu ba con số, và hình như chúng đang chờ bạn.',
+        fail: 'Chùm sáng lướt qua nhanh quá, con số chưa kịp hiện. Rê chậm lại và dừng trên mặt kính một nhịp.',
+        hints: ['Ba tủ kính nằm dọc bức tường phía trước. Rê đèn chậm qua từng tủ.', 'Dừng chùm sáng ngay trên tủ còn tối, con số sẽ hiện ra.'],
       },
       {
         id: 'intro.compass',
         key: '2',
         title: 'Khôi phục la bàn',
         minutes: 1,
-        stage: 'sandtable',
+        stage: 'desk',
         kind: 'play',
         does: 'Kéo thả 3 hiện vật vào đúng 3 khe trên la bàn đồng.',
         feedback: 'Bánh răng vang lên, mặt bàn tách ra, sa bàn 3D dâng lên; Sổ Hải Trình mở với 3 ô "?" còn khóa.',
+        line: 'La bàn đồng có ba khe khắc hình: cọc gỗ, ngọn hải đăng, cuộn bản đồ. Ba mảnh đồng trong tay bạn mang ba con số vừa tìm.',
+        fail: 'Bánh răng kẹt lại, kêu rít một tiếng. Mỗi con số thuộc về một hình khắc, đọc kỹ ý nghĩa của nó.',
+        hints: ['Con số nào nói về cọc, trạm, hay bản đồ?', '10 là số cọc, 48860 là mã trạm, 1838 là năm bản đồ. Kéo vào khe cùng hình.'],
       },
       {
         id: 'intro.sandtable',
@@ -64,6 +81,10 @@ export const SCENES: SceneDef[] = [
         kind: 'play',
         does: 'Xoay, phóng to, thu nhỏ sa bàn để định vị Hoàng Sa và Trường Sa.',
         feedback: 'Làm quen xong thao tác cơ bản; nhận Sổ Hải Trình, La bàn "Ký", mở Chương 1.',
+        line: 'Mặt bàn tách đôi, cả một vùng biển dâng lên giữa phòng tối. Xoay thử, phóng to thử, rồi chỉ cho mình đâu là Hoàng Sa, đâu là Trường Sa.',
+        fail: 'Đó chưa phải quần đảo cần tìm. Hoàng Sa ở phía bắc, Trường Sa trải rộng phía nam.',
+        hints: ['Kéo chuột phải để xoay, lăn chuột để phóng to.', 'Bấm vào nhãn "Hoàng Sa" ở phía bắc và "Trường Sa" ở phía nam.'],
+        focus: 'center',
       },
     ],
     sequence: ['intro.flashlight', 'intro.compass', 'intro.sandtable'],
@@ -79,6 +100,10 @@ export const SCENES: SceneDef[] = [
     badge: 'nguoi-ve-hai-do',
     page: 1,
     goal: 'Đi biển 3 chặng, dựng đủ 10 cọc mốc ở Hoàng Sa, đo xong viền rạn Trường Sa trước mùa bão',
+    diary: {
+      writer: 'Nét bút thủy thủ học việc Đội Hoàng Sa, năm Bính Thân 1836 (nhân vật hư cấu)',
+      text: 'Tháng Giêng, gió nồm vừa trở. Ta theo Cai thuyền ra Bãi Cát Vàng, mang mười cọc gỗ chưa khắc chữ. Ai đọc được dòng này, khắc giúp ta cho đúng.',
+    },
     activities: [
       {
         id: 'ch1.voyage',
@@ -90,6 +115,10 @@ export const SCENES: SceneDef[] = [
         does: 'Ghép mảnh bản đồ cổ đặt đúng "Bãi Cát Vàng"; lái thuyền gỗ qua 3 chặng, thả dây dò né rạn; phân loại 2 trang ghi chép phương Tây (Amphitrite 1701–1702, cắm cờ 1816).',
         feedback: 'Đặt sai mảnh bản đồ thì đường gợi ý lệch đi. Thanh lương thực – nước giảm dần, ghé đảo tiếp tế (hết lương không thua).',
         cards: [1],
+        line: 'Cai thuyền trải tấm bản đồ chép tay: "Không biết Bãi Cát Vàng nằm đâu thì đừng mơ ra khơi." Ghép bản đồ, rồi giữ bánh lái qua ba chặng sóng.',
+        fail: 'Đáy thuyền cào lên san hô, tiếng gỗ rít ghê người. Thả dây dò trước khi chọn luồng, chỗ nước nông lộ ra ngay.',
+        hints: ['Bấm "Thả dây dò" để đọc độ sâu từng luồng.', 'Luồng có số đo sâu nhất là luồng an toàn, chọn nó.'],
+        focus: 'ly-son',
       },
       {
         id: 'ch1.markers',
@@ -101,6 +130,10 @@ export const SCENES: SceneDef[] = [
         does: 'Đặt chân lên cồn cát Hoàng Sa (1836): nhận lệnh, ghép chữ khắc lên cọc (Phạm Hữu Nhật), hạ đủ 10 cọc mốc, ghi chép miếu và bia, trồng cây trước khi nước dâng.',
         feedback: 'Đủ cây và cọc: tàu buôn nhận ra đảo từ xa, tránh rạn. Bỏ trồng cây: tàu mắc cạn, làm bù ngay tại chỗ.',
         cards: [2, 3],
+        line: 'Cát nóng rát dưới chân. Chánh đội trưởng Phạm Hữu Nhật đang đợi ở trại. Mười cọc, một hàng cây, và nước sắp dâng.',
+        fail: 'Thiếu cây xanh, tàu buôn không nhận ra đảo và mắc cạn ngoài rạn. Trồng bù đủ cây rồi hãy rời đảo.',
+        hints: ['Việc cần làm ghi ở góc phải. Biểu tượng sáng là chỗ cần tới.', 'Bấm vào vòng sáng vàng để đóng cọc, vào mầm cây để trồng.'],
+        focus: 'hoang-sa',
       },
       {
         id: 'ch1.reef',
@@ -112,6 +145,10 @@ export const SCENES: SceneDef[] = [
         measured: true,
         does: 'Dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Trường Sa cùng đoàn Trương Phúc Mẫn (1834).',
         feedback: 'Chấm càng chính xác càng nhiều EXP.',
+        line: 'Đoàn thủy quân năm 1834 cần một đường viền rạn thật chuẩn để vẽ bản đồ. Mỗi điểm bạn chấm là một lần thả dây dò xuống nước.',
+        fail: 'Dây chạm đáy sâu, điểm này nằm ngoài rạn. Rạn san hô là chỗ nước chuyển màu ngọc nhạt.',
+        hints: ['Rạn là vệt nước màu ngọc nhạt quanh đảo.', 'Chấm sát mép nơi nước nhạt chuyển sang xanh thẫm.'],
+        focus: 'truong-sa-lon',
       },
       {
         id: 'ch1.map1838',
@@ -123,6 +160,9 @@ export const SCENES: SceneDef[] = [
         does: 'Ghép hoàn chỉnh Đại Nam Nhất Thống Toàn Đồ (1838) với hai nhãn Hoàng Sa và Vạn Lý Trường Sa.',
         feedback: 'Số 10 và 1838 sáng lên trên Sổ.',
         cards: [4],
+        line: 'Mọi số đo đã về kinh. Năm 1838, tấm toàn đồ chỉ còn thiếu hai cái tên ngoài biển. Đặt chúng vào đúng chỗ.',
+        fail: 'Nhãn bị đặt nhầm vị trí. Hoàng Sa nằm gần bờ hơn, Vạn Lý Trường Sa trải dài xa hơn về phía nam.',
+        hints: ['Hai khoảng trống ngoài biển đang chờ hai nhãn tên.', 'Hoàng Sa vào ô phía bắc, Vạn Lý Trường Sa vào ô phía nam.'],
       },
     ],
     sequence: ['ch1.voyage', ['ch1.markers', 'ch1.reef'], 'ch1.map1838'],
@@ -138,6 +178,10 @@ export const SCENES: SceneDef[] = [
     badge: 'ky-su-hai-dang',
     page: 2,
     goal: 'Giữ trạm hoạt động xuyên đêm bão, phát bản tin cảnh báo kịp giờ, bảo vệ tập hồ sơ',
+    diary: {
+      writer: 'Nét bút kỹ thuật viên trạm khí tượng 48860, đảo Hoàng Sa (nhân vật hư cấu)',
+      text: 'Đêm nay sóng cao hơn mái trạm. Máy phát mà tắt, tàu ngoài khơi sẽ mù đường. Ta giữ máy. Còn cuốn sổ trực này, con giữ giùm.',
+    },
     activities: [
       {
         id: 'ch2.station',
@@ -149,6 +193,10 @@ export const SCENES: SceneDef[] = [
         does: 'Ghép hai mảnh giấy ủy nhiệm (1884, 1887); soi mẫu vật tàu De Lanessan (1925, 1927); ghim mốc sáp nhập 1933 (Trường Sa vào Bà Rịa) và 1938 (Hoàng Sa vào Thừa Thiên); đặt hải đăng, bia chủ quyền, trạm 48860.',
         feedback: 'Mỗi mốc ghim đúng thì công trình tương ứng mọc lên trên sa bàn.',
         cards: [5, 6, 7],
+        line: 'Đảo Hoàng Sa, những năm 1930. Mỗi tờ giấy bạn ghim đúng, một công trình mọc lên giữa biển. Giấy tờ đi trước, gạch đá theo sau.',
+        fail: 'Ghim nhầm năm, công trình lung lay rồi đổ xuống. Đọc lại tờ giấy: năm nào, tỉnh nào.',
+        hints: ['Mỗi mảnh giấy có một năm. Ghép nó vào việc đã xảy ra năm đó.', '1933 là Trường Sa vào Bà Rịa. 1938 là Hoàng Sa vào Thừa Thiên.'],
+        focus: 'hoang-sa',
       },
       {
         id: 'ch2.storm',
@@ -160,6 +208,10 @@ export const SCENES: SceneDef[] = [
         does: 'Bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng, phát đủ 3 bản tin cảnh báo cứu tàu trước khi hết giờ.',
         feedback: 'Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn. Chế độ Thư thả: máy phát tự quay.',
         cards: [8],
+        line: 'Chớp xé ngang trời, mái tôn rung bần bật. Ba con tàu ngoài khơi đang chờ một bản tin. Giữ nhịp máy phát, tra mã, và bấm phát.',
+        fail: 'Máy phát hụt hơi, đèn tắt phụt, bản tin chưa kịp đi. Giữ nhịp đều tay rồi phát lại.',
+        hints: ['Bấm khi kim nằm trong vùng xanh để giữ điện.', 'Tra bảng mã: đúng cấp gió và hướng gió thì bấm phát.'],
+        focus: 'hoang-sa',
       },
       {
         id: 'ch2.archiveBox',
@@ -171,6 +223,9 @@ export const SCENES: SceneDef[] = [
         does: 'Xếp hiện vật vào hộp chống nước lưới 6 ô (1939–1945); sửa 4 linh kiện trạm (1946–1947); dùng 4 chứng cứ giữ được để bác 4 tin đồn sai (1951).',
         feedback: 'Chứng cứ giữ được ở bước sắp hộp quyết định những gì có trong tay ở bước phản bác.',
         cards: [9],
+        line: 'Chiến tranh tràn tới đảo. Hộp chống nước chỉ có sáu ô. Thứ bạn cất hôm nay sẽ là thứ bạn cầm khi phải lên tiếng năm 1951.',
+        fail: 'Thiếu giấy tờ gốc, lời phản bác nghe yếu hẳn. Giấy thật luôn nặng ký hơn trí nhớ.',
+        hints: ['Ưu tiên giấy tờ và bản đồ, đồ dùng hằng ngày thì để lại.', 'Bốn chứng cứ quý: Châu bản, nghị định sáp nhập, sổ trực trạm, bản đồ 1838.'],
       },
       {
         id: 'ch2.handover',
@@ -182,6 +237,9 @@ export const SCENES: SceneDef[] = [
         does: 'Cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco; đóng dấu bàn giao hộp hồ sơ (Geneva 1954).',
         feedback: 'Số 48860 sáng lên trên Sổ.',
         cards: [10],
+        line: 'San Francisco, tháng 9/1951. Trước đại diện 51 nước, một lời tuyên bố vang lên rõ ràng. Không ai đứng dậy phản đối.',
+        fail: '',
+        hints: ['', ''],
       },
     ],
     sequence: ['ch2.station', 'ch2.storm', 'ch2.archiveBox', 'ch2.handover'],
@@ -197,6 +255,10 @@ export const SCENES: SceneDef[] = [
     badge: 'nguoi-giu-ho-so',
     page: 3,
     goal: 'Phân loại công văn về đúng đơn vị hành chính, chuẩn bị hồ sơ cho chuyến tàu dựng bia',
+    diary: {
+      writer: 'Nét bút chuyên viên văn khố, năm 1956 (nhân vật hư cấu)',
+      text: 'Băng chuyền chạy suốt đêm, giấy thật lẫn giấy giả. Một con số sai thôi, bia đá ngoài đảo sẽ đứng trên nền móng mục. Soi kỹ từng dòng.',
+    },
     activities: [
       {
         id: 'ch3.conveyor',
@@ -208,6 +270,9 @@ export const SCENES: SceneDef[] = [
         does: 'Bàn làm việc tốc độ cao: phân loại công văn trên băng chuyền (Sắc lệnh 143/NV 1956), đối chiếu Toàn đồ 1838, soi kính lúp loại giấy giả; nhịp 2 băng chuyền nhanh gấp đôi, dấu phải nạp mực.',
         feedback: 'Để giấy giả lọt qua thì bước dựng bia ở hoạt động B báo lỗi.',
         cards: [11],
+        line: 'Sáng mai tàu nhổ neo ra Trường Sa. Đêm nay mọi công văn phải qua tay bạn: soi kính lúp, đối chiếu luật, đóng dấu. Giấy giả lẫn trong đó.',
+        fail: 'Tờ này sai tên tỉnh hoặc sai số hiệu. Giấy giả mà lọt qua, bia đá ngoài đảo sẽ đứng trên một hồ sơ mục.',
+        hints: ['Rê kính lúp lên dòng chữ nhỏ để đọc tên tỉnh và số hiệu.', 'Năm 1956: Trường Sa thuộc tỉnh Phước Tuy, Sắc lệnh 143/NV. Khác là giả.'],
       },
       {
         id: 'ch3.stele1956',
@@ -218,6 +283,11 @@ export const SCENES: SceneDef[] = [
         kind: 'play',
         does: 'Dùng lại thao tác cắm mốc của Chương 1 để dựng bia chủ quyền tại Trường Sa năm 1956.',
         feedback: 'Hồ sơ thiếu hoặc sai: báo lỗi để sửa giấy tờ rồi dựng tiếp tại chỗ.',
+        line: 'Đảo Trường Sa, năm 1956. Cùng một nhịp tay như người thủy thủ 120 năm trước, nhưng lần này là bia đá có số hiệu sắc lệnh.',
+        // Nguyên văn câu mẫu trong GDD 4 "Quy chuẩn văn phong"
+        fail: 'Bia đá không thể tự đứng vững trên một hồ sơ giả mạo. Hãy quay lại bàn thẩm định và xác minh đúng số hiệu sắc lệnh!',
+        hints: ['Nện đúng nhịp để bia lún chắc xuống nền.', 'Bấm khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn.'],
+        focus: 'truong-sa-lon',
       },
       {
         id: 'ch3.records',
@@ -229,6 +299,9 @@ export const SCENES: SceneDef[] = [
         does: 'Phân loại nhanh hơn qua Sắc lệnh 174/NV (1961) và Nghị định 420-BNV-HĐP/26 (1973).',
         feedback: 'Bản đồ 1961 và 1973 tự ghép khít lên bản đồ 1838.',
         cards: [12],
+        line: 'Luật đổi theo năm, tay bạn phải đổi theo. 1961 Hoàng Sa về Quảng Nam, 1973 Trường Sa về Phước Tuy. Băng chuyền chạy nhanh hơn.',
+        fail: 'Sai đơn vị hành chính của năm đó. Đọc lại bảng luật dán trên bàn trước khi đóng dấu.',
+        hints: ['Bảng luật bên trái ghi rõ năm nào, đảo nào, tỉnh nào.', '1961: Hoàng Sa thuộc Quảng Nam. 1973: Trường Sa thuộc Phước Tuy.'],
       },
       {
         id: 'ch3.april1975',
@@ -240,6 +313,10 @@ export const SCENES: SceneDef[] = [
         does: 'Đoạn phim ngắn: 5 đảo lần lượt sáng đèn và cắm cờ.',
         feedback: 'Chỉ xem, không thao tác.',
         cards: [13],
+        line: 'Tháng 4/1975. Song Tử Tây, Sơn Ca, Nam Yết, Sinh Tồn, Trường Sa: năm hòn đảo lần lượt sáng đèn.',
+        fail: '',
+        hints: ['', ''],
+        focus: 'truong-sa-lon',
       },
       {
         id: 'ch3.memorial1974',
@@ -250,6 +327,9 @@ export const SCENES: SceneDef[] = [
         kind: 'optional',
         does: 'Không gian tĩnh tưởng nhớ 74 sĩ quan, binh sĩ hy sinh ngày 19/01/1974.',
         feedback: 'Không tính điểm, luôn có nút bỏ qua.',
+        line: '',
+        fail: '',
+        hints: ['', ''],
       },
     ],
     sequence: ['ch3.conveyor', 'ch3.stele1956', 'ch3.records', 'ch3.april1975', 'ch3.memorial1974'],
@@ -265,6 +345,10 @@ export const SCENES: SceneDef[] = [
     badge: 'nguoi-xanh-hoa',
     page: 4,
     goal: 'Lập bản đồ các vùng biển theo luật quốc tế, bảo vệ lập luận tại Diễn đàn Luật Biển, cùng kiều bào phủ xanh đảo',
+    diary: {
+      writer: 'Nét bút khảo sát viên trẻ, năm 2026 (nhân vật hư cấu)',
+      text: 'Biển không dừng ở mép sóng. Nó trải ra hai trăm hải lý, và mỗi hải lý đều có luật đi kèm. Hôm nay mình đi đo cho thật đủ.',
+    },
     activities: [
       {
         id: 'ch4.bulletin',
@@ -276,6 +360,9 @@ export const SCENES: SceneDef[] = [
         does: 'Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và Trường Sa, phê chuẩn UNCLOS 1994.',
         feedback: 'Chỉ xem thông tin, không tính điểm.',
         cards: [14],
+        line: 'Bản tin cũ rè rè trên sóng radio: một công ước về biển, hai huyện đảo mới, một lá phiếu phê chuẩn.',
+        fail: '',
+        hints: ['', ''],
       },
       {
         id: 'ch4.memorial1988',
@@ -286,6 +373,9 @@ export const SCENES: SceneDef[] = [
         kind: 'optional',
         does: 'Trang Tưởng niệm Gạc Ma 1988 (tùy chọn).',
         feedback: 'Không tính điểm, luôn có nút bỏ qua.',
+        line: '',
+        fail: '',
+        hints: ['', ''],
       },
       {
         id: 'ch4.legalChart',
@@ -298,6 +388,10 @@ export const SCENES: SceneDef[] = [
         does: 'Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý, thềm lục địa; gắn 5 mốc pháp lý (UNCLOS, DOC 2002, Luật Biển 2012, PCA 2016, đệ trình CLCS 07/2024). Gặp giông lốc thì dẫn tàu cá vào âu.',
         feedback: 'Mỗi vùng đặt đúng được tô màu trực tiếp trên sa bàn.',
         cards: [15, 16, 17],
+        line: 'Tàu khảo sát rời cảng. Thả phao từ bờ ra khơi, từng vùng biển một: gần nhất là nội thủy, xa nhất là thềm lục địa.',
+        fail: 'Phao trôi sai vùng. Thứ tự từ bờ ra là nội thủy, lãnh hải, vùng đặc quyền kinh tế, thềm lục địa.',
+        hints: ['Thả phao lần lượt từ sát bờ ra xa.', 'Bấm vào dải nước đang nhấp nháy để thả phao cho vùng được gọi tên.'],
+        focus: 'shelf',
       },
       {
         id: 'ch4.greenIsland',
@@ -309,16 +403,24 @@ export const SCENES: SceneDef[] = [
         does: 'Đặt chân lên đảo Trường Sa 2026: thăm nhà giàn DK1, cùng kiều bào lắp vườn rau, dựng tuabin gió, trồng bàng vuông; quét laser 3D vỏ tàu ĐNa 90152, xem 7 sắc bằng thủy quân triều Nguyễn.',
         feedback: 'Mảng xanh trên đảo lan dần ra trên sa bàn.',
         cards: [18],
+        line: 'Gió Trường Sa mặn chát. Đoàn kiều bào mang theo hạt giống, cánh tuabin và mấy cây bàng vuông. Hôm nay đảo xanh thêm một chút.',
+        fail: 'Chưa xong việc này. Mỗi đầu việc trong danh sách đều cần bạn tự tay làm.',
+        hints: ['Danh sách việc ở góc phải. Biểu tượng sáng là chỗ cần tới.', 'Bấm lần lượt: vườn rau, tuabin gió, cây bàng vuông, rồi quét vỏ tàu.'],
+        focus: 'truong-sa-lon',
       },
       {
         id: 'ch4.forum',
         key: 'C',
         title: 'Diễn đàn Luật Biển',
         minutes: 2.5,
-        stage: 'desk',
+        stage: 'sandtable',
         kind: 'play',
         does: 'Đấu trí thẻ bài 5 vòng; mỗi vòng 30 giây chọn 1 trong 3 thẻ ("Căn cứ lịch sử" hoặc "Căn cứ pháp lý").',
         feedback: 'Đúng: sáng 1 vùng biển trên sa bàn. Sai: giải thích ngắn rồi chọn lại. Đứng yên quá 10 giây: hiện gợi ý.',
+        line: 'Micro bật. Phía bên kia bàn, một đại diện phản biện cầm sẵn năm luận điệu. Bạn có trong tay cả hải trình mấy trăm năm.',
+        fail: 'Thẻ này chưa trúng điểm yếu của luận điệu. Đọc lại: nó sai về lịch sử hay về luật?',
+        hints: ['Luận điệu này sai ở lịch sử hay ở luật? Chọn thẻ có đúng loại căn cứ.', 'Thẻ sáng viền vàng là thẻ cần xem kỹ.'],
+        focus: 'shelf',
       },
     ],
     // GDD 4: tự chọn B hoặc D trước; Diễn đàn luôn đặt cuối. Trang Tưởng niệm 1988 đi kèm bản tin.
@@ -334,6 +436,10 @@ export const SCENES: SceneDef[] = [
     numbers: [],
     badge: 'nguoi-ghi-hai-trinh',
     goal: 'Nhìn lại 4 thời kỳ, nhận Thẻ Căn Cước Hải Trình, viết lời cam kết',
+    diary: {
+      writer: 'Trang cuối Sổ Hải Trình',
+      text: 'Bốn nét chữ, bốn thời kỳ, một hải trình chưa từng đứt. Trang cuối còn trống. Đến lượt bạn viết.',
+    },
     activities: [
       {
         id: 'outro.timeline',
@@ -344,16 +450,23 @@ export const SCENES: SceneDef[] = [
         kind: 'play',
         does: 'Kéo thanh trượt 1490–2026 để thấy quá trình thực thi chủ quyền liên tục qua 4 thời kỳ.',
         feedback: 'Sa bàn ghép đủ 4 lớp bản đồ; ba con số cùng sáng.',
+        line: 'Kéo thời gian từ 1490 tới 2026. Nhìn từng lớp công trình mọc lên trên sa bàn, nối nhau không một khoảng trống.',
+        fail: 'Kéo hết thanh trượt tới năm 2026 để thấy đủ cả bốn thời kỳ.',
+        hints: ['Kéo núm tròn trên thanh thời gian ở cuối màn hình.', 'Kéo hẳn sang phải, tới năm 2026.'],
+        focus: 'center',
       },
       {
         id: 'outro.summary',
         key: '2',
-        title: 'Tổng kết và Thẻ Căn Cước Hải Trình',
+        title: 'Thẻ Căn Cước Hải Trình',
         minutes: 1,
         stage: 'desk',
         kind: 'watch',
         does: 'Xem số cọc mốc, số thẻ, tổng EXP, xếp hạng S/A/B/C, danh hiệu; nhận huy hiệu Người Ghi Hải Trình.',
         feedback: 'Thẻ Căn Cước có mã QR dẫn tới Kho Tư Liệu Thật.',
+        line: 'Chuyến hải trình 536 năm của bạn được in thành một tấm thẻ lên tàu.',
+        fail: '',
+        hints: ['', ''],
       },
       {
         id: 'outro.pledge',
@@ -364,6 +477,9 @@ export const SCENES: SceneDef[] = [
         kind: 'play',
         does: 'Viết lời cam kết tối đa 140 ký tự (có bộ lọc từ ngữ); mặc định riêng tư.',
         feedback: 'Chỉ công khai khi người chơi bấm chia sẻ.',
+        line: 'Trang cuối của Sổ đang để trống. Viết một câu của riêng bạn, tối đa 140 ký tự.',
+        fail: 'Câu này có từ ngữ chưa phù hợp. Viết lại giúp mình nhé.',
+        hints: ['Một câu ngắn thôi, về điều bạn muốn giữ gìn.', 'Gõ vào khung giấy rồi bấm đóng dấu.'],
       },
     ],
     sequence: ['outro.timeline', 'outro.summary', 'outro.pledge'],

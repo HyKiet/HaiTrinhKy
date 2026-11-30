@@ -33,21 +33,81 @@ body {
   overflow: hidden;
 }
 
-/* Mưa bão trên sa bàn (pha ra khơi chọn sai mùa) */
-.rain {
-  background-image:
-    repeating-linear-gradient(105deg, transparent 0 14px, rgb(200 220 255 / 0.28) 14px 15px, transparent 15px 31px),
-    repeating-linear-gradient(100deg, transparent 0 22px, rgb(200 220 255 / 0.18) 22px 23px, transparent 23px 47px);
-  background-size: 200px 200px, 260px 260px;
-  animation: rain-fall 0.45s linear infinite;
+/* Nút chính dạng con dấu triện đỏ (GDD 7: dấu triện đỏ cho nút xác nhận và phần thưởng) */
+.stamp-btn {
+  border-radius: 9999px;
+  background: var(--color-trien);
+  color: var(--color-giay);
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  box-shadow: 0 2px 0 #7d2219, 0 6px 14px rgb(0 0 0 / 0.25);
+  transition: transform 0.12s, filter 0.12s;
 }
-@keyframes rain-fall {
-  to {
-    background-position: -40px 200px, -50px 260px;
-  }
+.stamp-btn:hover {
+  filter: brightness(1.1);
+}
+.stamp-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 0 0 #7d2219, 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.stamp-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Vân giấy dó: sợi xơ dọc ngang mờ (GDD 7 "nền giấy dó có vân nhẹ"). Artist thay bằng texture quét giấy thật. */
+.paper-grain {
+  background-image:
+    radial-gradient(rgb(0 0 0 / 0.045) 1px, transparent 1px),
+    repeating-linear-gradient(83deg, rgb(120 90 50 / 0.035) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-7deg, rgb(120 90 50 / 0.03) 0 1px, transparent 1px 13px);
+  background-size: 6px 6px, auto, auto;
+}
+
+/* Con số khóa trên bìa Sổ vừa sáng lên */
+.glow-number {
+  text-shadow: 0 0 10px rgb(255 200 90 / 0.8);
+  box-shadow: 0 0 12px rgb(178 58 43 / 0.35);
+}
+
+/* Rung màn hình khi thẻ phản bác đập xuống bàn (GDD 7, học từ Ace Attorney) */
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(5px, -4px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+.shake {
+  animation: screen-shake 0.35s ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rain {
+  .shake {
     animation: none;
   }
+}
+
+/* Ánh kim khi rê chuột lên thẻ (GDD 5: Thẻ Di Sản có hiệu ứng lấp lánh khi rê chuột) */
+.holo {
+  position: relative;
+  overflow: hidden;
+}
+.holo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 28%, rgb(255 226 150 / 0.45) 42%, rgb(170 225 255 / 0.35) 50%, rgb(255 180 200 / 0.3) 56%, transparent 70%);
+  background-size: 260% 260%;
+  background-position: 100% 100%;
+  mix-blend-mode: overlay;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    background-position 0.9s ease;
+}
+.holo:hover::after,
+.holo:focus-visible::after {
+  opacity: 1;
+  background-position: 0% 0%;
 }

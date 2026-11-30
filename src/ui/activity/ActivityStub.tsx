@@ -41,13 +41,16 @@ export function ActivityStub({ def }: ActivityProps) {
           <span className="rounded-full bg-muc/10 px-2 py-0.5 text-xs font-semibold text-muc/70">Bản dựng tạm</span>
         </div>
         <h2 className="mt-1 font-serif text-xl font-semibold">{def.title}</h2>
-        <p className="mt-2 leading-relaxed">{def.does}</p>
+        {def.line && <p className="mt-2 font-serif text-lg leading-relaxed">{def.line}</p>}
+        <p className="mt-2 text-[15px] leading-relaxed text-muc/70">
+          <b>Trong GDD:</b> {def.does}
+        </p>
         <p className="mt-2 rounded-lg bg-muc/5 px-3 py-2 text-[15px] text-muc/80">
           <b>Phản hồi:</b> {def.feedback}
         </p>
         {lastFail && (
           <p className="mt-2 rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 text-[15px]" role="alert">
-            ✗ Chưa đúng. Hậu quả hiện ngay trong game, kèm giải thích ngắn (tối đa 2 câu), rồi làm lại đoạn vừa rồi.
+            ✗ {def.fail || 'Chưa đúng. Làm lại đoạn vừa rồi.'}
           </p>
         )}
         {def.measured && (
@@ -80,7 +83,7 @@ export function ActivityStub({ def }: ActivityProps) {
       </motion.section>
       <Seagull
         level={level}
-        hints={['Gợi ý cấp 1: chỉ hướng cần làm tiếp.', 'Gợi ý cấp 2: chỉ thẳng vào vật cần tương tác.']}
+        hints={def.hints}
         canAssist={assist}
         onAssist={() => completeActivity({ activityId: def.id, accuracy, assisted: true })}
       />

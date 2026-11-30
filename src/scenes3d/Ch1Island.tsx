@@ -3,14 +3,15 @@
 //   1. Tới trại nhận lệnh, khắc dòng chữ lên cọc mốc (mỗi ô chữ là một yếu tố chứng minh chủ quyền)
 //   2. Đóng đủ 10 cọc dọc bờ đông (canh nhịp nện vồ)
 //   3. Ghi chép miếu và bia đá vào Sổ Hải Trình (mở Thẻ Di Sản, GDD 3)
-//   4. Ra ghe bầu để về
+//   4. Trồng cây quanh miếu trước khi nước dâng (thiếu cây: tàu buôn mắc cạn, GDD 1B)
+//   5. Ra ghe bầu để về
 // Các bảng (nhận lệnh, khắc chữ, đóng cọc, rời đảo) nằm trong chapters/ch1/IslandPanels.tsx.
 import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useShallow } from 'zustand/react/shallow'
-import { EVIDENCE } from '../content/ch1'
-import { STAKES, ch1AllDone, useCh1 } from '../state/ch1Store'
+import { NOTES, TREES } from '../content/ch1Island'
+import { STAKES, ch1AllDone, ch1CoreDone, useCh1 } from '../state/ch1Store'
 import { useFp } from '../state/fpStore'
 import { CocGo } from '../models/CocGo'
 import { MapHoangSa1836 } from '../models/MapHoangSa1836'
@@ -44,8 +45,17 @@ const CAPTAIN = (() => {
   return { x: t[0] + (dx / len) * 4, z: t[2] + (dz / len) * 4, ry: Math.atan2(dx, dz) }
 })()
 
+// Chỗ trồng cây: vòng quanh miếu, bỏ chỗ nào là nước (GDD 1B: trồng cây để tàu thuyền nhận ra đảo)
+const TREE_SPOTS = (() => {
+  const m = marks.Mark_Mieu?.position ?? [0, 0, 0]
+  return Array.from({ length: TREES }, (_, i) => {
+    const a = Math.PI * 0.25 + (i / TREES) * Math.PI * 2
+    return { n: i + 1, x: m[0] + Math.cos(a) * 9, z: m[2] + Math.sin(a) * 9 }
+  })
+})()
+
 const noteOf = (id: string) => {
-  const e = EVIDENCE[id]
+  const e = NOTES[id]
   return {
     title: e.title,
     source: e.source,
@@ -91,14 +101,22 @@ function DrivingStake() {
 export function Ch1Island() {
   const raw = useLoader(THREE.FileLoader, '/maps/MapHoangSa1836.height.json') as string
   const heightmap = useMemo(() => new Heightmap(JSON.parse(raw)), [raw])
-  const { ordered, inscribed, planted, overlay, recorded } = useCh1(
-    useShallow((s) => ({ ordered: s.ordered, inscribed: s.inscribed, planted: s.planted, overlay: s.overlay, recorded: s.recorded })),
+  const { ordered, inscribed, planted, overlay, recorded, trees } = useCh1(
+    useShallow((s) => ({
+      ordered: s.ordered,
+      inscribed: s.inscribed,
+      planted: s.planted,
+      overlay: s.overlay,
+      recorded: s.recorded,
+      trees: s.trees,
+    })),
   )
   const { showToast, openNote, setGoal, setTasks, setQuest } = useFp.getState()
 
   const hasMieu = recorded.includes('mieu')
   const hasBia = recorded.includes('bia')
-  const allDone = ch1AllDone({ inscribed, planted, recorded })
+  const allDone = ch1AllDone({ inscribed, planted, recorded, trees })
+  const coreDone = ch1CoreDone({ inscribed, planted, recorded })
 
   // Danh sách việc và nhiệm vụ trên HUD
   useEffect(() => {
@@ -106,6 +124,7 @@ export function Ch1Island() {
       { label: 'Tới trại nhận lệnh', done: ordered },
       { label: 'Khắc chữ lên cọc mốc', done: inscribed },
       { label: 'Đóng cọc dọc bờ đông', done: planted.length === STAKES, progress: `${planted.length}/${STAKES}` },
+      { label: 'Trồng cây quanh miếu', done: trees.length >= TREES, progress: `${trees.length}/${TREES}` },
       { label: 'Ghi chép miếu Hoàng Sa', done: hasMieu },
       { label: 'Ghi chép bia đá', done: hasBia },
       { label: 'Ra ghe bầu để về', done: false },
@@ -117,9 +136,9 @@ export function Ch1Island() {
           ? 'Khắc dòng chữ lên cọc mốc'
           : allDone
             ? 'Xong việc rồi. Ra ghe bầu để trở về'
-            : 'Đóng 10 cọc dọc bờ đông, ghi chép miếu và bia đá',
+            : 'Đóng 10 cọc dọc bờ đông, trồng cây quanh miếu, ghi chép miếu và bia đá',
     )
-  }, [ordered, inscribed, planted, hasMieu, hasBia, allDone, setTasks, setQuest])
+  }, [ordered, inscribed, planted, trees, hasMieu, hasBia, allDone, setTasks, setQuest])
   useEffect(
     () => () => {
       setTasks(null)
@@ -132,7 +151,19 @@ export function Ch1Island() {
     () => planted.map((n) => ({ src: 'model:CocGo', p: slotOf(n).position, ry: slotOf(n).rotationY, s: 1, r: 0.25 })),
     [planted],
   )
-  const colliders = useMemo(() => [...collidersOf([...SPAWNS, ...stakeSpawns]), { x: CAPTAIN.x, z: CAPTAIN.z, r: 0.35 }], [stakeSpawns])
+  const treeSpots = useMemo(() => TREE_SPOTS.map((t) => ({ ...t, y: heightmap.sample(t.x, t.z) })).filter((t) => t.y > MAX_WADE + 0.3), [heightmap])
+  const treeSpawns: Spawn[] = useMemo(
+    () => treeSpots.filter((t) => trees.includes(t.n)).map((t) => ({ src: 'model:CayBangVuong', p: [t.x, t.y, t.z], ry: t.n, s: 4, r: 0.4 })),
+    [treeSpots, trees],
+  )
+  const openTrees = useMemo(
+    () => (ordered && trees.length < TREES ? treeSpots.filter((t) => !trees.includes(t.n)) : []),
+    [ordered, trees, treeSpots],
+  )
+  const colliders = useMemo(
+    () => [...collidersOf([...SPAWNS, ...stakeSpawns, ...treeSpawns]), { x: CAPTAIN.x, z: CAPTAIN.z, r: 0.35 }],
+    [stakeSpawns, treeSpawns],
+  )
   const captainY = heightmap.sample(CAPTAIN.x, CAPTAIN.z)
   const open = useMemo(() => slots.filter((s) => inscribed && !planted.includes(s.order!)), [inscribed, planted])
 
@@ -146,17 +177,23 @@ export function Ch1Island() {
       marks[mark] && list.push({ id, label, position: marks[mark].position, reach })
     if (ordered && inscribed) add('trai', 'Mark_Trai', 'Xem trại Đội Hoàng Sa', 6)
     else list.push({ id: 'trai', label: 'Nói chuyện với Chánh đội trưởng', position: [CAPTAIN.x, captainY + 1.6, CAPTAIN.z], reach: 3.5 })
+    for (const t of openTrees) list.push({ id: `cay:${t.n}`, label: 'Trồng cây bàng vuông', position: [t.x, t.y + 0.6, t.z], reach: 2.5 })
     add('mieu', 'Mark_Mieu', 'Ghi chép miếu Hoàng Sa', 6)
     add('bia', 'Mark_Bia', 'Ghi chép bia đá', 3.5)
     add('ghebau', 'Mark_GheBau', 'Lên ghe bầu để về', 45)
     return list
-  }, [open, ordered, inscribed, captainY])
+  }, [open, openTrees, ordered, inscribed, captainY])
 
   const onInteract = useCallback(
     (id: string) => {
       const ch1 = useCh1.getState()
       if (ch1.overlay) return
       if (id.startsWith('coc:')) return ch1.startHammer(Number(id.slice(4)))
+      if (id.startsWith('cay:')) {
+        ch1.plantTree(Number(id.slice(4)))
+        const left = TREES - useCh1.getState().trees.length
+        return showToast(left ? `Cây đã bén đất. Còn ${left} chỗ trồng.` : 'Đủ cây quanh miếu. Thuyền bè sẽ nhận ra đảo từ xa.')
+      }
       if (id === 'trai') {
         if (!ch1.ordered) return ch1.openOverlay('order')
         if (!ch1.inscribed) return ch1.openOverlay('inscription')
@@ -164,7 +201,7 @@ export function Ch1Island() {
       }
       if (id === 'mieu' || id === 'bia') return openNote(noteOf(id))
       if (id === 'ghebau') {
-        if (allDone) return ch1.openOverlay('leave')
+        if (ch1.tryLeave() !== 'not-ready') return
         const left = [
           !ch1.ordered && 'nhận lệnh ở trại',
           ch1.ordered && !ch1.inscribed && 'khắc chữ lên cọc',
@@ -175,7 +212,7 @@ export function Ch1Island() {
         showToast(`Chưa về được. Còn phải ${left.join(', ')}.`)
       }
     },
-    [allDone, hasMieu, hasBia, openNote, showToast],
+    [hasMieu, hasBia, openNote, showToast],
   )
 
   // Bấm mặt đất (không phải kéo nhìn) để tự đi tới chỗ đó
@@ -208,6 +245,7 @@ export function Ch1Island() {
         <MapHoangSa1836 />
         <Spawns spawns={SPAWNS} />
         {stakeSpawns.length > 0 && <Spawns spawns={stakeSpawns} />}
+        {treeSpawns.length > 0 && <Spawns spawns={treeSpawns} />}
       </group>
       <DrivingStake />
       <Npc position={[CAPTAIN.x, captainY, CAPTAIN.z]} rotationY={CAPTAIN.ry} />
@@ -228,6 +266,10 @@ export function Ch1Island() {
           )}
         </group>
       ))}
+      {showHotspots &&
+        openTrees.map((t) => (
+          <Hotspot key={t.n} id={`cay:${t.n}`} icon="♣" label="Mầm cây" position={[t.x, t.y + 1.2, t.z]} stop={2} maxDistance={40} accent />
+        ))}
       {showHotspots && (
         <>
           {trai && (
@@ -247,11 +289,11 @@ export function Ch1Island() {
             <Hotspot
               id="ghebau"
               icon="⚓"
-              label={allDone ? 'Lên ghe bầu, trở về' : 'Ghe bầu'}
+              label={coreDone ? 'Lên ghe bầu, trở về' : 'Ghe bầu'}
               position={ghe}
               stop={40}
               maxDistance={90}
-              accent={allDone}
+              accent={coreDone}
             />
           )}
         </>
