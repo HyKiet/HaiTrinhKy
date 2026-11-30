@@ -1,0 +1,44 @@
+import '@fontsource/be-vietnam-pro/400.css'
+import '@fontsource/be-vietnam-pro/600.css'
+import '@fontsource/lora/600.css'
+import './index.css'
+
+import { useGLTF } from '@react-three/drei'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './app/App'
+import { SCENE_IDS, type SceneId } from './contracts/ids'
+import { GalleryPage } from './dev/GalleryPage'
+import { useCh1 } from './state/ch1Store'
+import { useFp } from './state/fpStore'
+import { useGame } from './state/gameStore'
+import { SESSION } from './systems/session'
+import { queue, startTelemetry } from './systems/telemetry'
+
+// Giải nén model Draco bằng file trong public/draco, không phụ thuộc CDN.
+useGLTF.setDecoderPath('/draco/')
+startTelemetry(() => {
+  const g = useGame.getState()
+  return { isRelaxedMode: g.isRelaxedMode, isExperimentMode: g.isExperimentMode }
+})
+
+const params = new URLSearchParams(location.search)
+// Mở thẳng một màn để test: ?scene=ch1 (intro, ch1…ch4, outro)
+const scene = params.get('scene') as SceneId | null
+if (scene && SCENE_IDS.includes(scene)) useGame.getState().goTo(scene)
+// ?activity=ch1.markers: vào thẳng một hoạt động (bản dev)
+const activity = params.get('activity')
+if (activity && import.meta.env.DEV) {
+  const [s] = activity.split('.') as [SceneId]
+  if (SCENE_IDS.includes(s)) {
+    useGame.getState().goTo(s)
+    useGame.getState().startActivity(activity as `${SceneId}.${string}`)
+  }
+}
+// Bản dev: script thử tự động đọc và điều khiển trạng thái game
+if (import.meta.env.DEV) Object.assign(window, { __htk: { game: useGame, fp: useFp, ch1: useCh1, session: SESSION, queue } })
+
+// Trang xem thử kho 3D phụ: ?gallery
+const gallery = params.has('gallery')
+
+createRoot(document.getElementById('root')!).render(<StrictMode>{gallery ? <GalleryPage /> : <App />}</StrictMode>)

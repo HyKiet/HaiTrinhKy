@@ -1,0 +1,51 @@
+// Hợp đồng mô tả một hoạt động (một dòng trong các bảng GDD mục 4) và kết quả mini-game trả về.
+import type { ActivityId, CardId } from './ids'
+
+/**
+ * Nơi hoạt động diễn ra:
+ * - sandtable: sa bàn 3D, bảng 2D đè lên
+ * - firstPerson: khoảnh khắc đặt chân góc nhìn thứ nhất (GDD mục 3)
+ * - desk: bàn làm việc 2D thay hẳn cảnh 3D (đỡ nặng máy yếu)
+ * - cutscene: đoạn phim hoặc tranh tĩnh, chỉ xem
+ */
+export type ActivityStage = 'sandtable' | 'firstPerson' | 'desk' | 'cutscene'
+
+/**
+ * - play: hoạt động có thao tác, tính EXP
+ * - watch: chỉ xem thông tin, không tính điểm (GDD 3: tháng 4/1975; 4A bản tin)
+ * - optional: tùy chọn, luôn có nút bỏ qua, không tính điểm (Trang Tưởng niệm)
+ */
+export type ActivityKind = 'play' | 'watch' | 'optional'
+
+export interface ActivityDef {
+  id: ActivityId
+  /** Chữ cái trong bảng GDD (A, B, C, D) hoặc tên ngắn */
+  key: string
+  title: string
+  minutes: number
+  stage: ActivityStage
+  kind: ActivityKind
+  /** "Người chơi làm" trong bảng GDD */
+  does: string
+  /** "Phản hồi" / "Kết quả" trong bảng GDD */
+  feedback: string
+  /** Hoạt động đo đạc: EXP thêm 0–50 theo độ chính xác (GDD mục 5) */
+  measured?: boolean
+  /** Thẻ mở khi ghi chép trong hoạt động (GDD 3: ghi hiện vật vào Sổ để mở Thẻ Di Sản) */
+  cards?: CardId[]
+}
+
+/**
+ * Thứ tự hoạt động trong một màn. Mỗi phần tử là một bước; bước là mảng thì người chơi
+ * tự chọn làm cái nào trước (GDD 4: Chương 1 chọn B hoặc C, Chương 4 chọn B hoặc D).
+ */
+export type ActivitySequence = (ActivityId | ActivityId[])[]
+
+/** Mọi mini-game trả về cùng một dạng kết quả; chỉ chapters/ và state/ gọi log, UI mini-game thì không. */
+export interface MinigameResult {
+  activityId: ActivityId
+  firstTry: boolean
+  /** 0–1, chỉ hoạt động đo đạc */
+  accuracy?: number
+  assisted: boolean
+}

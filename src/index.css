@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+/* Bảng màu "Sa bàn giấy dó" (GDD mục 7). Đổi ở đây là đổi toàn game. */
+@theme {
+  --color-giay: #f3ead6; /* nền giấy dó */
+  --color-muc: #2b2620; /* mực tàu */
+  --color-trien: #b23a2b; /* dấu triện đỏ */
+  --color-ngoc: #5fd3c6; /* xanh ngọc biển nông */
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-serif: 'Lora', Georgia, serif;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-size: 16px; /* GDD: cỡ chữ nhỏ nhất 16 px trên máy tính */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Nền giấy dùng chung cho khung thoại, Sổ, thẻ. Artist thay bằng texture giấy thật sau. */
+.paper {
+  background-color: var(--color-giay);
+  background-image: radial-gradient(rgb(0 0 0 / 0.04) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+body {
+  overflow: hidden;
+}
+
+/* Mưa bão trên sa bàn (pha ra khơi chọn sai mùa) */
+.rain {
+  background-image:
+    repeating-linear-gradient(105deg, transparent 0 14px, rgb(200 220 255 / 0.28) 14px 15px, transparent 15px 31px),
+    repeating-linear-gradient(100deg, transparent 0 22px, rgb(200 220 255 / 0.18) 22px 23px, transparent 23px 47px);
+  background-size: 200px 200px, 260px 260px;
+  animation: rain-fall 0.45s linear infinite;
+}
+@keyframes rain-fall {
+  to {
+    background-position: -40px 200px, -50px 260px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain {
+    animation: none;
+  }
+}

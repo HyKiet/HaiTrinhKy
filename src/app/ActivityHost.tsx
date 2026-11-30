@@ -1,0 +1,168 @@
+// Điều phối màn chơi: chọn sân khấu (sa bàn, góc nhìn thứ nhất, bàn làm việc 2D) theo hoạt động đang làm,
+// đặt component hoạt động lên trên, cho chọn thứ tự khi GDD cho phép, và lật trang Sổ khi xong màn.
+import { motion } from 'motion/react'
+import { createElement, useEffect, useRef, useState } from 'react'
+import { ACTIVITY_COMPONENTS } from '../chapters/registry'
+import type { ActivityId } from '../contracts/ids'
+import { cardDef } from '../content/cards'
+import { BADGES, KEY_NUMBERS } from '../content/progression'
+import { activityDef, nextScene, sceneDef } from '../content/scenes'
+import { SandTable } from '../engine3d/SandTable'
+import { World } from '../engine3d/World'
+import { firstPersonScene, SCENE_3D } from '../scenes3d'
+import { useFp } from '../state/fpStore'
+import { useGame } from '../state/gameStore'
+import { availableActivities } from '../systems/flow'
+import { flushAll, pendingLogs, telemetryConfigured, track, sessionInfo } from '../systems/telemetry'
+import { ActivityStub } from '../ui/activity/ActivityStub'
+import { FirstPersonHud } from '../ui/hud/FirstPersonHud'
+import { ArchiveDesk, StampButton } from '../ui/kit/parts'
+
+export function ActivityHost() {
+  const scene = useGame((s) => s.currentScene)
+  const current = useGame((s) => s.currentActivity)
+  const completed = useGame((s) => s.completedActivities)
+  const def = sceneDef(scene)
+  const available = availableActivities(def, completed)
+  const act = current ? activityDef(current) : undefined
+  const Fp = firstPersonScene(scene, current)
+  const stage = act?.stage ?? 'sandtable'
+  const firstPerson = stage === 'firstPerson' && !!Fp
+
+  // Một hoạt động duy nhất được làm tiếp thì vào thẳng; save cũ trỏ tới hoạt động không còn hợp lệ thì bỏ
+  useEffect(() => {
+    const g = useGame.getState()
+    if (current && !available.includes(current)) useGame.setState({ currentActivity: null })
+    else if (!current && available.length === 1) g.startActivity(available[0])
+  }, [current, available])
+
+  useEffect(() => {
+    const view = firstPerson ? 'world' : 'map'
+    if (useFp.getState().view !== view) useFp.getState().setView(view)
+  }, [firstPerson])
+
+  const SandScene = SCENE_3D[scene].sandTable
+  const Comp = act ? (ACTIVITY_COMPONENTS[act.id] ?? ActivityStub) : null
+
+  return (
+    <>
+      {firstPerson && Fp ? (
+        <>
+          <World>
+            {createElement(Fp)}
+          </World>
+          <FirstPersonHud />
+        </>
+      ) : stage === 'desk' || stage === 'cutscene' ? (
+        <ArchiveDesk>{null}</ArchiveDesk>
+      ) : (
+        <SandTable>
+          {createElement(SandScene)}
+        </SandTable>
+      )}
+      {act && Comp && <Comp key={act.id} def={act} />}
+      {!act && available.length > 1 && <ActivityPicker ids={available} />}
+      {!act && available.length === 0 && (scene === 'outro' ? <GameEnd /> : <SceneComplete />)}
+    </>
+  )
+}
+
+/** GDD 3: Chương 1 và Chương 4 cho tự chọn thứ tự hoạt động. */
+function ActivityPicker({ ids }: { ids: ActivityId[] }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="paper absolute bottom-4 left-1/2 z-20 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl p-5 text-muc shadow-2xl"
+    >
+      <h2 className="font-serif text-xl font-semibold">Bạn muốn làm việc nào trước?</h2>
+      <div className="mt-3 grid gap-3 md:grid-cols-2">
+        {ids.map((id) => {
+          const a = activityDef(id)!
+          return (
+            <button
+              key={id}
+              onClick={() => useGame.getState().startActivity(a.id)}
+              className="rounded-xl border-2 border-trien/30 bg-white/60 p-4 text-left transition hover:-translate-y-0.5 hover:border-trien"
+            >
+              <span className="font-serif text-sm text-muc/60">
+                {a.key} · khoảng {a.minutes.toString().replace('.', ',')} phút
+              </span>
+              <span className="block font-serif text-lg font-semibold">{a.title}</span>
+              <span className="mt-1 block text-[15px] leading-snug text-muc/80">{a.does}</span>
+            </button>
+          )
+        })}
+      </div>
+    </motion.section>
+  )
+}
+
+/** Xong một màn: trang Sổ sáng lên, con số khóa phát sáng, thẻ và huy hiệu mới (GDD 3 vòng lặp của cả game). */
+function SceneComplete() {
+  const scene = useGame((s) => s.currentScene)
+  const def = sceneDef(scene)
+  const next = nextScene(scene)
+  return (
+    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <motion.section initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="paper w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
+        <p className="font-serif text-sm text-muc/60">{def.page ? `Trang ${def.page} của Sổ Hải Trình sáng lên` : def.title}</p>
+        <h2 className="mt-1 font-serif text-2xl font-semibold">{def.title}</h2>
+        {def.numbers.length > 0 && (
+          <p className="mt-3 font-serif text-3xl font-bold text-trien">
+            {def.numbers.map((n) => KEY_NUMBERS.find((k) => k.id === n)!.value).join(' · ')}
+          </p>
+        )}
+        {def.cards.length > 0 && (
+          <p className="mt-3 text-[15px]">
+            Mở Thẻ Di Sản {def.cards[0]}–{def.cards[def.cards.length - 1]}: {def.cards.map((c) => cardDef(c).title).join('; ')}
+          </p>
+        )}
+        {def.badge && <p className="mt-3 font-semibold text-trien">Huy hiệu: {BADGES[def.badge]}</p>}
+        {next && (
+          <div className="mt-5">
+            <StampButton onClick={() => useGame.getState().goTo(next)}>Lật sang trang tiếp</StampButton>
+          </div>
+        )}
+      </motion.section>
+    </motion.div>
+  )
+}
+
+/**
+ * Hết game. Buổi thực nghiệm: chờ gửi xong log rồi mới mời làm post-test; mất mạng thì báo cho người điều phối
+ * (log vẫn nằm trong máy và tự gửi khi có mạng).
+ */
+function GameEnd() {
+  const experiment = useGame((s) => s.isExperimentMode)
+  const [state, setState] = useState<'sending' | 'done' | 'pending'>('sending')
+  const ended = useRef(false)
+  useEffect(() => {
+    if (!ended.current) {
+      ended.current = true
+      const g = useGame.getState()
+      track('session_end', { ...sessionInfo({ isRelaxedMode: g.isRelaxedMode, isExperimentMode: g.isExperimentMode }), reason: 'finished' })
+    }
+    void flushAll().then((ok) => setState(ok ? 'done' : 'pending'))
+  }, [])
+  return (
+    <ArchiveDesk>
+      <div className="flex min-h-full items-center justify-center p-6">
+        <section className="paper w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
+          <h2 className="font-serif text-2xl font-semibold">Hải trình đã được viết tiếp</h2>
+          <p className="mt-3 leading-relaxed">Cảm ơn bạn đã cùng gia tộc giữ gìn Sổ Hải Trình.</p>
+          {experiment && (
+            <p className="mt-4 rounded-lg bg-muc/5 px-3 py-2" aria-live="polite">
+              {state === 'sending' && 'Đang lưu kết quả…'}
+              {state === 'done' && 'Đã lưu xong. Mời bạn chuyển sang làm phiếu khảo sát sau trải nghiệm.'}
+              {state === 'pending' &&
+                (telemetryConfigured()
+                  ? `Chưa gửi được ${pendingLogs()} dòng log (mất mạng?). Hãy báo người điều phối; dữ liệu vẫn lưu trong máy.`
+                  : 'Bản chạy thử chưa nối Supabase: log chỉ nằm trong máy.')}
+            </p>
+          )}
+        </section>
+      </div>
+    </ArchiveDesk>
+  )
+}

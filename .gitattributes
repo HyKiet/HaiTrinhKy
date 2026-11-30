@@ -1,0 +1,16 @@
+# Mặc định: Git tự xử lý xuống dòng cho file chữ
+* text=auto
+# Hook và script của Claude Code Game Studios chạy bằng Bash: luôn giữ LF, kể cả khi clone trên Windows
+*.sh text eol=lf
+.claude/statusline.sh text eol=lf
+# File nhị phân
+*.glb binary
+*.blend binary
+*.wasm binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
+*.webm binary

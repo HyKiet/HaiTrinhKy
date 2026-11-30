@@ -1,0 +1,51 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Biến môi trường (khóa Supabase)
+.env
+.env.local
+
+# File tạm của Blender
+*.blend1
+*.blend2
+
+# Gói 3D tải về (nặng). Bản đã nén nằm ở public/library và được commit.
+art/library/*
+!art/library/.gitkeep
+
+# Claude Code Game Studios (bản cục bộ, phiên làm việc, worktree)
+.claude/settings.local.json
+CLAUDE.local.md
+project.local.yaml
+production/session-logs/
+production/session-state/*
+!production/session-state/.gitkeep
+.claude/agent-memory/
+.claude/worktrees/
+docs/consistency-failures.md
+
+# Python biên dịch (script Blender)
+__pycache__/
+*.pyc

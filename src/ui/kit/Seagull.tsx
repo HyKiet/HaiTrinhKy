@@ -1,0 +1,44 @@
+// Linh vật hải âu (GDD 5): đưa gợi ý cấp 1 (chỉ hướng), cấp 2 (chỉ thẳng vào vật), và đề nghị làm giúp
+// khi đủ điều kiện Auto-resolve. Artist thay biểu tượng bằng hình hải âu.
+import { AnimatePresence, motion } from 'motion/react'
+import type { HintLevel } from '../../systems/assist'
+
+export function Seagull({
+  level,
+  hints,
+  canAssist,
+  onAssist,
+}: {
+  level: HintLevel
+  hints: [string, string]
+  canAssist?: boolean
+  onAssist?: () => void
+}) {
+  const show = level > 0 || canAssist
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.aside
+          initial={{ opacity: 0, x: 40 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 40 }}
+          className="paper absolute right-4 bottom-28 z-40 flex max-w-sm items-start gap-3 rounded-2xl p-4 text-muc shadow-2xl"
+          role="status"
+        >
+          <span aria-hidden className="text-3xl">
+            🕊
+          </span>
+          <div>
+            <p className="font-serif text-sm font-semibold text-trien">Hải âu</p>
+            {level > 0 && <p className="mt-1 leading-snug">{hints[level - 1]}</p>}
+            {canAssist && onAssist && (
+              <button onClick={onAssist} className="mt-2 rounded-full bg-trien px-4 py-1.5 text-sm font-semibold text-giay">
+                Để hải âu giúp bước này
+              </button>
+            )}
+          </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  )
+}
