@@ -5,13 +5,14 @@ import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useGame } from '../../state/gameStore'
 import { useIdleHint } from '../../systems/useIdleHint'
+import { OpeningLine } from '../dialogue/SpeakerLine'
 import { GhostButton, StampButton } from '../kit/parts'
 import { Seagull } from '../kit/Seagull'
 import type { ActivityProps } from './types'
 
 const STAGE_LABEL = {
   sandtable: 'Sa bàn 3D',
-  firstPerson: 'Khoảnh khắc đặt chân',
+  closeup: 'Cận cảnh 3/4',
   desk: 'Bàn làm việc 2D',
   cutscene: 'Đoạn phim',
 } as const
@@ -41,7 +42,9 @@ export function ActivityStub({ def }: ActivityProps) {
           <span className="rounded-full bg-muc/10 px-2 py-0.5 text-xs font-semibold text-muc/70">Bản dựng tạm</span>
         </div>
         <h2 className="mt-1 font-serif text-xl font-semibold">{def.title}</h2>
-        {def.line && <p className="mt-2 font-serif text-lg leading-relaxed">{def.line}</p>}
+        <div className="mt-2">
+          <OpeningLine def={def} large />
+        </div>
         <p className="mt-2 text-[15px] leading-relaxed text-muc/70">
           <b>Trong GDD:</b> {def.does}
         </p>

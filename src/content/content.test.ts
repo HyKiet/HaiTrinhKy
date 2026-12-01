@@ -1,7 +1,14 @@
 // Kiểm tra nội dung khớp GDD: đổi dữ liệu mà lệch GDD thì test báo ngay.
 import { describe, expect, it } from 'vitest'
+import { SPEAKER_IDS } from '../contracts/dialogue'
 import { CARD_COUNT, SCENE_IDS } from '../contracts/ids'
+import { AVATARS, CHARACTERS, NARRATOR, characterDef } from './characters'
+import { OPENING_SPEAKER, failLine, openingLine } from './dialogues'
 import { CARDS } from './cards'
+import { SCENE_AMBIENCE } from './audio'
+import { ACTIVITY_QUEST, PICK_QUEST, VOYAGE_QUEST } from './quests'
+import { VITRINES } from './intro'
+import { AFTER_OPENING, BEATS, BEFORE_OPENING, NARRATED_SCENES, SCENE_ENTRY, activityBeat, isNarrated, legLine, reactor } from './narration'
 import { FORUM_ROUNDS } from './ch4Forum'
 import { MEMORIALS } from './memorials'
 import { RANKS, rankOf } from './progression'
@@ -44,8 +51,8 @@ describe('nội dung theo GDD', () => {
     expect(ch4).toContainEqual(['ch4.legalChart', 'ch4.greenIsland'])
   })
 
-  it('4 khoảnh khắc đặt chân, mỗi chương một (GDD 3)', () => {
-    const fp = ALL_ACTIVITIES.filter((a) => a.stage === 'firstPerson').map((a) => a.id)
+  it('4 khoảnh khắc cận cảnh 3/4, mỗi chương một (GDD 3)', () => {
+    const fp = ALL_ACTIVITIES.filter((a) => a.stage === 'closeup').map((a) => a.id)
     expect(fp).toEqual(['ch1.markers', 'ch2.storm', 'ch3.stele1956', 'ch4.greenIsland'])
   })
 
@@ -175,5 +182,127 @@ describe('dữ liệu mini-game nhất quán', () => {
 
   it('Góc Giám Định có cả sự thật lẫn hư cấu', () => {
     expect(APPRAISAL.some((a) => a.fact) && APPRAISAL.some((a) => !a.fact)).toBe(true)
+  })
+})
+
+describe('chân dung NPC 2D dẫn truyện (GDD 3 vòng lặp (4), GDD 7, GDD 10; ADR-0002)', () => {
+  it('đủ 6 nhân vật GDD 10, mỗi người 2–3 biểu cảm, có calm, đều chú thích hư cấu', () => {
+    expect(CHARACTERS.map((c) => c.id).sort()).toEqual(SPEAKER_IDS.filter((id) => id !== 'narrator').sort())
+    for (const c of CHARACTERS) {
+      expect(c.expressions.length, c.id).toBeGreaterThanOrEqual(2)
+      expect(c.expressions.length, c.id).toBeLessThanOrEqual(3)
+      expect(c.expressions, c.id).toContain('calm')
+      expect(c.fictional, c.id).toBe(true)
+    }
+  })
+
+  it('chỉ Đại diện phản biện có biểu cảm lúng túng và đứng bên phải (GDD 4C)', () => {
+    for (const c of CHARACTERS) {
+      expect(c.expressions.includes('flustered'), c.id).toBe(c.id === 'phanBien')
+      expect(!!c.right, c.id).toBe(c.id === 'phanBien')
+    }
+  })
+
+  it('mọi hoạt động có thao tác: lời dẫn và câu báo sai có người nói, biểu cảm người đó có tranh', () => {
+    for (const a of ALL_ACTIVITIES.filter((x) => x.kind === 'play')) {
+      for (const l of [openingLine(a), failLine(a)]) {
+        expect(l, a.id).not.toBeNull()
+        if (l!.speaker === 'narrator') continue
+        expect(characterDef(l!.speaker)?.expressions, a.id).toContain(l!.expr)
+      }
+    }
+  })
+
+  it('NPC của 4 khoảnh khắc cận cảnh đúng GDD 4 (Cai thuyền 1B, Kỹ thuật viên 2B, Chuyên viên 3B, Khảo sát viên 4D)', () => {
+    const who = (id: string) => openingLine(activityDef(id as never)!)?.speaker
+    expect(who('ch1.markers')).toBe('caiThuyen')
+    expect(who('ch2.storm')).toBe('kyThuatVien')
+    expect(who('ch3.stele1956')).toBe('chuyenVien')
+    expect(who('ch4.greenIsland')).toBe('khaoSatVien')
+  })
+
+  it('ngoại lệ người nói chỉ trỏ tới hoạt động có thật', () => {
+    for (const id of Object.keys(OPENING_SPEAKER)) expect(activityDef(id as never), id).toBeTruthy()
+  })
+})
+
+describe('màn hình vào game: avatar thực tập sinh (GDD 4 "Màn mở đầu"; ADR-0003)', () => {
+  it('4 avatar, mã và kiểu không trùng nhau, màu áo dạng hex', () => {
+    expect(AVATARS).toHaveLength(4)
+    expect(new Set(AVATARS.map((a) => a.id)).size).toBe(4)
+    expect(new Set(AVATARS.map((a) => a.look)).size).toBe(4)
+    for (const a of AVATARS) expect(a.accent).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+})
+
+describe('dẫn truyện bằng khung thoại từ lúc vào game tới hết Chương 1 (content/narration.ts)', () => {
+  const all = [
+    ...Object.values(SCENE_ENTRY).flat(),
+    ...Object.values(BEFORE_OPENING).flat(),
+    ...Object.values(AFTER_OPENING).flat(),
+    ...Object.values(BEATS).flatMap((b) => (Array.isArray(b) ? b : 'text' in b ? [b] : Object.values(b).flat())),
+    ...LEGS.map((l) => legLine(l.line)),
+  ]
+
+  it('mỗi lượt tối đa 40 từ; người nói có tranh cho biểu cảm đó', () => {
+    expect(all.length).toBeGreaterThan(10)
+    for (const l of all) {
+      expect(words(l.text), l.text).toBeLessThanOrEqual(40)
+      if (l.speaker === 'narrator') continue
+      expect(characterDef(l.speaker)?.expressions, l.text).toContain(l.expr ?? 'calm')
+    }
+  })
+
+  it('chỉ Màn mở đầu và Chương 1 dẫn truyện bằng khung thoại; người lo lắng khi sai có biểu cảm worried', () => {
+    expect(NARRATED_SCENES).toEqual(['intro', 'ch1'])
+    for (const id of NARRATED_SCENES)
+      for (const a of sceneDef(id).activities) {
+        expect(isNarrated(a.id), a.id).toBe(true)
+        expect(characterDef(reactor(a.id)!)?.expressions, a.id).toContain('worried')
+      }
+    expect(isNarrated('ch2.storm')).toBe(false)
+  })
+
+  it('lời dẫn của hoạt động: hoạt động đầu màn có lời vào màn đứng trước, lời dẫn của ActivityDef nằm trong đó', () => {
+    const first = activityDef('intro.flashlight')!
+    const beat = activityBeat(first, true)
+    expect(beat[0]).toEqual(SCENE_ENTRY.intro![0])
+    expect(beat.map((l) => l.text)).toContain(first.line)
+    expect(activityBeat(first, false)[0].text).not.toBe(SCENE_ENTRY.intro![0].text)
+    const voyage = activityBeat(activityDef('ch1.voyage')!, true)
+    expect(voyage.slice(0, 2).map((l) => l.speaker)).toEqual(['intern', 'caiThuyen'])
+  })
+
+  it('mỗi tủ kính có một câu khi soi ra con số', () => {
+    for (const v of VITRINES) expect(BEATS.flashlightFound[v.id], v.id).toBeTruthy()
+  })
+
+  it('Sổ Hải Trình có hình đại diện riêng, không phải nhân vật hư cấu', () => {
+    expect(NARRATOR.id).toBe('narrator')
+    expect(NARRATOR.fictional).toBe(false)
+    expect(characterDef('narrator')).toBeUndefined()
+  })
+})
+
+describe('dòng nhắc nhiệm vụ ghim ở góc trên (GDD 6) và âm thanh theo màn (GDD 7)', () => {
+  it('mọi hoạt động có thao tác của Màn mở đầu và Chương 1 đều có dòng nhắc việc cần làm', () => {
+    // 1A đặt dòng nhắc theo từng bước, 1B là cảnh cận cảnh tự đặt dòng nhắc theo bước trên đảo
+    const stepped = ['ch1.voyage', 'ch1.markers']
+    for (const id of NARRATED_SCENES)
+      for (const a of sceneDef(id).activities.filter((x) => x.kind === 'play'))
+        if (!stepped.includes(a.id)) expect(ACTIVITY_QUEST[a.id], a.id).toBeTruthy()
+    expect(PICK_QUEST.ch1).toBeTruthy()
+    expect(VOYAGE_QUEST.sail(2, 3)).toContain('2/3')
+  })
+
+  it('dòng nhắc ngắn gọn: tối đa 14 từ', () => {
+    const lines = [...Object.values(ACTIVITY_QUEST), ...Object.values(PICK_QUEST), VOYAGE_QUEST.map, VOYAGE_QUEST.records, VOYAGE_QUEST.resupply]
+    for (const l of lines) expect(words(l!), l).toBeLessThanOrEqual(14)
+  })
+
+  it('màn nào cũng có nền âm; Màn mở đầu là phòng lưu trữ, Chương 1 là biển', () => {
+    for (const id of SCENE_IDS) expect(SCENE_AMBIENCE[id], id).toBeTruthy()
+    expect(SCENE_AMBIENCE.intro).toBe('archive')
+    expect(SCENE_AMBIENCE.ch1).toBe('sea')
   })
 })

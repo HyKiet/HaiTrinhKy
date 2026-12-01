@@ -41,14 +41,18 @@ export const NOTES: Record<string, IslandNote> = {
   },
 }
 
-/** Lời Chánh đội trưởng khi nhận lệnh: mỗi phần tử là một lượt thoại (≤ 40 từ). */
+/**
+ * Lời giảng chỉ dụ khi gặp Chánh đội trưởng ở trại: mỗi phần tử là một lượt thoại (≤ 40 từ).
+ * GDD 30/11/2026 (lần 2): NPC dẫn chuyện 1B là Cai thuyền (hư cấu) qua khung thoại chân dung, nên các lượt này do
+ * Cai thuyền nói thay vì gán lời cho nhân vật lịch sử Phạm Hữu Nhật. TODO(su): duyệt lại người nói.
+ */
 export const ORDER_LINES = [
   'Ra đây không phải để ngắm biển. Đội ta vâng mệnh vua: đo đạc, vẽ bản đồ, cắm mốc.',
   'Mười cọc gỗ này phải nói được ba điều: năm nào, ai cắm, vì sao cắm. Thiếu một điều, sóng gió trăm năm sẽ xóa sạch.',
   'Khắc xong thì đóng dọc bờ đông. Rồi trồng cây quanh miếu, để thuyền bè nhìn từ xa còn nhận ra đảo.',
 ]
 
-export const ORDER_SPEAKER = 'Chánh đội trưởng Phạm Hữu Nhật'
+export const ORDER_SPEAKER = 'caiThuyen' as const
 
 // ---------- Trồng cây, nước dâng (GDD 1B) ----------
 
@@ -64,6 +68,21 @@ export const TIDE_WARNING = 'Nước bắt đầu dâng. Cọc và cây phải x
 export const AGROUND = {
   title: 'Tàu buôn mắc cạn',
   text: 'Chiều tối, một tàu buôn lướt qua. Không có hàng cây làm mốc, họ không nhận ra đảo và đâm thẳng vào rạn. Quay lại trồng đủ cây đã.',
+}
+
+/** Đủ cây và cọc: tàu buôn nhận ra đảo từ xa và tránh rạn (GDD 4 Chương 1B, cột Phản hồi). TODO(su): duyệt câu chữ. */
+export const SAFE_PASS = 'Chiều tối, một tàu buôn lướt qua. Thấy hàng cây và cọc mốc từ xa, họ bẻ lái tránh rạn an toàn.'
+
+/** Gợi ý cấp 1 của hải âu theo bước đang dở trên đảo (chữ hướng dẫn, không phải dữ kiện lịch sử) */
+export const ISLAND_HINTS = {
+  order: 'Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Nhấp vào vòng sáng dưới chân ông để nhận chỉ dụ.',
+  mieu: 'Vòng sáng giữa đảo là chỗ đặt miếu.',
+  bia: 'Bia đá dựng bên tả miếu, ở vòng sáng cạnh miếu.',
+  trees: 'Mầm cây quanh miếu đang chờ được trồng.',
+  inscribe: 'Quay lại trại để khắc chữ lên cọc.',
+  stakes: 'Còn cọc chưa đóng ở bờ đông, tìm vòng sáng vàng.',
+  record: 'Còn miếu hoặc bia đá chưa ghi chép vào Sổ. Nhấp vào nhãn của nó.',
+  leave: 'Xong việc rồi, ra ghe bầu để trở về.',
 }
 
 /** Cảnh rời đảo */

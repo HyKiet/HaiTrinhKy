@@ -1,5 +1,5 @@
-// Khung 3D cho các màn góc nhìn thứ nhất: bầu trời nhiệt đới, nắng sớm, sương mờ chân trời,
-// mây low-poly, đèn mặt trời có bóng đổ đi theo người chơi.
+// Khung 3D cho các khoảnh khắc cận cảnh 3/4 (ADR-0002): bầu trời nhiệt đới, nắng sớm, sương mờ chân trời,
+// mây low-poly, đèn mặt trời có bóng đổ quanh chỗ máy quay đang nhìn.
 import { Sky } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
@@ -15,12 +15,14 @@ const debug = typeof location !== 'undefined' && new URLSearchParams(location.se
 function Sun() {
   const light = useRef<THREE.DirectionalLight>(null)
   const camera = useThree((s) => s.camera)
+  const controls = useThree((s) => s.controls) as unknown as { target?: THREE.Vector3 } | null
   useFrame(() => {
     const l = light.current
     if (!l) return
-    // Bóng đổ chỉ tính quanh người chơi (60 x 60 m) để nét mà nhẹ
-    const cx = Math.round(camera.position.x / 4) * 4
-    const cz = Math.round(camera.position.z / 4) * 4
+    // Bóng đổ chỉ tính quanh chỗ máy quay đang nhìn (tâm OrbitControls) để nét mà nhẹ
+    const at = controls?.target ?? camera.position
+    const cx = Math.round(at.x / 4) * 4
+    const cz = Math.round(at.z / 4) * 4
     l.position.set(cx + SUN_DIR.x * 80, SUN_DIR.y * 80, cz + SUN_DIR.z * 80)
     l.target.position.set(cx, 0, cz)
     l.target.updateMatrixWorld()
@@ -35,7 +37,7 @@ function Sun() {
       shadow-bias={-0.0004}
       shadow-normalBias={0.04}
     >
-      <orthographicCamera attach="shadow-camera" args={[-32, 32, 32, -32, 1, 200]} />
+      <orthographicCamera attach="shadow-camera" args={[-60, 60, 60, -60, 1, 220]} />
     </directionalLight>
   )
 }
@@ -94,7 +96,7 @@ export function World({ children }: { children?: ReactNode }) {
     <Canvas
       shadows={quality === 'low' ? false : 'percentage'}
       dpr={quality === 'low' ? 0.75 : [1, 1.5]}
-      camera={{ fov: 70, near: 0.1, far: 4000 }}
+      camera={{ fov: 35, near: 0.5, far: 4000 }}
     >
       <Sky distance={4500} sunPosition={[sun.x, sun.y, sun.z]} turbidity={5} rayleigh={1.2} mieCoefficient={0.004} mieDirectionalG={0.85} />
       <fog attach="fog" args={[FOG_COLOR, 80, 900]} />

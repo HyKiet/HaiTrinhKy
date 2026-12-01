@@ -14,11 +14,14 @@ interface Settings {
   sfxVolume: number
   fontScale: FontScale
   notebookOpen: boolean
+  /** Màn hình vào game đang mở (không lưu: mỗi lần mở game đều qua màn này, ADR-0003) */
+  titleOpen: boolean
   setQuality: (q: Quality) => void
   setMusicVolume: (v: number) => void
   setSfxVolume: (v: number) => void
   setFontScale: (f: FontScale) => void
   toggleNotebook: (open?: boolean) => void
+  setTitleOpen: (open: boolean) => void
 }
 
 /** Card đồ họa tích hợp hoặc vẽ bằng CPU thì mặc định chất lượng thấp (GDD 8: 30 FPS trên Intel UHD). */
@@ -42,17 +45,19 @@ export const useSettings = create<Settings>()(
       sfxVolume: 0.8,
       fontScale: 1,
       notebookOpen: false,
+      titleOpen: true,
       setQuality: (quality) => set({ quality }),
       setMusicVolume: (musicVolume) => set({ musicVolume }),
       setSfxVolume: (sfxVolume) => set({ sfxVolume }),
       setFontScale: (fontScale) => set({ fontScale }),
       toggleNotebook: (open) => set((s) => ({ notebookOpen: open ?? !s.notebookOpen })),
+      setTitleOpen: (titleOpen) => set({ titleOpen }),
     }),
     {
       name: 'htk-settings',
       version: 1,
       storage: createJSONStorage(browserStorage),
-      partialize: ({ notebookOpen: _n, ...rest }) => rest,
+      partialize: ({ notebookOpen: _n, titleOpen: _t, ...rest }) => rest,
     },
   ),
 )

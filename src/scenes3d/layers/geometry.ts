@@ -22,12 +22,18 @@ export function voyagePath() {
   return { stops, channel }
 }
 
+/** Vành rạn quanh đảo Trường Sa Lớn mà 1C đo: tâm và bán kính đường đo */
+export function reefRing() {
+  const reef = island('ts-ran-1')
+  return { x: reef.x, z: reef.z, r: reef.r * 0.86 }
+}
+
 /** Các điểm đo đúng nằm đều trên vành rạn quanh đảo Trường Sa Lớn */
 export function reefTargets() {
-  const reef = island('ts-ran-1')
+  const ring = reefRing()
   return Array.from({ length: REEF_POINTS }, (_, i) => {
     const a = (i / REEF_POINTS) * Math.PI * 2 + 0.3
-    return { x: reef.x + Math.cos(a) * reef.r * 0.86, z: reef.z + Math.sin(a) * reef.r * 0.86 }
+    return { x: ring.x + Math.cos(a) * ring.r, z: ring.z + Math.sin(a) * ring.r }
   })
 }
 

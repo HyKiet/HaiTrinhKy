@@ -1,13 +1,20 @@
 // Khung giao diện dùng chung cho mọi hoạt động (GDD 7 "Giao diện 2D": giấy dó, mực tàu, dấu triện đỏ).
 // - DeskFrame: bàn làm việc 2D (stage desk), học từ Papers, Please.
 // - SheetFrame: bảng trượt ở đáy màn hình, sa bàn 3D vẫn nhìn thấy phía trên (stage sandtable, cutscene).
-// Cả hai hiện lời dẫn (ActivityDef.line) và hải âu gợi ý / Auto-resolve (GDD 5).
+// Cả hai hiện lời dẫn (ActivityDef.line) qua chân dung NPC của màn (ui/dialogue, ADR-0002) và hải âu gợi ý /
+// Auto-resolve (GDD 5). Màn đã dẫn truyện bằng khung thoại (content/narration.ts) thì lời dẫn nằm ở khung thoại, bảng
+// chỉ còn thao tác; bảng trượt xuống nhường chỗ khi nhân vật đang nói.
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { ActivityDef } from '../../contracts/activity'
+import type { SpeakerId } from '../../contracts/dialogue'
+import { isNarrated } from '../../content/narration'
 import { sceneDef, sceneOfActivity } from '../../content/scenes'
+import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useGame } from '../../state/gameStore'
 import { useIdleHint } from '../../systems/useIdleHint'
+import { Portrait } from '../dialogue/Portrait'
+import { OpeningLine } from '../dialogue/SpeakerLine'
 import { ArchiveDesk } from '../kit/parts'
 import { Seagull } from '../kit/Seagull'
 
@@ -48,7 +55,7 @@ export function DeskFrame({
       <div className="mx-auto w-full max-w-5xl px-5 pb-10">
         <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="paper paper-grain mb-5 rounded-xl px-5 py-3 shadow-lg">
           <Kicker def={def} />
-          {def.line && <p className="mt-1 font-serif text-lg leading-snug">{def.line}</p>}
+          {!isNarrated(def.id) && <OpeningLine def={def} large />}
         </motion.header>
         {children}
       </div>
@@ -64,6 +71,7 @@ export function SheetFrame({
   paused,
   resetKey,
   wide,
+  hideLine,
 }: {
   def: ActivityDef
   children: ReactNode
@@ -71,19 +79,23 @@ export function SheetFrame({
   paused?: boolean
   resetKey?: unknown
   wide?: boolean
+  /** Không hiện lời dẫn mở đầu (hoạt động đã có lời NPC riêng cho từng bước) */
+  hideLine?: boolean
 }) {
   const { level, canAssist } = useAssist(def, { paused, resetKey })
+  const talking = useDialogue(dialogueOpen)
   return (
     <>
       <motion.section
         initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={talking ? { opacity: 0, y: 60 } : { opacity: 1, y: 0 }}
+        aria-hidden={talking}
         className={`paper paper-grain absolute bottom-3 left-1/2 z-20 max-h-[46vh] -translate-x-1/2 overflow-y-auto rounded-2xl p-4 text-muc shadow-2xl ${
           wide ? 'w-[min(96vw,58rem)]' : 'w-[min(94vw,40rem)]'
-        }`}
+        } ${talking ? 'pointer-events-none' : ''}`}
       >
         <Kicker def={def} />
-        {def.line && <p className="mt-0.5 mb-2 font-serif leading-snug">{def.line}</p>}
+        {!hideLine && !isNarrated(def.id) && <OpeningLine def={def} />}
         {children}
       </motion.section>
       <Seagull level={level} hints={def.hints} canAssist={canAssist && !!onAssist} onAssist={onAssist} />
@@ -91,13 +103,20 @@ export function SheetFrame({
   )
 }
 
-/** Thông báo sai: hậu quả + giải thích (GDD 5), rung nhẹ */
-export function FailNote({ text, id }: { text: string | null; id?: number | string }) {
+/** Thông báo sai: hậu quả + giải thích (GDD 5), rung nhẹ. Có `speaker` thì kèm chân dung NPC đang lo lắng (GDD 3 (4)). */
+export function FailNote({ text, id, speaker }: { text: string | null; id?: number | string; speaker?: SpeakerId }) {
   if (!text) return null
   return (
-    <motion.p key={id} initial={{ opacity: 0 }} animate={{ opacity: 1, x: [0, -6, 6, 0] }} className="mt-2 rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 text-[15px]" role="alert">
-      ✗ {text}
-    </motion.p>
+    <motion.div
+      key={id}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1, x: [0, -6, 6, 0] }}
+      className="mt-2 flex items-start gap-3 rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 text-[15px]"
+      role="alert"
+    >
+      {speaker && <Portrait speaker={speaker} expr="worried" size="sm" />}
+      <p>✗ {text}</p>
+    </motion.div>
   )
 }
 

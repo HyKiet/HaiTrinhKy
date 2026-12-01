@@ -4,11 +4,12 @@ import type { ActivityId, CardId } from './ids'
 /**
  * Nơi hoạt động diễn ra:
  * - sandtable: sa bàn 3D, bảng 2D đè lên
- * - firstPerson: khoảnh khắc đặt chân góc nhìn thứ nhất (GDD mục 3)
+ * - closeup: khoảnh khắc cận cảnh 3/4 & mặt cắt tại 4 cao trào; camera lướt zoom sát công trình trên chính sa bàn,
+ *   NPC dẫn chuyện bằng chân dung 2D (GDD 3, cập nhật 30/11/2026: bỏ hẳn góc nhìn thứ nhất; ADR-0002)
  * - desk: bàn làm việc 2D thay hẳn cảnh 3D (đỡ nặng máy yếu)
  * - cutscene: đoạn phim hoặc tranh tĩnh, chỉ xem
  */
-export type ActivityStage = 'sandtable' | 'firstPerson' | 'desk' | 'cutscene'
+export type ActivityStage = 'sandtable' | 'closeup' | 'desk' | 'cutscene'
 
 /**
  * - play: hoạt động có thao tác, tính EXP

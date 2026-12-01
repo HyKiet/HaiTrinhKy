@@ -5,7 +5,7 @@ import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, TiltShift2, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { Suspense, lazy, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { FOCUS, SEA_Y } from '../../content/archipelago'
@@ -14,6 +14,7 @@ import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { useSettings } from '../../state/settingsStore'
 import { sfx } from '../../systems/sfx'
+import { useOrbitKeys } from '../orbitKeys'
 import { Frame, Labels, Terrain } from './Landscape'
 import { moodFor, type Mood } from './moods'
 import { Sea } from './Sea'
@@ -113,6 +114,9 @@ function CameraRig({ focus }: { focus: string | undefined }) {
   const camera = useThree((s) => s.camera)
   const anim = useRef<{ target: THREE.Vector3; dist: number; t: number } | null>(null)
   const start = useRef({ az: 0, dist: 0 })
+  const stopGlide = useCallback(() => (anim.current = null), [])
+  // GDD 6: Q / E xoay, + / − phóng to thu nhỏ
+  useOrbitKeys(controls, stopGlide)
 
   useEffect(() => {
     const f = FOCUS[focus ?? 'center'] ?? FOCUS.center
@@ -123,14 +127,17 @@ function CameraRig({ focus }: { focus: string | undefined }) {
     const c = controls.current
     const a = anim.current
     if (!c || !a) return
-    a.t = Math.min(1, a.t + dt / 1.4)
-    const k = 1 - Math.pow(1 - a.t, 3)
-    c.target.lerp(a.target, k * 0.12)
+    // Làm mượt theo thời gian (không theo số khung hình): máy yếu tụt FPS vẫn lướt tới đúng đích.
+    // Trước đây dừng cứng sau 1,4 s nên máy chạy chậm bị kẹt giữa đường (vành rạn 1C rơi xuống sau bảng 2D).
+    a.t += dt
+    const k = 1 - Math.exp(-Math.min(dt, 0.25) * 3.2)
+    c.target.lerp(a.target, k)
     const dir = camera.position.clone().sub(c.target).normalize()
-    const dist = THREE.MathUtils.lerp(camera.position.distanceTo(c.target), a.dist, k * 0.12)
+    const dist = THREE.MathUtils.lerp(camera.position.distanceTo(c.target), a.dist, k)
     camera.position.copy(c.target).addScaledVector(dir, dist)
     c.update()
-    if (a.t >= 1) {
+    const arrived = c.target.distanceTo(a.target) < 0.004 && Math.abs(camera.position.distanceTo(c.target) - a.dist) < 0.01
+    if (arrived || a.t > 6) {
       anim.current = null
       start.current = { az: c.getAzimuthalAngle(), dist: camera.position.distanceTo(c.target) }
     }
@@ -145,7 +152,9 @@ function CameraRig({ focus }: { focus: string | undefined }) {
       maxDistance={15}
       minPolarAngle={Math.PI / 7}
       maxPolarAngle={Math.PI / 2.5}
-      onStart={() => (anim.current = null)}
+      // GDD 6: kéo chuột phải để xoay sa bàn; giữ cả chuột trái cho người quen kiểu cũ
+      mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }}
+      onStart={stopGlide}
       onChange={() => {
         const c = controls.current
         if (!c || anim.current) return

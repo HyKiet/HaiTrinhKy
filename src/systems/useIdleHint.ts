@@ -1,10 +1,11 @@
 // Đồng hồ đứng yên cho gợi ý của hải âu (GDD 5 "Gợi ý"). Bấm chuột hoặc phím thì đếm lại từ đầu.
-// Tạm dừng khi đang đọc (trang ghi chép mở, Sổ Hải Trình mở) hoặc khi nơi gọi truyền paused.
+// Tạm dừng khi đang đọc (trang ghi chép mở, Sổ Hải Trình mở, khung thoại NPC đang nói) hoặc khi nơi gọi truyền paused.
 // Mỗi lần lên cấp gợi ý ghi một lần hint_shown qua gameStore.recordHint.
 // resetKey: đổi giá trị thì đếm lại (ví dụ sang vòng phản biện mới).
 import { useEffect, useRef, useState } from 'react'
 import type { ActivityId } from '../contracts/ids'
-import { useFp } from '../state/fpStore'
+import { dialogueOpen, useDialogue } from '../state/dialogueStore'
+import { useCloseup } from '../state/closeupStore'
 import { useGame } from '../state/gameStore'
 import { useSettings } from '../state/settingsStore'
 import { hintLevelFor, type HintLevel } from './assist'
@@ -14,9 +15,10 @@ export function useIdleHint(activityId: ActivityId | null, opts: { paused?: bool
   const [shownFor, setShownFor] = useState<{ key: string; level: HintLevel }>({ key, level: 0 })
   const idle = useRef(0)
   const shown = useRef<HintLevel>(0)
-  const note = useFp((s) => s.note)
+  const note = useCloseup((s) => s.note)
   const notebookOpen = useSettings((s) => s.notebookOpen)
-  const paused = !!opts.paused || !!note || notebookOpen
+  const talking = useDialogue(dialogueOpen)
+  const paused = !!opts.paused || !!note || notebookOpen || talking
 
   useEffect(() => {
     idle.current = 0

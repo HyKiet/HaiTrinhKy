@@ -1,12 +1,15 @@
-// Chương 1, hoạt động B "Dựng mốc Hoàng Sa" (GDD 4): các bảng 2D đè lên khoảnh khắc đặt chân.
-// Nhận lệnh, ghép chữ khắc lên cọc, đóng cọc, rời đảo. Cảnh 3D nằm ở scenes3d/Ch1Island.tsx.
+// Chương 1, hoạt động B "Dựng mốc Hoàng Sa" (GDD 4): các bảng 2D đè lên cảnh cận cảnh 3/4.
+// Nhận chỉ dụ (khung thoại Cai thuyền), ghép chữ khắc lên cọc, đóng cọc, hậu quả tàu mắc cạn, rời đảo.
+// Cảnh 3D nằm ở scenes3d/Ch1Island.tsx.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { AGROUND, BLANKS, INSCRIPTION_PARTS, LEAVE_CARD, LEAVE_LINES, NOTES, ORDER_LINES, ORDER_SPEAKER, type Blank } from '../../content/ch1Island'
+import { AGROUND, BLANKS, INSCRIPTION_PARTS, LEAVE_CARD, LEAVE_LINES, NOTES, ORDER_LINES, ORDER_SPEAKER, SAFE_PASS, type Blank } from '../../content/ch1Island'
 import { STAKES, useCh1 } from '../../state/ch1Store'
-import { useFp } from '../../state/fpStore'
+import { useCloseup } from '../../state/closeupStore'
+import { useDialogue } from '../../state/dialogueStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
+import { Portrait } from '../../ui/dialogue/Portrait'
 
 const Backdrop = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -18,35 +21,24 @@ const Backdrop = ({ children }: { children: React.ReactNode }) => (
   </motion.div>
 )
 
-// ---------- Nhận lệnh ----------
+// ---------- Nhận chỉ dụ ----------
 
-function OrderDialog() {
-  const [turn, setTurn] = useState(0)
-  const last = turn >= ORDER_LINES.length - 1
-  const next = () => {
-    sfx('paper')
-    if (!last) return setTurn(turn + 1)
-    useCh1.getState().receiveOrder()
-    useFp.getState().showToast(`Đã ghi vào Sổ Hải Trình: ${NOTES.trai.title}`)
-  }
-  return (
-    <Backdrop>
-      <motion.section initial={{ y: 20 }} animate={{ y: 0 }} className="paper w-full max-w-xl rounded-2xl p-6 text-muc shadow-2xl">
-        <p className="text-sm font-semibold text-trien">{ORDER_SPEAKER}</p>
-        <motion.p key={turn} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 text-lg leading-relaxed">
-          {ORDER_LINES[turn]}
-        </motion.p>
-        <div className="mt-5 flex items-center justify-between">
-          <span className="text-sm text-muc/50">
-            {turn + 1}/{ORDER_LINES.length}
-          </span>
-          <button onClick={next} className="stamp-btn">
-            {last ? 'Nhận cọc, bắt đầu khắc' : 'Tiếp'}
-          </button>
-        </div>
-      </motion.section>
-    </Backdrop>
-  )
+/** Cai thuyền giảng chỉ dụ qua khung thoại chân dung (GDD 4 Chương 1B, GDD 3 vòng lặp (4)); nói xong thì nhận lệnh. */
+function OrderTalk() {
+  useEffect(() => {
+    useDialogue.getState().say(
+      ORDER_LINES.map((text, i) => ({ speaker: ORDER_SPEAKER, expr: i === ORDER_LINES.length - 1 ? 'proud' : 'calm', text })),
+      () => {
+        useCh1.getState().receiveOrder()
+        useCloseup.getState().showToast(`Đã ghi vào Sổ Hải Trình: ${NOTES.trai.title}`)
+      },
+    )
+    return () => {
+      // Rời cảnh giữa chừng: đóng khung thoại, không tính là đã nhận lệnh
+      if (useCh1.getState().overlay === 'order') useDialogue.getState().clear()
+    }
+  }, [])
+  return null
 }
 
 // ---------- Khắc chữ ----------
@@ -183,7 +175,7 @@ function InscriptionPuzzle() {
               <button
                 onClick={() => {
                   useCh1.getState().finishInscription()
-                  useFp.getState().showToast('Mang cọc ra bờ đông. Bấm vào vòng sáng vàng để đóng cọc.')
+                  useCloseup.getState().showToast('Mang cọc ra bờ đông. Bấm vào vòng sáng vàng để đóng cọc.')
                 }}
                 className="stamp-btn"
               >
@@ -227,7 +219,7 @@ function HammerGame() {
     const strike = () => {
       const good = Math.abs(pos.current - 0.5) <= zone / 2
       sfx(good ? 'thud' : 'miss')
-      useFp.getState().kick()
+      useCloseup.getState().kick()
       setMsg({ text: good ? 'Chuẩn!' : 'Lệch tay, cọc lún ít', good, id: performance.now() })
       const before = useCh1.getState()
       const n = before.hammerSlot
@@ -235,7 +227,7 @@ function HammerGame() {
       const after = useCh1.getState()
       if (after.hammerSlot === null && n !== null) {
         const left = STAKES - after.planted.length
-        useFp.getState().showToast(left ? `Đã đóng cọc số ${n}. Còn ${left} cọc.` : 'Đủ 10 cọc mốc dọc bờ đông!')
+        useCloseup.getState().showToast(left ? `Đã đóng cọc số ${n}. Còn ${left} cọc.` : 'Đủ 10 cọc mốc dọc bờ đông!')
       }
     }
     const onKey = (e: KeyboardEvent) => {
@@ -301,36 +293,68 @@ function HammerGame() {
 
 // ---------- Tàu buôn mắc cạn (GDD 1B: thiếu cây) ----------
 
+/** Tàu buôn chạy từ ngoài khơi tới rạn mất khoảng ngần này (ms); bảng hậu quả hiện sau đó */
+const SHIP_MS = 6500
+
 function AgroundScene() {
+  const [hit, setHit] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      sfx('bad')
+      sfx('wave')
+      setHit(true)
+    }, SHIP_MS)
+    return () => clearTimeout(t)
+  }, [])
+  if (!hit) return <ShipCaption text="Chiều tối, một tàu buôn xuất hiện ngoài khơi…" />
   return (
-    <Backdrop>
-      <motion.section
-        initial={{ y: 20, rotate: -1 }}
-        animate={{ y: 0, rotate: 0, x: [0, -8, 8, -4, 0] }}
-        className="paper w-full max-w-lg rounded-2xl border-l-8 border-trien p-6 text-muc shadow-2xl"
-        role="alert"
-      >
-        <p className="font-serif text-sm text-trien">✗ Hậu quả</p>
-        <h2 className="font-serif text-2xl font-semibold">{AGROUND.title}</h2>
-        <p className="mt-2 text-lg leading-relaxed">{AGROUND.text}</p>
-        <div className="mt-5 flex justify-end">
-          <button onClick={() => useCh1.setState({ overlay: null })} className="stamp-btn">
-            Quay lại trồng cây
-          </button>
+    <motion.section
+      initial={{ y: 40, opacity: 0 }}
+      animate={{ y: 0, opacity: 1, x: [0, -8, 8, -4, 0] }}
+      className="paper absolute bottom-4 left-1/2 z-30 w-[min(94vw,36rem)] -translate-x-1/2 rounded-2xl border-l-8 border-trien p-5 text-muc shadow-2xl"
+      role="alert"
+    >
+      <div className="flex items-start gap-4">
+        {/* Cai thuyền lo lắng nhìn con tàu mắc cạn (GDD 3 vòng lặp (4)) */}
+        <Portrait speaker="caiThuyen" expr="worried" size="md" />
+        <div>
+          <p className="font-serif text-sm text-trien">✗ Hậu quả</p>
+          <h2 className="font-serif text-2xl font-semibold">{AGROUND.title}</h2>
+          <p className="mt-2 text-lg leading-relaxed">{AGROUND.text}</p>
         </div>
-      </motion.section>
-    </Backdrop>
+      </div>
+      <div className="mt-4 flex justify-end">
+        <button onClick={() => useCh1.setState({ overlay: null })} className="stamp-btn">
+          Quay lại trồng cây
+        </button>
+      </div>
+    </motion.section>
+  )
+}
+
+/** Dòng chữ nhỏ trong lúc xem tàu buôn trên cảnh 3D */
+function ShipCaption({ text }: { text: string }) {
+  return (
+    <motion.p
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="pointer-events-none absolute bottom-8 left-1/2 z-30 -translate-x-1/2 rounded-full bg-black/55 px-5 py-2 font-serif text-lg text-giay"
+    >
+      {text}
+    </motion.p>
   )
 }
 
 // ---------- Rời đảo ----------
 
 function LeaveScene() {
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(-1)
   useEffect(() => {
-    const t = [setTimeout(() => setStep(1), 1800), setTimeout(() => setStep(2), 3800)]
+    // Trước hết xem tàu buôn nhận ra đảo và tránh rạn trên cảnh 3D (GDD 1B), rồi mới sang đoạn kết
+    const t = [setTimeout(() => setStep(0), SHIP_MS), setTimeout(() => setStep(1), SHIP_MS + 1800), setTimeout(() => setStep(2), SHIP_MS + 3800)]
     return () => t.forEach(clearTimeout)
   }, [])
+  if (step < 0) return <ShipCaption text={SAFE_PASS} />
   return (
     <motion.div
       className="absolute inset-0 z-40 flex items-center justify-center bg-[#120e0a] p-4 text-giay"
@@ -375,9 +399,13 @@ function LeaveScene() {
 
 export function IslandPanels() {
   const overlay = useCh1((s) => s.overlay)
+  // Cảnh tàu buôn và cảnh rời đảo chiếm trọn màn hình: lời đang nói dở thì đóng lại
+  useEffect(() => {
+    if (overlay === 'aground' || overlay === 'leave') useDialogue.getState().clear()
+  }, [overlay])
   return (
     <AnimatePresence>
-      {overlay === 'order' && <OrderDialog key="order" />}
+      {overlay === 'order' && <OrderTalk key="order" />}
       {overlay === 'inscription' && <InscriptionPuzzle key="inscription" />}
       {overlay === 'hammer' && <HammerGame key="hammer" />}
       {overlay === 'aground' && <AgroundScene key="aground" />}

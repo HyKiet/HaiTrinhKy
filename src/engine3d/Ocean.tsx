@@ -84,7 +84,10 @@ const fragment = /* glsl */ `
   }
 `
 
-export function Ocean({ heightmap, sunDir, size = 3000 }: { heightmap: Heightmap; sunDir: THREE.Vector3; size?: number }) {
+/**
+ * `level`: mực nước so với mặc định (m). Đổi thì mặt nước dâng / rút từ từ (nước dâng ở 1B, GDD 4).
+ */
+export function Ocean({ heightmap, sunDir, size = 3000, level = 0 }: { heightmap: Heightmap; sunDir: THREE.Vector3; size?: number; level?: number }) {
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       vertexShader: vertex,
@@ -108,8 +111,11 @@ export function Ocean({ heightmap, sunDir, size = 3000 }: { heightmap: Heightmap
     })
   }, [heightmap, sunDir])
   const mesh = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>>(null)
-  useFrame(({ clock }) => {
-    if (mesh.current) mesh.current.material.uniforms.uTime.value = clock.elapsedTime
+  useFrame(({ clock }, dt) => {
+    const m = mesh.current
+    if (!m) return
+    m.material.uniforms.uTime.value = clock.elapsedTime
+    m.position.y = THREE.MathUtils.damp(m.position.y, level, 1.2, dt)
   })
   return (
     <mesh ref={mesh} rotation-x={-Math.PI / 2} material={material} renderOrder={1}>
