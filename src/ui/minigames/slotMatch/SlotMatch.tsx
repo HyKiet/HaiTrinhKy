@@ -4,8 +4,10 @@
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
+import type { SpeakerId } from '../../../contracts/dialogue'
 import type { SlotBackdrop, SlotItem, SlotMatchSet, SlotTarget } from '../../../contracts/slotMatch'
 import { sfx } from '../../../systems/sfx'
+import { Portrait } from '../../dialogue/Portrait'
 
 export interface SlotMatchProps {
   set: SlotMatchSet
@@ -16,6 +18,37 @@ export interface SlotMatchProps {
   reveal?: boolean
   /** Câu báo sai khi dữ liệu không có giải thích riêng (ActivityDef.fail) */
   failText?: string
+  /**
+   * Nền bản đồ: vẽ đường hải trình từ `from` tới ô vừa đặt vật `item` (GDD 4 1A: đặt sai mảnh bản đồ thì đường gợi ý
+   * lệch đi ngay). Đúng: nét mực liền. Sai: nét đỏ đứt kèm dấu ✗, mờ dần sau vài giây.
+   */
+  route?: { item: string; from: { x: number; y: number } }
+  /** NPC dẫn truyện: báo sai thì chân dung người này hiện cạnh lời giải thích, vẻ lo lắng (GDD 3 vòng lặp (4)) */
+  failSpeaker?: SpeakerId
+}
+
+/** Đường hải trình trên hải đồ (tọa độ phần trăm của tấm bản đồ) */
+function RouteLine({ from, to, ok }: { from: { x: number; y: number }; to: { x: number; y: number }; ok: boolean }) {
+  // Cong nhẹ lên phía bắc như đường thuyền vòng ra khơi
+  const cx = (from.x + to.x) / 2
+  const cy = Math.min(from.y, to.y) - 10
+  const d = `M${from.x} ${from.y} Q${cx} ${cy} ${to.x} ${to.y}`
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+      <motion.path
+        d={d}
+        fill="none"
+        stroke={ok ? '#2b2620' : '#b23a2b'}
+        strokeWidth={ok ? 0.9 : 0.8}
+        strokeDasharray={ok ? '2.4 1.4' : '1.2 1.2'}
+        vectorEffect="non-scaling-stroke"
+        initial={{ pathLength: 0, opacity: 1 }}
+        animate={{ pathLength: 1, opacity: ok ? 1 : [1, 1, 0] }}
+        transition={{ duration: ok ? 1.1 : 2.4, times: ok ? undefined : [0, 0.6, 1] }}
+        style={{ strokeWidth: ok ? 3 : 2.5 }}
+      />
+    </svg>
+  )
 }
 
 function Draggable({ item, selected, glow, onSelect }: { item: SlotItem; selected: boolean; glow: boolean; onSelect: () => void }) {
@@ -127,10 +160,11 @@ function Backdrop({ kind, children }: { kind: SlotBackdrop; children: ReactNode 
   return <div className="paper paper-grain mx-auto flex w-[min(92vw,52rem)] flex-wrap items-stretch justify-center gap-3 rounded-xl p-4 shadow-2xl">{children}</div>
 }
 
-export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, failText }: SlotMatchProps) {
+export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, failText, route, failSpeaker }: SlotMatchProps) {
   const [filled, setFilled] = useState<Record<string, string>>({})
   const [selected, setSelected] = useState<string | null>(null)
   const [message, setMessage] = useState<{ text: string; id: number } | null>(null)
+  const [routeTo, setRouteTo] = useState<{ slot: SlotTarget; ok: boolean; id: number } | null>(null)
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
   const used = new Set(Object.values(filled))
   const free = set.items.filter((i) => !used.has(i.id))
@@ -141,6 +175,7 @@ export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, fai
     const item = set.items.find((i) => i.id === itemId)
     if (!slot || !item || filled[slotId]) return
     setSelected(null)
+    if (route?.item === item.id && slot.x !== undefined) setRouteTo({ slot, ok: slot.accepts === item.id, id: Date.now() })
     if (slot.accepts !== item.id) {
       sfx('bad')
       const why = set.why?.[item.id]
@@ -164,6 +199,22 @@ export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, fai
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <div className="flex flex-col items-center gap-4">
         <Backdrop kind={set.backdrop}>
+          {route && routeTo && (
+            <RouteLine key={routeTo.id} from={route.from} to={{ x: routeTo.slot.x!, y: routeTo.slot.y! }} ok={routeTo.ok} />
+          )}
+          {route && routeTo && !routeTo.ok && (
+            <motion.span
+              key={`x-${routeTo.id}`}
+              initial={{ opacity: 0, scale: 1.6 }}
+              animate={{ opacity: [0, 1, 1, 0], scale: 1 }}
+              transition={{ duration: 2.4, times: [0, 0.2, 0.7, 1] }}
+              className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-[160%] font-bold text-trien"
+              style={{ left: `${routeTo.slot.x}%`, top: `${routeTo.slot.y}%` }}
+              aria-hidden
+            >
+              ✗ lệch hướng
+            </motion.span>
+          )}
           {set.slots.map((s) => (
             <Slot
               key={s.id}
@@ -177,16 +228,17 @@ export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, fai
         </Backdrop>
         <AnimatePresence>
           {message?.text && (
-            <motion.p
+            <motion.div
               key={message.id}
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: [0, -6, 6, 0] }}
               exit={{ opacity: 0 }}
-              className="paper max-w-xl rounded-lg border-l-4 border-trien px-4 py-2 text-muc"
+              className="paper flex max-w-xl items-start gap-3 rounded-lg border-l-4 border-trien px-4 py-2 text-muc"
               role="alert"
             >
-              ✗ {message.text}
-            </motion.p>
+              {failSpeaker && <Portrait speaker={failSpeaker} expr="worried" size="sm" />}
+              <span>✗ {message.text}</span>
+            </motion.div>
           )}
         </AnimatePresence>
         <div className="flex flex-wrap justify-center gap-3" aria-label="Các mảnh cần đặt">

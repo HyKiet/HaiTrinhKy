@@ -1,6 +1,7 @@
 // Chơi thử trọn game bằng Chrome (DevTools Protocol) qua link thực nghiệm ?code=, như một người chơi thật:
-// trang nhật ký mở màn, đèn pin, la bàn (đặt sai một lần), sa bàn dâng lên; Chương 1 ghép hải đồ, lái thuyền (cố tình
-// chọn luồng nông để mắc cạn), đo rạn, đặt chân lên đảo (khắc sai, rời đảo khi thiếu cây để thấy tàu buôn mắc cạn);
+// màn hình vào game (mã thực nghiệm, chọn avatar), trang nhật ký mở màn, đèn pin, la bàn (đặt sai một lần), sa bàn dâng
+// lên; Chương 1 ghép hải đồ (đặt sai một lần), lái thuyền (chọn luồng nông để mắc cạn, luồng sau bấm phao trên sa bàn),
+// đo rạn, cận cảnh 3/4 trên đảo (nhận chỉ dụ, đặt miếu, dựng bia, khắc sai, rời đảo khi thiếu cây để thấy tàu mắc cạn);
 // Chương 2 ghim mốc, hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả để dựng bia báo lỗi);
 // Chương 4 đảo xanh, thả phao theo vùng biển, giông lốc, Diễn đàn Luật Biển; màn kết; kiểm log và máy dùng chung.
 // Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store: người chơi thật thử tay.
@@ -112,14 +113,29 @@ const shot = async (name) => {
   fs.writeFileSync(path.join(SHOTS, `${String(++shotN).padStart(2, '0')}-${name}.png`), Buffer.from(r.result.data, 'base64'))
 }
 const state = (store) => evalJs(`JSON.stringify(window.__htk.${store}.getState())`).then(JSON.parse)
+/**
+ * Khung thoại chân dung: ghi lại mọi lượt đã hiện (window.__said) và, khi bật, tự sang lượt như người chơi bấm Space.
+ * Tắt tự sang lượt ở chỗ cần chụp ảnh khung thoại. Gọi lại sau mỗi lần tải trang.
+ */
+const autoTalk = (on) =>
+  evalJs(`(() => {
+    const d = window.__htk.dialogue
+    if (!window.__said) {
+      window.__said = []
+      const log = (s) => { const l = s.queue[s.index]; if (l) window.__said.push(l.speaker + ': ' + l.text) }
+      log(d.getState())
+      d.subscribe(log)
+      setInterval(() => { if (window.__autoTalk && d.getState().queue.length) d.getState().next() }, 350)
+    }
+    window.__autoTalk = ${on}
+  })()`)
+/** Đã có lượt thoại chứa đoạn chữ này (tùy chọn: đúng người nói) */
+const said = (s, speaker = '') =>
+  evalJs(`(window.__said || []).some(t => t.includes(${JSON.stringify(s)}) && t.startsWith(${JSON.stringify(speaker)}))`)
+/** Lời báo sai đang hiện có chân dung (tranh thật hoặc tranh tạm) của người này */
+const failPortrait = (name) =>
+  evalJs(`[...document.querySelectorAll('[role=alert] img, [role=alert] [role=img]')].some(e => (e.alt || e.getAttribute('aria-label') || '').includes(${JSON.stringify(name)}))`)
 /** Đứng cách vật dist mét, lùi về phía giữa đảo (chắc chắn là đất liền), mặt nhìn về vật. */
-const teleportNear = (x, z, dist = 3) => {
-  const len = Math.hypot(x, z) || 1
-  const tx = x - (x / len) * dist
-  const tz = z - (z / len) * dist
-  const yaw = (Math.atan2(-(x - tx), -(z - tz)) * 180) / Math.PI
-  return evalJs(`window.__htkTeleport(${tx}, ${tz}, ${yaw})`)
-}
 
 await send('Runtime.enable')
 await send('Page.enable')
@@ -146,7 +162,17 @@ const place = async (item, slot) => {
 // ---------- Mở đầu ----------
 console.log('1. Màn mở đầu qua link thực nghiệm')
 await send('Page.navigate', { url: `${BASE}/?code=${CODE}` })
-check(await waitFor(() => has('Nét mực triều Nguyễn đã mờ'), 60000, 'trang bìa Sổ'), 'mở bằng trang bìa Sổ Hải Trình (câu dẫn của GDD)')
+check(await waitFor(() => has(`Mã người chơi: ${CODE}`), 60000, 'màn hình vào game'), 'màn hình vào game hiện mã người chơi của link thực nghiệm')
+await autoTalk(false)
+check(!(await has('Tôi có mã người chơi')), 'thực nghiệm: không có ô nhập mã khác')
+await shot('man-vao-game')
+await clickWait('Bắt đầu')
+check(await waitFor(() => has('Chọn avatar'), 4000, 'hồ sơ thực tập sinh'), 'Bắt đầu thì sang hồ sơ thực tập sinh, chọn avatar')
+check(!(await has('Chế độ Thư thả')), 'thực nghiệm: hồ sơ không có Chế độ Thư thả (GDD 5)')
+await clickWait('Mũ lưỡi trai')
+check((await state('profile')).avatar === 'c', 'chọn avatar thì lưu theo mã người chơi')
+await clickWait('Vào Phòng Lưu trữ')
+check(await waitFor(() => has('Nét mực triều Nguyễn đã mờ'), 20000, 'trang bìa Sổ'), 'mở bằng trang bìa Sổ Hải Trình (câu dẫn của GDD)')
 await shot('bia-so')
 await clickWait('Mở Sổ', 10000)
 let s = await g()
@@ -157,11 +183,16 @@ check(!(await has('Chế độ Thư thả:')), 'Sổ ẩn nút Chế độ Thư 
 await shot('so-hai-trinh')
 await clickWait('Gấp sổ (Tab)')
 await waitAct('intro.flashlight')
+check(await waitFor(() => has('Máy quét đang chạy dở'), 6000, 'lời vào màn'), 'vào Màn mở đầu: thực tập sinh (avatar đã chọn) nói qua khung thoại chân dung')
+check(await has('Rê đèn pin lên ba tủ kính'), 'góc trên ghim dòng nhắc việc cần làm ngay (GDD 6)')
 await shot('den-pin')
+await autoTalk(true)
 for (let i = 0; i < 3; i++) await clickSel('[aria-label="Tủ kính chưa soi"]')
 await waitAct('intro.compass')
+check(await said('48860. Biển tên', 'intern'), 'soi ra con số nào thì thực tập sinh nói về con số đó')
 await place('48860', 'Hình cọc gỗ')
 check(await waitFor(() => has('Bánh răng kẹt lại'), 3000, 'báo sai la bàn'), 'đặt sai mảnh đồng thì có giải thích, không thua')
+check(await failPortrait('Thực tập sinh'), 'báo sai kèm chân dung lo lắng của thực tập sinh')
 await place(/^10/, 'Hình cọc gỗ')
 await place(/^48860/, 'Hình hải đăng')
 await place(/^1838/, 'Hình cuộn bản đồ')
@@ -171,17 +202,24 @@ await shot('sa-ban-dang-len')
 await evalJs(`window.__htk.diorama.getState().setOrbit({ rotated: true, zoomed: true })`)
 await clickWait('Quần đảo Hoàng Sa')
 await clickWait('Quần đảo Trường Sa')
+check(await waitFor(() => said('Trang đầu tiên của Sổ Hải Trình khẽ lật', 'narrator'), 6000, 'lời kết màn'), 'xong sa bàn: thực tập sinh và Sổ Hải Trình nói lời kết màn')
 await turnPage('mo-dau')
 
 // ---------- Chương 1 ----------
 console.log('2. Chương 1: hải trình, chọn thứ tự, đo rạn, đặt chân lên đảo')
 await waitAct('ch1.voyage')
+check(await waitFor(() => said('Thủy thủ học việc mới đấy hả', 'caiThuyen'), 6000, 'lời vào chương'), 'vào Chương 1: thực tập sinh lạc vào ký ức, Cai thuyền gọi lại')
+check(await said('Mình đang đứng trên một con thuyền gỗ', 'intern'), 'thực tập sinh nói trước Cai thuyền')
 await place('Bãi Cát Vàng', /^\?/)
 check(await has('Bãi Cát Vàng nằm "giữa biển"'), 'ghép sai hải đồ thì có giải thích riêng')
+check(await failPortrait('Cai thuyền'), 'báo sai kèm chân dung lo lắng của Cai thuyền')
 await place('Phủ Quảng Ngãi', /^\?/)
 await place('Cù Lao Ré', /^\?/)
 await place('Bãi Cát Vàng', /^\?/)
 check(await waitFor(() => has('Thả dây dò'), 6000, 'bước lái thuyền'), 'ghép xong hải đồ thì sang lái thuyền')
+check(await waitFor(() => has('Mở Thẻ Di Sản 1'), 3000, 'thông báo thẻ'), 'mở thẻ thì hiện thông báo phần thưởng ngay trên màn hình')
+check(await waitFor(() => has('Chặng 1/3: thả dây dò'), 3000, 'dòng nhắc chặng'), 'dòng nhắc nhiệm vụ đổi theo từng bước của hải trình')
+check(await waitFor(() => said('Gió nồm đẩy buồm căng', 'caiThuyen'), 6000, 'lời chặng 1'), 'mỗi chặng Cai thuyền nói về luồng nước trước mặt')
 await clickWait('Thả dây dò')
 await clickWait('Luồng bắc')
 check(await waitFor(async () => (await state('diorama')).voyage.phase === 'grounded', 12000, 'mắc cạn'), 'chọn luồng nông thì thuyền cào san hô, không thua')
@@ -189,11 +227,15 @@ await shot('thuyen-mac-can')
 await clickWait('Lùi thuyền, chọn lại')
 for (const [leg, ch] of [
   [0, 'Luồng giữa'],
-  [1, 'Luồng bắc'],
+  [1, 'phao'],
   [2, 'Luồng nam'],
 ]) {
   await sleep(300)
-  await clickWait(ch)
+  // Chặng 2: bấm phao luồng bắc ngay trên sa bàn (GDD 6: nhấp vào điểm muốn đến)
+  if (ch === 'phao') {
+    check(await waitFor(() => evalJs(`[...document.querySelectorAll('#html-layer button')].some(b => b.innerText.includes('Luồng bắc'))`), 6000, 'phao luồng'), 'phao luồng bấm được trên sa bàn')
+    await evalJs(`[...document.querySelectorAll('#html-layer button')].find(b => b.innerText.includes('Luồng bắc')).click()`)
+  } else await clickWait(ch)
   await waitFor(async () => (await state('diorama')).voyage.leg > leg || (await has('Ghé cồn cát')), 12000, `chặng ${leg + 1}`)
   if (await has('Ghé cồn cát')) await clickWait('Ghé cồn cát')
 }
@@ -201,6 +243,7 @@ check(await waitFor(() => has('Paracel là một quần đảo'), 10000, 'ghi ch
 await place('Paracel', '1701–1702')
 await place('Gia Long', '1816')
 check(await waitFor(() => has('Bạn muốn làm việc nào trước?'), 8000, 'chọn B/C'), 'xong 1A thì được tự chọn B hoặc C')
+check(await waitFor(() => said('Ngươi chọn việc nào trước', 'caiThuyen'), 4000, 'lời chọn việc'), 'Cai thuyền hỏi người chơi chọn việc nào trước')
 await clickWait('Đo rạn Trường Sa')
 await waitAct('ch1.reef')
 await evalJs(`window.__htk.diorama.getState().pick(3.9, -3.9)`)
@@ -212,18 +255,32 @@ for (const t of reefPts) {
 }
 check(await waitFor(async () => (await g()).completedActivities.includes('ch1.reef'), 8000, 'đo rạn xong'), 'chấm đủ 6 điểm thì xong 1C (có 1 lần chấm trượt)')
 
-check(
-  await waitFor(async () => (await has('Tới trại nhận lệnh')) && !!(await evalJs('window.__htkTeleport')), 90000, 'vào đảo'),
-  'vào thẳng khoảnh khắc đặt chân, màn đen mờ dần',
-)
+check(await waitFor(() => said('Đường viền rạn khép lại', 'caiThuyen'), 4000, 'lời xong rạn'), 'đo xong rạn thì Cai thuyền khen')
+await autoTalk(false)
+check(await waitFor(() => has('Gặp Chánh đội trưởng, nhận chỉ dụ'), 90000, 'vào đảo'), 'sa bàn lướt sát đảo rồi vào cảnh cận cảnh 3/4 (không còn góc nhìn thứ nhất)')
+check(await waitFor(() => has('Cát nóng rát dưới chân'), 8000, 'lời dẫn Cai thuyền'), 'Cai thuyền nói lời dẫn qua khung thoại chân dung')
+await sleep(1500)
+await shot('can-canh-1b')
+await autoTalk(true)
 await clickWait('Đã hiểu')
-const marks = JSON.parse(await evalJs(`import('/src/models/MapHoangSa1836.marks.ts').then(m => JSON.stringify(m.MapHoangSa1836Marks))`))
-const at = (name) => marks[name].position
-await teleportNear(at('Mark_Trai')[0], at('Mark_Trai')[2], 6)
-await sleep(800)
-await clickWait('Gặp Chánh đội trưởng')
-for (let i = 0; i < 2; i++) await clickWait(/^Tiếp$/, 20000)
-check(await clickWait('Nhận cọc, bắt đầu khắc', 8000), 'Chánh đội trưởng giao lệnh qua 3 lượt thoại')
+await sleep(300)
+await clickWait('Gặp Chánh đội trưởng, nhận chỉ dụ')
+check(await waitFor(() => said('Ra đây không phải để ngắm biển'), 6000, 'giảng chỉ dụ'), 'Cai thuyền giảng chỉ dụ qua khung thoại')
+for (let i = 0; i < 12 && !(await state('ch1')).ordered; i++) {
+  await clickSel('[role=log]')
+  await sleep(250)
+}
+check((await state('ch1')).ordered && (await g()).unlockedCards.includes(2), 'nghe hết lời giảng thì nhận chỉ dụ, ghi chép trại (mở Thẻ 2)')
+await clickWait('Đặt miếu')
+check(await waitFor(() => has('Ghi vào Sổ Hải Trình'), 6000, 'ghi chép miếu'), 'đặt miếu thì miếu nảy lên, mở trang ghi chép')
+await shot('dat-mieu')
+await clickWait('Ghi vào Sổ Hải Trình')
+await sleep(400)
+await clickWait('Dựng bia đá')
+await waitFor(() => has('Ghi vào Sổ Hải Trình'), 6000, 'ghi chép bia')
+await clickWait('Ghi vào Sổ Hải Trình')
+await sleep(400)
+await clickWait('Khắc chữ lên cọc')
 await clickWait('nào đó không rõ')
 await clickWait('Chánh đội trưởng Phạm Hữu Nhật')
 await clickWait(/^mệnh vua$/)
@@ -234,11 +291,9 @@ await clickWait('Khắc lên cọc')
 await clickWait('Mang cọc ra bờ đông')
 await evalJs('window.__htk.game.setState({ isRelaxedMode: true })')
 for (let n = 1; n <= 10; n++) {
-  const p = at(`Mark_Coc_${n}`)
-  await teleportNear(p[0], p[2], 3)
-  await sleep(300)
   if (!(await clickWait(new RegExp(`Cọc ${n}$`), 6000))) continue
-  if (!(await waitFor(async () => (await state('ch1')).hammerSlot === n, 20000, `bảng đóng cọc ${n}`))) continue
+  if (!(await waitFor(async () => (await state('ch1')).hammerSlot === n, 8000, `bảng đóng cọc ${n}`))) continue
+  if (n === 1) await shot('dong-coc')
   for (let i = 0; i < 12 && (await state('ch1')).hammerSlot === n; i++) {
     await click('Nện vồ')
     await sleep(250)
@@ -246,23 +301,18 @@ for (let n = 1; n <= 10; n++) {
 }
 await evalJs('window.__htk.game.setState({ isRelaxedMode: false })')
 check((await state('ch1')).planted.length === 10, 'đóng đủ 10 cọc')
-await teleportNear(at('Mark_Mieu')[0], at('Mark_Mieu')[2], 9)
-await clickWait('Miếu Hoàng Sa')
-await waitFor(() => has('Ghi vào Sổ Hải Trình'), 30000, 'ghi chép miếu')
-await clickWait('Ghi vào Sổ Hải Trình')
-await teleportNear(at('Mark_Bia')[0], at('Mark_Bia')[2], 3)
-await clickWait('Bia đá')
-await waitFor(() => has('Ghi vào Sổ Hải Trình'), 30000, 'ghi chép bia')
-await clickWait('Ghi vào Sổ Hải Trình')
-const sp = at('Mark_Spawn')
-await evalJs(`window.__htkTeleport(${sp[0]}, ${sp[2]}, 0)`)
-await sleep(300)
 await clickWait('Lên ghe bầu, trở về')
-check(await waitFor(() => has('Tàu buôn mắc cạn'), 8000, 'tàu mắc cạn'), 'rời đảo khi chưa trồng cây: tàu buôn mắc cạn (GDD 1B)')
+check(await waitFor(() => has('Tàu buôn mắc cạn'), 15000, 'tàu mắc cạn'), 'rời đảo khi chưa trồng cây: tàu buôn lao vào rạn trên cảnh 3D, rồi hiện hậu quả (GDD 1B)')
 await shot('tau-mac-can')
 await clickWait('Quay lại trồng cây')
-await evalJs(`(() => { for (let n = 1; n <= 4; n++) window.__htk.ch1.getState().plantTree(n); return true })()`)
+for (let i = 0; i < 4; i++) {
+  await clickWait(/Trồng cây$/)
+  await sleep(250)
+}
+check((await state('ch1')).trees.length === 4, 'trồng đủ cây quanh miếu ngay tại chỗ')
+check(await waitFor(() => said('Cọc đã cắm, cây đã bén đất', 'caiThuyen'), 4000, 'lời xong đảo'), 'xong mọi việc trên đảo thì Cai thuyền giục ra ghe bầu')
 await clickWait('Lên ghe bầu, trở về')
+check(await waitFor(() => has('bẻ lái tránh rạn'), 4000, 'tàu tránh rạn'), 'đủ cây và cọc: tàu buôn nhận ra đảo, tránh rạn (GDD 1B)')
 check(await waitFor(() => has('Trở về sa bàn'), 30000, 'cảnh rời đảo'), 'trồng đủ cây thì được rời đảo')
 await clickWait('Trở về sa bàn')
 await waitAct('ch1.map1838', 20000)
@@ -271,7 +321,16 @@ await place('Hoàng Sa', /^\?/)
 await place('Vạn Lý Trường Sa', /^\?/)
 s = await g()
 check(await waitFor(async () => (await g()).unlockedNumbers.year1838, 6000, 'số 1838'), 'số 10 và 1838 sáng lên')
+check(await said('Hai cái tên ngoài biển', 'caiThuyen'), 'ghép xong Toàn đồ 1838: Cai thuyền và thực tập sinh nói lời kết chương')
 check(JSON.stringify((await g()).unlockedCards) === '[1,2,3,4]', 'mở Thẻ Di Sản 1–4')
+await clickSel('[aria-label="Mở Sổ Hải Trình"]')
+await sleep(800)
+await clickWait(/^Thẻ Di Sản \d+\/18$/, 3000) // Sổ nhớ tab đang mở (lúc đầu đã mở Cài đặt)
+// Bấm ô thẻ trong Sổ (thông báo "Mở Thẻ Di Sản" cũng là nút có tên thẻ)
+await evalJs(`[...document.querySelectorAll('[aria-label="Sổ Hải Trình"] button')].find(b => b.innerText.includes('Bản đồ cổ: Hồng Đức'))?.click()`)
+check(await waitFor(() => has('Gấp thẻ lại'), 3000, 'mở thẻ 1') && !(await has('Lưu ảnh thẻ')), 'thực nghiệm: thẻ không có nút lưu ảnh để chia sẻ (GDD 9)')
+await clickWait('Gấp thẻ lại')
+await clickWait('Gấp sổ (Tab)')
 await turnPage('chuong-1')
 
 // ---------- Chương 2 ----------
@@ -433,7 +492,10 @@ check(rows.every((r) => r.session_code === CODE), `mọi dòng log mang mã ${CO
 // ---------- Máy dùng chung ----------
 console.log('8. Người tiếp theo trên cùng máy')
 await send('Page.navigate', { url: `${BASE}/?code=PLAYTEST2` })
-await waitFor(() => has('Nét mực triều Nguyễn'), 60000, 'trang bìa của người mới')
+check(await waitFor(() => has('Bắt đầu'), 60000, 'màn hình vào game của người mới'), 'người mới thấy Bắt đầu, không phải Chơi tiếp')
+await clickWait('Bắt đầu')
+await clickWait('Vào Phòng Lưu trữ')
+await waitFor(() => has('Nét mực triều Nguyễn'), 20000, 'trang bìa của người mới')
 s = await g()
 check(s.sessionCode === 'PLAYTEST2' && s.exp === 0 && s.currentScene === 'intro', 'mã mới bắt đầu từ đầu, không dùng save của người trước')
 

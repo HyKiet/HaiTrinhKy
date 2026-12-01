@@ -1,7 +1,11 @@
 // Màn mở đầu "Mất tín hiệu ở Phòng Lưu trữ" (GDD 4): soi đèn pin tìm 3 con số → khôi phục la bàn → làm quen sa bàn.
+// Dẫn truyện bằng khung thoại (content/narration.ts): Thực tập sinh tự nói khi tìm ra từng con số, xong việc thì nói
+// hết lượt rồi mới sang hoạt động sau.
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { COMPASS, REVEAL_MS, VITRINES } from '../../content/intro'
+import { BEATS, reactor } from '../../content/narration'
+import { useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
@@ -17,6 +21,7 @@ export function Flashlight({ def }: ActivityProps) {
   const room = useRef<HTMLDivElement>(null)
   const pointer = useRef<{ x: number; y: number } | null>(null)
   const dwell = useRef<Record<string, number>>({})
+  const foundRef = useRef<string[]>([])
   const [found, setFound] = useState<string[]>([])
   const [light, setLight] = useState({ x: 50, y: 60 })
   const { level } = useAssist(def)
@@ -44,14 +49,16 @@ export function Flashlight({ def }: ActivityProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const reveal = (id: string) =>
-    setFound((f) => {
-      if (f.includes(id)) return f
-      sfx('ok')
-      const next = [...f, id]
-      if (next.length === VITRINES.length) setTimeout(() => useGame.getState().completeActivity({ activityId: def.id }), 1200)
-      return next
-    })
+  // Ghi vào ref trước rồi mới setState: hàm cập nhật state không được có tác dụng phụ (StrictMode gọi hai lần)
+  const reveal = (id: string) => {
+    if (foundRef.current.includes(id)) return
+    foundRef.current = [...foundRef.current, id]
+    setFound(foundRef.current)
+    sfx('ok')
+    const line = BEATS.flashlightFound[id]
+    if (foundRef.current.length < VITRINES.length) return useDialogue.getState().say(line)
+    useDialogue.getState().say([line, ...BEATS.flashlightDone], () => useGame.getState().completeActivity({ activityId: def.id }))
+  }
 
   return (
     <div
@@ -95,9 +102,8 @@ export function Flashlight({ def }: ActivityProps) {
         className="pointer-events-none absolute inset-0"
         style={{ background: `radial-gradient(circle 150px at ${light.x}% ${light.y}%, rgba(255,230,170,0.08) 0, rgba(0,0,0,0.55) 110px, rgba(8,5,3,0.96) 170px)` }}
       />
-      <div className="paper paper-grain absolute top-24 left-1/2 w-[min(92vw,34rem)] -translate-x-1/2 rounded-xl px-5 py-3 text-muc shadow-xl">
-        <p className="font-serif leading-snug">{def.line}</p>
-        <p className="mt-1 text-sm text-muc/60">Đã tìm {found.length}/3 con số</p>
+      <div className="paper paper-grain absolute top-24 left-1/2 -translate-x-1/2 rounded-full px-5 py-2 text-muc shadow-xl" aria-live="polite">
+        <p className="font-semibold">🔦 Đã tìm {found.length}/3 con số</p>
       </div>
       <Seagull level={level} hints={def.hints} />
     </div>
@@ -114,6 +120,7 @@ export function Compass({ def }: ActivityProps) {
         set={COMPASS}
         reveal={assisted}
         failText={def.fail}
+        failSpeaker={reactor(def.id)}
         onWrong={(_, item) => useGame.getState().failAttempt(def.id, `compass:${item.id}`)}
         onDone={() => {
           sfx('gear', { rate: 0.8 })
@@ -136,11 +143,12 @@ export function Familiarize({ def }: ActivityProps) {
     { label: 'Bấm nhãn "Quần đảo Trường Sa"', done: labels.includes('truong-sa') },
   ]
   const all = steps.every((s) => s.done)
+  const ended = useRef(false)
   useEffect(() => {
-    if (!all) return
+    if (!all || ended.current) return
+    ended.current = true
     sfx('ok')
-    const t = setTimeout(() => useGame.getState().completeActivity({ activityId: def.id }), 900)
-    return () => clearTimeout(t)
+    useDialogue.getState().say(BEATS.sandtableDone, () => useGame.getState().completeActivity({ activityId: def.id }))
   }, [all, def.id])
   return (
     <SheetFrame def={def}>

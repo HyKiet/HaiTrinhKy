@@ -1,7 +1,8 @@
 <!-- BẢN SAO CHỈ ĐỌC của GDD trên Google Docs (nguồn gốc, sửa ở đó rồi chép lại):
 https://docs.google.com/document/d/1vlQpxdS6R6hMRhXQtIT3lxrFAxH_4zaD2Mz0OzeGMnU
-Chép ngày 30/11/2026, revision AHj4eMRix3_TZZW4CLBuyZwEzZEfKetD8_iy... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
-(ví dụ ký tự lạ ở mục Chương 1B): sửa trên Google Docs trước, không sửa ở đây. -->
+Chép ngày 30/11/2026 (lần 2), revision AHj4eMSzARijajkdhQ8XqYQvy4gxDlwrWZD4... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
+và đoạn lặp (ví dụ chú thích nghị định 1933/1938 ở 2A, danh sách 5 mốc pháp lý ở 4B): sửa trên Google Docs trước,
+không sửa ở đây. Ảnh concept mục 12 nằm trên Google Docs, chưa chép vào repo. -->
 
 # Hải Trình Ký: Tài liệu thiết kế game (GDD)
 
@@ -18,7 +19,7 @@ Hải Trình Ký là một game giáo dục 3D + 2D Hybrid chơi trực tiếp t
 | Đối tượng | 16–22 tuổi |
 | Thời lượng | Khoảng 33 phút cho một lượt chơi trọn vẹn |
 | Ngôn ngữ | Tiếng Việt |
-| Phong cách | 3D Low-poly kiểu sa bàn thu nhỏ (kết hợp góc nhìn thứ nhất tại 4 cao trào) hòa quyện cùng giao diện bàn làm việc và thẻ bài 2D giấy dó |
+| Phong cách | 3D Low-poly kiểu sa bàn thu nhỏ (góc nhìn 3/4 xuyên suốt, kết hợp zoom cận cảnh & mặt cắt Cutaway tại 4 cao trào) hòa quyện cùng hệ thống chân dung NPC 2D dẫn truyện, bàn làm việc và thẻ bài giấy dó |
 | Hạn hoàn thành | Giữa tháng 3/2027 |
 
 **Sau 33 phút trải nghiệm, người chơi sẽ nắm được:**
@@ -55,15 +56,16 @@ Sợi chỉ đỏ xuyên suốt: Cả 6 màn được kết nối thành một v
 
 **Ba vòng lặp gameplay cốt lõi (3D + 2D Hybrid):**
 
-- **(1) Thám hiểm Sa bàn & Đặt chân hiện trường (3D Low-poly):** Xoay/thu phóng sa bàn, lái tàu dò đá ngầm, thả phao và chuyển sang góc nhìn thứ nhất 3D tại 4 thời khắc cao trào với hiệu ứng nảy khối (pop-up) công trình.
+- **(1) Thám hiểm Sa bàn, Zoom Cận cảnh & Mặt cắt 3/4 (3D Low-poly):** Giữ nguyên góc nhìn chéo 3/4 thu nhỏ xuyên suốt cả game; xoay/thu phóng sa bàn, lái tàu dò đá ngầm, thả phao và lướt zoom sát công trình kết hợp hiệu ứng mặt cắt (Cutaway) tại 4 thời khắc cao trào với hiệu ứng nảy khối (pop-up).
 - **(2) Bàn làm việc Thẩm định & Sinh tồn (2D Overlay Giấy Dó):** Giao diện bàn gỗ trượt lên khi cần thao tác chi tiết như xếp hộp chống nước dạng lưới ô vuông, soi kính lúp lọc công văn giả trên băng chuyền và đóng dấu mộc đỏ.
 - **(3) Đấu trí Thẻ bài Phản biện (2D Card Battle):** 18 Thẻ Di Sản thu thập được biến thành bộ bài chiến thuật để tung ra phản bác trực diện các luận điệu sai lệch, làm sáng rực từng vùng biển trên sa bàn 3D.
+- **(4) Đối thoại & Dẫn truyện qua Chân dung NPC 2D (Visual Novel Dialogue):** Khung thoại giấy dó ở cạnh dưới màn hình hiển thị chân dung bán thân 2D biểu cảm của Thực tập sinh Gen Z và các nhân vật cha ông (Cai thuyền, Kỹ thuật viên trạm 48860, Chuyên viên văn khố, Khảo sát viên trẻ, Đại diện phản biện) để dẫn dắt mạch truyện và phản hồi trực tiếp mọi thao tác.
 
 **Vòng lặp của mỗi hoạt động:** nhận nhiệm vụ → thao tác trực tiếp trên sa bàn → thấy ngay phản hồi hoặc hậu quả trong thế giới game → nhận EXP và Thẻ Di Sản. Nếu làm chưa đúng, người chơi chỉ cần quay lại bước thao tác vừa rồi chứ không bị xử thua.
 
 **Vòng lặp của cả game:** hoàn thành một chương → một trang Sổ sáng lên → sa bàn có thêm một lớp bản đồ mới → chương sau dùng lại kết quả từ chương trước. Riêng Chương 1 và Chương 4 cho phép người chơi tự chọn thứ tự hoạt động, các chương còn lại đi thẳng một mạch.
 
-Khoảnh khắc đặt chân: sa bàn là màn chơi chính. Mỗi chương có thêm một cảnh góc nhìn thứ nhất dài 2–3 phút cho lúc cần cảm xúc: hạ cọc mốc trên đảo Hoàng Sa (Chương 1), đêm bão trong trạm 48860 (Chương 2), dựng bia năm 1956 (Chương 3), đứng trên đảo Trường Sa năm 2026 (Chương 4). Cảnh này nằm trong thời lượng sẵn có của hoạt động đó, tổng thời lượng vẫn khoảng 33 phút. Trong cảnh, người chơi ghi chép hiện vật vào Sổ Hải Trình để mở Thẻ Di Sản. Cách làm học từ Season: A Letter to the Future (ghi chép vào sổ), Attentat 1942 (kể lịch sử qua người thường, do Đại học Charles phát triển cho trường trung học) và Tchia (bản sắc văn hóa thật).
+**Khoảnh khắc cận cảnh & mặt cắt (3/4 Diorama Zoom & Cutaway):** Game loại bỏ hoàn toàn góc nhìn thứ nhất (FPP) để giữ sự liền mạch thị giác của sa bàn thu nhỏ và tối ưu thao tác trên trình duyệt. Tại 4 thời khắc cao trào dài 2–3 phút (hạ 10 cọc mốc trên cồn cát Hoàng Sa ở Chương 1, đêm bão trong trạm 48860 ở Chương 2, dựng bia năm 1956 ở Chương 3, phủ xanh đảo Trường Sa năm 2026 ở Chương 4), camera tự động lướt zoom cận cảnh 3/4 vào hiện trường (riêng nhà trạm 48860 tự động nhấc mái/mờ đi theo hiệu ứng mặt cắt Cutaway để lộ không gian bên trong) kết hợp khung thoại chân dung NPC 2D biểu cảm dẫn dắt người chơi ghi chép hiện vật vào Sổ Hải Trình.
 
 ## 4. Nội dung từng màn
 
@@ -88,7 +90,7 @@ Mỗi màn gồm 3–4 hoạt động ngắn, mỗi hoạt động dưới 3 ph�
 | **Hoạt động** | **Thời lượng** | **Người chơi làm** | **Phản hồi** |
 | --- | --- | --- | --- |
 | A. Hải trình | 2,5 phút | Giao diện 2D ghép mảnh bản đồ cổ để đặt đúng "Bãi Cát Vàng" (Hồng Đức 1490, Thiên Nam Tứ Chí Lộ Đồ Thư 1686). 3D lái thuyền gỗ qua 3 chặng, thả dây dò độ sâu né rạn san hô và phân loại 2 trang ghi chép phương Tây (tàu Amphitrite 1701–1702, sự kiện cắm cờ 1816). | Đặt sai mảnh bản đồ thì đường gợi ý lệch đi ngay. Thanh lương thực – nước ngọt giảm dần nên cần ghé đảo tiếp tế (hết lương vẫn không bị thua) |
-| B. Dựng mốc Hoàng Sa | 2,5 phút | Khoảnh khắc đặt chân 3D góc nhìn thứ nhất trên cồn cát Hoàng Sa (1836): nhận chỉ dụ năm 1833, đặt miếu, dựng bia đá và trồng cây (1835). Chạy đua với thủy朝 ghép chữ khắc lên cọc gỗ (Chánh đội trưởng Phạm Hữu Nhật, 1836) và hạ đủ 10 cọc mốc cùng trồng cây xanh trước khi nước dâng. | Đủ cây và cọc mốc: tàu buôn nhận ra đảo từ xa và tránh rạn an toàn. Nếu bỏ trồng cây: tàu mắc cạn, người chơi làm bù ngay tại chỗ |
+| B. Dựng mốc Hoàng Sa | 2,5 phút | Sa bàn cận cảnh 3/4 trên cồn cát Hoàng Sa (1836): camera zoom sát mép sóng đang dâng, chân dung NPC Cai thuyền 2D hướng dẫn qua khung thoại giấy dó; người chơi nhận chỉ dụ năm 1833, đặt miếu, dựng bia đá, trồng cây (1835), ghép chữ khắc cọc gỗ (Chánh đội trưởng Phạm Hữu Nhật, 1836) và nhấp chuột đóng đủ 10 cọc mốc trực tiếp lên cồn cát trước khi thủy triều dâng. | Đủ cây và cọc mốc: tàu buôn nhận ra đảo từ xa và tránh rạn an toàn. Nếu bỏ trồng cây: tàu mắc cạn, người chơi làm bù ngay tại chỗ |
 | C. Đo rạn Trường Sa | 1 phút | 3D dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Trường Sa cùng đoàn Trương Phúc Mẫn (1834). | Chấm càng chính xác thì càng nhận nhiều EXP |
 | Kết chương | 1 phút | Ghép hoàn chỉnh Đại Nam Nhất Thống Toàn Đồ (1838) với hai nhãn Hoàng Sa và Vạn Lý Trường Sa | Số 10 và 1838 sáng lên trên Sổ |
 
@@ -101,7 +103,7 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 | **Hoạt động** | **Thời lượng** | **Người chơi làm** | **Phản hồi** |
 | --- | --- | --- | --- |
 | A. Dựng trạm và khảo sát | 1,5 phút | 3D dựng trạm & kiến trúc Đông Dương trên đảo Pattle: ghép hai mảnh giấy ủy nhiệm (Hiệp ước Patenôtre 1884, Công ước Pháp – Thanh 1887); dùng kính lúp soi mẫu vật của tàu De Lanessan (1925, 1927); ghim các mốc sáp nhập 1933 và 1938 rồi đặt hải đăng, bia chủ quyền và trạm 48860.<br>**(Nghị định năm 1933 sáp nhập quần đảo Trường Sa vào tỉnh Bà Rịa**; **Nghị định năm 1938 sáp nhập quần đảo Hoàng Sa vào tỉnh Thừa Thiên)**<br>**(Nghị định năm 1933 sáp nhập quần đảo Trường Sa vào tỉnh Bà Rịa**; **Nghị định năm 1938 sáp nhập quần đảo Hoàng Sa vào tỉnh Thừa Thiên** | Mỗi mốc ghim đúng sẽ giúp công trình tương ứng mọc lên trên sa bàn |
-| B. Đêm bão (cao trào) | 3 phút | Khoảnh khắc đặt chân 3D đêm bão: bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng và phát đủ 3 bản tin cảnh báo cứu tàu ngoài khơi trước khi hết giờ. | Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn vừa rồi. Ở Chế độ Thư thả, máy phát sẽ tự quay |
+| B. Đêm bão (cao trào) | 3 phút | Sa bàn cận cảnh & mặt cắt (Cutaway) 3/4 đêm bão: camera zoom sát đảo Pattle giữa sấm chớp, mái nhà trạm 48860 tự động nhấc lên/mờ đi để lộ không gian làm việc bên trong; dưới sự dẫn dắt của chân dung NPC Kỹ thuật viên 2D biểu cảm khẩn trương, người chơi bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng và phát đủ 3 bản tin cảnh báo cứu tàu ngoài khơi trước khi hết giờ. | Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn vừa rồi. Ở Chế độ Thư thả, máy phát sẽ tự quay |
 | C. Hộp hồ sơ | 2,5 phút | 2D Bàn làm việc: xếp hiện vật vào hộp chống nước lưới 6 ô vuông (1939–1945); sửa 4 linh kiện của trạm (1946–1947); dùng chính 4 chứng cứ giữ được để đấu trí bác 4 tin đồn sai tại Hội nghị San Francisco (1951). | Chứng cứ bạn giữ được ở bước sắp hộp sẽ quyết định những gì có trong tay ở bước phản bác |
 | Kết chương | Khoảng 30 giây | Xem cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco trước 51 quốc gia, rồi đóng dấu bàn giao hộp hồ sơ (Geneva 1954) | Số 48860 sáng lên trên Sổ |
 
@@ -114,7 +116,7 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 | **Hoạt động** | **Thời lượng** | **Người chơi làm** | **Phản hồi** |
 | --- | --- | --- | --- |
 | A. Đêm trước chuyến tàu (1956) | 2,5 phút | 2D Bàn làm việc tốc độ cao phong cách Papers, Please: phân loại công văn trên băng chuyền (Sắc lệnh 143/NV 1956). Đối chiếu Toàn đồ 1838, dùng kính lúp soi phát hiện công văn giả sai tên tỉnh/số hiệu. Ở nhịp 2, băng chuyền chạy nhanh gấp đôi, dấu khô phải nạp mực vừa phải lọc bỏ giấy giả. | Nếu để giấy giả lọt qua, bước dựng bia ở hoạt động B sẽ báo lỗi |
-| B. Dựng bia 1956 | 1,5 phút | Khoảnh khắc đặt chân 3D: dùng thao tác cắm mốc dựng bia chủ quyền tại Trường Sa năm 1956 (báo lỗi ngay tại hiện trường nếu để lọt giấy giả ở hoạt động A). | Nếu hồ sơ thiếu hoặc sai, game sẽ báo lỗi để bạn sửa lại giấy tờ rồi dựng tiếp ngay tại chỗ |
+| B. Dựng bia 1956 | 1,5 phút | Sa bàn cận cảnh 3/4 dựng bia 1956: camera zoom sát đảo Trường Sa trên sa bàn, người chơi kéo thả bia chủ quyền và con dấu xác nhận lên bệ đá (nếu để lọt giấy giả ở hoạt động A, chân dung NPC Chuyên viên Văn khố 2D sẽ hiện khung thoại cảnh báo lỗi ngay tại hiện trường để sửa lại). | Nếu hồ sơ thiếu hoặc sai, game sẽ báo lỗi để bạn sửa lại giấy tờ rồi dựng tiếp ngay tại chỗ |
 | C. Hồ sơ 1961 và 1973 | 1,5 phút | Phân loại nhanh hơn qua hai mốc: Sắc lệnh 174/NV (1961) và Nghị định 420-BNV-HĐP/26 (1973). Hiệu ứng tự động ghép chồng khít bản đồ 1961 và 1973 lên bản đồ 1838. | Các bản đồ 1961 và 1973 tự động ghép khít lên bản đồ 1838 |
 | Tháng 4/1975 | 30 giây | Xem đoạn phim ngắn: 5 đảo lần lượt sáng đèn và cắm cờ | Đoạn phim ngắn (chỉ xem, không thao tác) |
 | Tưởng niệm 1974 | 30 giây, tùy chọn | Không gian tĩnh tưởng nhớ 74 sĩ quan, binh sĩ hy sinh ngày 19/01/1974 | Phần xem thông tin, không tính điểm và luôn có nút bỏ qua |
@@ -129,8 +131,8 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 | --- | --- | --- | --- |
 | A. Bản tin 1982–1994 | 1 phút | Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và Trường Sa, phê chuẩn UNCLOS 1994; kèm Trang Tưởng niệm Gạc Ma 1988 (tùy chọn) | Phần xem thông tin, không tính điểm |
 | B. Hải đồ pháp lý | 2 phút | Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý và thềm lục địa, rồi gắn 5 mốc pháp lý lên hải đồ. Khi gặp giông lốc bất ngờ, tạm dừng đo để dẫn tàu cá vào âu trú bão<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016), (5) Đệ trình ranh giới thềm lục địa mở rộng ngoài 200 hải lý ở khu vực giữa Biển Đông lên Ủy ban CLCS Liên Hợp Quốc (07/2024)**<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016), (5) Đệ trình ranh giới thềm lục địa mở rộng CLCS (07/2024)** | Mỗi vùng đặt đúng sẽ được tô màu trực tiếp trên sa bàn |
-| D. Đảo xanh và số hóa 2026 | 2 phút | Khoảnh khắc đặt chân 3D trên đảo Trường Sa 2026: thăm nhà giàn DK1, cùng đoàn kiều bào lắp vườn rau, dựng tuabin gió, trồng bàng vuông; sau đó quét laser 3D vỏ tàu ĐNa 90152 và xem 7 sắc bằng thủy quân triều Nguyễn. | Mảng xanh trên đảo lan dần ra trên sa bàn |
-| C. Diễn đàn Luật Biển (cao trào, luôn cuối) | 2,5 phút | 2D Đấu trí thẻ bài 5 vòng tại Diễn đàn Luật Biển: tham gia 5 vòng đối đáp với các thẻ lập luận viết theo phong cách fact-check ngắn gọn, sắc bén; mỗi vòng có 30 giây chọn 1 trong 3 thẻ (gắn nhãn "Căn cứ lịch sử" hoặc "Căn cứ pháp lý"). | Mỗi lần chọn thẻ phản bác đúng sẽ làm sáng rực 1 vùng biển hợp pháp tương ứng trên sa bàn 3D. Sai: hiện giải thích ngắn rồi cho chọn lại. Đứng yên quá 10 giây: game hiện gợi ý. |
+| D. Đảo xanh và số hóa 2026 | 2 phút | Sa bàn cận cảnh 3/4 đảo Trường Sa & nhà giàn DK1 (2026): camera zoom sát cụm đảo rực nắng, chân dung NPC Khảo sát viên trẻ 2D dẫn chuyện; người chơi nhấp đặt vườn rau, tuabin gió, trồng bàng vuông phủ xanh đảo cùng đoàn kiều bào, sau đó mở khung kính lúp 3D xoay quét laser mô hình vỏ tàu ĐNa 90152 và xem 7 sắc bằng thủy quân triều Nguyễn. | Mảng xanh trên đảo lan dần ra trên sa bàn |
+| C. Diễn đàn Luật Biển (cao trào, luôn cuối) | 2,5 phút | 2D Đấu trí thẻ bài 5 vòng tại Diễn đàn Luật Biển: tham gia 5 vòng đối đáp với các thẻ lập luận viết theo phong cách fact-check ngắn gọn, sắc bén; mỗi vòng có 30 giây chọn 1 trong 3 thẻ (gắn nhãn "Căn cứ lịch sử" hoặc "Căn cứ pháp lý"). Hiển thị chân dung NPC 2D của Khảo sát viên trẻ đối đầu hai bên khung thoại với Đại diện phản biện (rung khung thoại và chuyển biểu cảm lúng túng khi phản bác trúng). | Mỗi lần chọn thẻ phản bác đúng sẽ làm sáng rực 1 vùng biển hợp pháp tương ứng trên sa bàn 3D. Sai: hiện giải thích ngắn rồi cho chọn lại. Đứng yên quá 10 giây: game hiện gợi ý. |
 
 Người chơi được tự do chọn làm hoạt động B hoặc D trước. **5 luận điệu cần bác bỏ:** hai quần đảo là đất vô chủ ở thế kỷ XIX; "quyền lịch sử" bao trùm Biển Đông; Việt Nam không thực thi quản lý liên tục; nên dùng sức mạnh để giải quyết tranh chấp; vùng biển Việt Nam chỉ nằm sát bờ. **Phần thưởng:** mở Thẻ 14–18, nhận huy hiệu Người Xanh Hóa và Trang 4 sáng lên.
 
@@ -206,7 +208,7 @@ Người chơi có thể bật chế độ này ngay ở màn mở đầu hoặc
 
 Toàn bộ game được thiết kế tối ưu cho trình duyệt máy tính (Desktop Web, tối thiểu 1280×720px), có thể chơi trọn vẹn chỉ bằng chuột, kết hợp bàn phím làm cách điều khiển phụ.
 
-Trong khoảnh khắc góc nhìn thứ nhất: kéo chuột để nhìn quanh, bấm mặt đất để tự đi tới đó, bấm biểu tượng nổi trên vật để đi tới và tương tác. Không cần khóa chuột, tối ưu cho thao tác chuột trên máy tính. Nhân vật tự quay mặt theo hướng đi để người ít chơi game không bị lạc hướng. Người quen bàn phím vẫn dùng W A S D, Shift để chạy, E để tương tác, M để về sa bàn.
+Trong khoảnh khắc cận cảnh & mặt cắt 3/4: camera tự động lướt zoom mượt tới công trình mục tiêu; người chơi chỉ cần nhấp chuột trực tiếp vào các vị trí phát sáng trên sa bàn để tương tác, có thể kéo chuột phải để xoay nhẹ góc nhìn quanh tâm công trình và nhấn Chuột trái hoặc Space để chuyển lượt thoại của NPC 2D.
 
 | **Thao tác** | **Chuột** | **Bàn phím (phụ)** |
 | --- | --- | --- |
@@ -238,12 +240,13 @@ Phong cách hình ảnh đề xuất là **"Sa bàn giấy dó"**, trong đó th
 - Hình khối đơn giản, mảng màu phẳng, tiết chế texture để nhìn như một mô hình làm tay đặt trên bàn.
 - Camera đặt góc nhìn chéo từ trên xuống, làm mờ nhẹ hai rìa khung hình (hiệu ứng tilt-shift) để cảnh trông như mô hình thu nhỏ.
 - Nhân vật low-poly, mặt ít chi tiết, tỉ lệ người bình thường.
-- Model xuất hiện trong khoảnh khắc góc nhìn thứ nhất được nhìn gần nên cần chi tiết hơn model chỉ đặt trên sa bàn. Danh sách này giới hạn ở các hiện vật đặc trưng của từng cảnh, đồ phụ lấy từ kho miễn phí.
+- Model tại 4 khoảnh khắc zoom cận cảnh 3/4 được quan sát ở cự ly gần nên cần chi tiết hơn model thông thường; riêng nhà trạm 48860 tách riêng phần mái (mesh roof_) để hỗ trợ hiệu ứng mặt cắt Cutaway mượt mà.
 
 **Giao diện 2D**
 
 - Dùng nền giấy dó kết hợp chữ màu mực tàu; dấu triện đỏ được dùng cho nút xác nhận và phần thưởng.
 - Font chữ: Be Vietnam Pro cho phần nội dung và Lora (font có chân) cho tiêu đề — cả hai đều hỗ trợ đầy đủ tiếng Việt.
+- **Hệ thống chân dung NPC 2D dẫn truyện:** Chân dung bán thân vẽ theo phong cách nét mực tàu kết hợp màu nước nhẹ trên giấy dó; mỗi nhân vật có 2–3 biểu cảm (bình tĩnh, lo lắng/khẩn trương, tự hào) hiển thị trong khung thoại cạnh dưới màn hình.
 - **Quy trình sản xuất tranh minh họa:** Artist được phép dùng công cụ AI tạo ảnh dựng phác thảo nền theo phong cách tranh khắc gỗ/giấy dó cho 18 Thẻ Di Sản và tranh cutscene 1951, sau đó vẽ đè (paint-over) đồng bộ bảng màu để đảm bảo tiến độ.
 
 **Bảng màu theo chương**
@@ -380,11 +383,12 @@ Artist phụ trách toàn bộ hình ảnh 2D và các mô hình 3D chính; ch�
 | Chương 2 | Hải đăng, nhà trạm 48860, máy phát, hộp chống nước | Thiết bị khí tượng, tàu De Lanessan (đơn giản hóa), mẫu sinh vật |
 | Chương 3 | Con dấu, bia chủ quyền 1956 | Phòng văn khố, băng chuyền |
 | Chương 4 | Nhà giàn DK1, vỏ tàu ĐNa 90152 | Tàu khảo sát, phao, tàu cá, tuabin gió, vườn rau, cây bàng vuông |
-| Nhân vật | Tượng gỗ/quân cờ cách điệu (pawn/meeple) tĩnh cho Thực tập sinh, thủy thủ, Cai thuyền, kỹ thuật viên, chuyên viên, khảo sát viên và Đại diện phản biện (không gắn xương rigging) | Không dùng hoạt ảnh xương 3D; tại các khoảnh khắc góc nhìn thứ nhất sử dụng chân dung nhân vật 2D biểu cảm trong khung thoại |
+| Nhân vật | Tượng gỗ/quân cờ cách điệu (pawn/meeple) tĩnh cho Thực tập sinh, thủy thủ, Cai thuyền, kỹ thuật viên, chuyên viên, khảo sát viên và Đại diện phản biện (không gắn xương rigging) | Không dùng góc nhìn thứ nhất và không dùng hoạt ảnh xương 3D; toàn bộ phần dẫn truyện và đối thoại sử dụng bộ chân dung NPC 2D biểu cảm trong khung thoại giấy dó. |
 
 ### Hình ảnh 2D
 
 - Bộ giao diện giấy dó: khung thoại, nút, bảng, dấu triện, biểu tượng
+- **Bộ chân dung NPC 2D biểu cảm:** 6 nhân vật gồm Thực tập sinh Gen Z, Cai thuyền, Kỹ thuật viên trạm 48860, Chuyên viên văn khố, Khảo sát viên trẻ, Đại diện phản biện (mỗi nhân vật 2–3 sắc thái biểu cảm).
 - Khung Thẻ Di Sản và 18 hình minh họa cho 18 thẻ
 - 5 huy hiệu
 - Các mảnh bản đồ cổ để ghép, vẽ lại theo phong cách của game dựa trên bản đồ gốc
@@ -436,3 +440,11 @@ Cuối mỗi giai đoạn sẽ có một bản chơi thử đăng lên Vercel đ
 - Phần sửa 4 linh kiện ở Chương 2C: thay bằng một đoạn cutscene ngắn
 
 Tuyệt đối không cắt phần log nghiên cứu, nội dung 18 thẻ và hai Trang Tưởng niệm; nếu cắt, khóa luận sẽ thiếu dữ liệu hoặc hụt nội dung cốt lõi.
+
+## 12. Concept Art & Minh họa giao diện (Moodboard)
+
+Bộ ảnh minh họa giao diện thực tế (tỷ lệ 16:9 Desktop Web) thể hiện sự kết hợp giữa sa bàn 3D low-poly góc nhìn 3/4, hiệu ứng mặt cắt công trình (Cutaway) và hệ thống khung thoại chân dung NPC 2D trên nền giấy dó:
+
+- **Concept 1 — Chương 1: Thủy thủ Đội Hoàng Sa (1836):** Sa bàn cận cảnh 3/4 cồn cát Hoàng Sa với miếu, bia đá, 10 cọc gỗ khắc chữ, Sổ Hải Trình bên trái và chân dung NPC Cai thuyền 2D dẫn nhiệm vụ. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong1_DoiHoangSa.png.
+- **Concept 2 — Chương 2: Đêm bão ở Trạm Khí tượng 48860 (1884–1954):** Sa bàn đảo Pattle trong giông bão với hải đăng quét sáng, hiệu ứng mặt cắt mái nhà trạm 48860 lộ không gian máy phát điện bên trong, Thẻ Di Sản lấp lánh và chân dung NPC Kỹ thuật viên 2D. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong2_Tram48860.png.
+- **Concept 3 — Chương 4: Khảo sát viên trẻ & Số hóa di sản (1975–2026):** Sa bàn quần đảo Trường Sa rực nắng với mảng xanh bàng vuông, vườn rau, tuabin gió, nhà giàn DK1, mô hình quét laser 3D vỏ tàu ĐNa 90152 và chân dung NPC Khảo sát viên trẻ 2D. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong4_DaoXanh2026.png.

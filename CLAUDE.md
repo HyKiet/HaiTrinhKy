@@ -33,7 +33,7 @@ src/
   contracts/    [CHUNG, cần 2 người duyệt] ids, GameState, sự kiện log, ActivityDef, debate — hợp đồng GDD mục 8
   content/      [CHUNG theo chương] dữ liệu GDD: 6 màn, hoạt động, 18 thẻ, EXP/xếp hạng, nội dung chương. Không logic.
   chapters/     [người nhận chương] nối 3D + 2D + state của từng hoạt động; registry.tsx: hoạt động nào đã có mini-game thật
-  engine3d/     [Luồng 3D] Canvas sa bàn, góc nhìn thứ nhất, mặt nước, hậu kỳ, interaction/ (click_/slot_/prop_)
+  engine3d/     [Luồng 3D] Canvas sa bàn, cận cảnh 3/4 (closeup/), mặt nước, hậu kỳ, interaction/ (click_/slot_/prop_)
   scenes3d/     [Luồng 3D] cảnh 3D từng màn; index.tsx khai báo sa bàn và cảnh đặt chân của từng hoạt động
   models/       [TỰ SINH] chỉ npm run models / npm run maps được ghi
   ui/           [Luồng UI] kit giấy dó, HUD, Sổ Hải Trình, mini-game (debate…), bản dựng tạm ActivityStub

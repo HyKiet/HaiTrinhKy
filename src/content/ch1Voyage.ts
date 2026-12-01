@@ -4,7 +4,8 @@ import type { SlotMatchSet } from '../contracts/slotMatch'
 
 export const OLD_MAP: SlotMatchSet = {
   id: 'old-map',
-  title: 'Hải đồ chép tay (theo Thiên Nam Tứ Chí Lộ Đồ Thư, 1686)',
+  // Nguồn: Thẻ 1 (content/cards.ts). TODO(su): duyệt cách ghi tên tập bản đồ.
+  title: 'Hải đồ chép tay (tập Hồng Đức bản đồ, khoảng 1490; Thiên Nam Tứ Chí Lộ Đồ Thư, 1686)',
   prompt: 'Đặt ba nhãn tên vào đúng chỗ trên tấm hải đồ cổ.',
   backdrop: 'old-map',
   items: [
@@ -23,6 +24,13 @@ export const OLD_MAP: SlotMatchSet = {
     'quang-ngai': 'Phủ Quảng Ngãi là đất liền, nằm trên bờ.',
   },
 }
+
+/**
+ * Đường hải trình vẽ trên hải đồ cổ khi đặt nhãn "Bãi Cát Vàng" (GDD 4 1A: đặt sai mảnh bản đồ thì đường gợi ý lệch
+ * đi ngay). Xuất phát ở chấm đảo Cù Lao Ré vẽ trên hải đồ (ui/minigames/slotMatch, nền old-map: x 36/160, y 44),
+ * tọa độ phần trăm trên tấm hải đồ.
+ */
+export const OLD_MAP_ROUTE = { item: 'bai-cat-vang', from: { x: 22.5, y: 44 } }
 
 export interface Channel {
   label: string

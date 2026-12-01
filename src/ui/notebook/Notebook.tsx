@@ -8,9 +8,11 @@ import { CARDS, cardDef, type HeritageCard } from '../../content/cards'
 import { BADGES, KEY_NUMBERS } from '../../content/progression'
 import { SCENES } from '../../content/scenes'
 import { useGame } from '../../state/gameStore'
-import { useSettings, type FontScale, type Quality } from '../../state/settingsStore'
+import { useSettings } from '../../state/settingsStore'
+import { SettingsPanel } from '../settings/SettingsPanel'
 import { sfx } from '../../systems/sfx'
 import { Seal } from '../kit/parts'
+import { downloadCard } from './cardImage'
 
 /** Cuốn sổ nhỏ ở góc màn hình */
 export function NotebookWidget() {
@@ -51,30 +53,42 @@ export function NotebookWidget() {
 function CardTile({ card, owned, onOpen }: { card: HeritageCard; owned: boolean; onOpen: () => void }) {
   if (!owned)
     return (
-      <div className="grid aspect-[3/4] place-items-center rounded-lg border-2 border-[#8a6a3e]/40 bg-[repeating-linear-gradient(45deg,#d9c59b_0_6px,#cdb688_6px_12px)] font-serif text-xl text-muc/30">
+      <div className="grid min-h-32 place-items-center rounded-lg border-2 border-[#8a6a3e]/40 bg-[repeating-linear-gradient(45deg,#d9c59b_0_6px,#cdb688_6px_12px)] font-serif text-xl text-muc/30">
         {card.id}
       </div>
     )
   return (
-    <button onClick={onOpen} className="paper paper-grain holo flex aspect-[3/4] flex-col rounded-lg border-2 border-[#8a6a3e] p-1.5 text-left shadow-md transition hover:-translate-y-1 hover:shadow-xl">
-      <span className="font-serif text-xs font-bold text-trien">{card.id}</span>
-      <span className="mt-auto font-serif text-[11px] leading-tight font-semibold text-muc">{card.title}</span>
-      <span className="text-[10px] text-muc/60">{card.years}</span>
+    <button onClick={onOpen} className="paper paper-grain holo flex min-h-32 flex-col rounded-lg border-2 border-[#8a6a3e] p-2 text-left shadow-md transition hover:-translate-y-1 hover:shadow-xl">
+      <span className="font-serif text-base font-bold text-trien">{card.id}</span>
+      <span className="mt-auto font-serif text-base leading-tight font-semibold text-muc">{card.title}</span>
+      <span className="text-base text-muc/60">{card.years}</span>
     </button>
   )
 }
 
 function CardDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const c = cardDef(id)
+  // GDD 9: link thực nghiệm tắt chia sẻ
+  const experiment = useGame((s) => s.isExperimentMode)
   return (
-    <motion.div className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onClose}>
+    <motion.div
+      className="absolute inset-0 z-10 flex items-center justify-center bg-black/50 p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={(e) => {
+        // Chỉ gấp thẻ, không gấp luôn cả Sổ phía sau
+        e.stopPropagation()
+        onClose()
+      }}
+    >
       <motion.article
         initial={{ rotateY: 90, scale: 0.9 }}
         animate={{ rotateY: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 140, damping: 16 }}
         style={{ transformPerspective: 1000 }}
         onClick={(e) => e.stopPropagation()}
-        className="paper paper-grain holo w-full max-w-md rounded-2xl border-4 border-[#8a6a3e] p-6 text-muc shadow-2xl"
+        className="paper paper-grain holo max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border-4 border-[#8a6a3e] p-6 text-muc shadow-2xl"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -88,59 +102,24 @@ function CardDetail({ id, onClose }: { id: number; onClose: () => void }) {
         <p className="mt-3 leading-relaxed">{c.text}</p>
         <p className="mt-3 text-sm text-muc/60">Nguồn: {c.source}</p>
         {c.review === 'draft' && <p className="mt-1 text-xs text-muc/40">Bản nháp, đang chờ duyệt sử liệu.</p>}
-        <button onClick={onClose} className="mt-4 text-sm underline">
-          Gấp thẻ lại
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <button onClick={onClose} className="text-base underline">
+            Gấp thẻ lại
+          </button>
+          {!experiment && (
+            <button
+              onClick={() => {
+                sfx('stamp')
+                void downloadCard(c)
+              }}
+              className="rounded-full border-2 border-trien px-4 py-1.5 font-semibold text-trien hover:bg-trien/10"
+            >
+              ⤓ Lưu ảnh thẻ để chia sẻ
+            </button>
+          )}
+        </div>
       </motion.article>
     </motion.div>
-  )
-}
-
-function Settings() {
-  const g = useGame()
-  const st = useSettings()
-  return (
-    <div className="grid gap-3 text-sm">
-      <label className="flex items-center justify-between gap-2">
-        Nhạc
-        <input type="range" min={0} max={1} step={0.05} value={st.musicVolume} onChange={(e) => st.setMusicVolume(Number(e.target.value))} />
-      </label>
-      <label className="flex items-center justify-between gap-2">
-        Hiệu ứng
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={st.sfxVolume}
-          onChange={(e) => st.setSfxVolume(Number(e.target.value))}
-          onPointerUp={() => sfx('stamp')}
-        />
-      </label>
-      <label className="flex items-center justify-between gap-2">
-        Đồ họa
-        <select value={st.quality} onChange={(e) => st.setQuality(e.target.value as Quality)} className="rounded border border-muc/30 bg-transparent px-1">
-          <option value="low">Thấp (máy yếu)</option>
-          <option value="medium">Vừa</option>
-          <option value="high">Cao</option>
-        </select>
-      </label>
-      <label className="flex items-center justify-between gap-2">
-        Cỡ chữ
-        <select value={st.fontScale} onChange={(e) => st.setFontScale(Number(e.target.value) as FontScale)} className="rounded border border-muc/30 bg-transparent px-1">
-          <option value={1}>Vừa</option>
-          <option value={1.125}>Lớn</option>
-          <option value={1.25}>Rất lớn</option>
-        </select>
-      </label>
-      {/* GDD 5: link thực nghiệm ẩn nút Chế độ Thư thả */}
-      {!g.isExperimentMode && (
-        <label className="flex items-start gap-2">
-          <input type="checkbox" className="mt-1" checked={g.isRelaxedMode} onChange={(e) => g.setRelaxedMode(e.target.checked)} />
-          <span>Chế độ Thư thả: tắt đồng hồ đếm ngược, máy phát tự quay, băng chuyền chậm lại. Nội dung học giữ nguyên.</span>
-        </label>
-      )}
-    </div>
   )
 }
 
@@ -235,7 +214,7 @@ export function Notebook() {
                 </button>
               </div>
               {tab === 'cards' ? (
-                <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6">
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {CARDS.map((c) => (
                     <CardTile
                       key={c.id}
@@ -251,12 +230,13 @@ export function Notebook() {
                 </div>
               ) : (
                 <div className="mt-4">
-                  <Settings />
+                  <SettingsPanel />
                 </div>
               )}
-              <AnimatePresence>{openCard !== null && <CardDetail id={openCard} onClose={closeCard} />}</AnimatePresence>
             </div>
           </motion.section>
+          {/* Thẻ mở ra phủ cả cuốn Sổ (không bị cắt trong một trang), chữ dài thì cuộn */}
+          <AnimatePresence>{openCard !== null && <CardDetail id={openCard} onClose={closeCard} />}</AnimatePresence>
         </motion.div>
       )}
     </AnimatePresence>

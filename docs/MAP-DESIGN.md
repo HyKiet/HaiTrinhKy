@@ -3,9 +3,13 @@
 Game theo **phương án lai**:
 
 - **Sa bàn** (màn chính, nhìn từ trên xuống, bàn 8 x 8): hải trình, đo đạc, toàn cảnh, thấy quan hệ giữa các quần đảo.
-- **Khoảnh khắc đặt chân** (góc nhìn thứ nhất, tỉ lệ thật 1 đơn vị = 1 m, 2–3 phút mỗi chương): người chơi đứng trên đảo làm việc tận tay và ghi chép hiện vật vào Sổ Hải Trình để mở Thẻ Di Sản. Vào từ nút "Đặt chân lên đảo" trên sa bàn, phím M để quay lại.
+- **Cận cảnh 3/4 & mặt cắt** (GDD 3, cập nhật 30/11/2026 lần 2: **bỏ hẳn góc nhìn thứ nhất**, xem ADR-0002; tỉ lệ thật 1 đơn vị = 1 m, 2–3 phút mỗi chương): camera tự lướt zoom chéo 3/4 sát công trình; người chơi nhấp vào chỗ phát sáng để làm việc tận tay và ghi chép hiện vật vào Sổ Hải Trình để mở Thẻ Di Sản. Nhà trạm 48860 nhấc/mờ mái (mesh `roof_`) để lộ bên trong. NPC dẫn chuyện bằng chân dung 2D trong khung thoại.
 
-Điều khiển khoảnh khắc đặt chân: kéo để nhìn, bấm mặt đất để đi, bấm biểu tượng để đi tới và tương tác (chơi được bằng chạm trên điện thoại). W A S D, Shift, E cho người quen bàn phím.
+Điều khiển cận cảnh (GDD 6): nhấp vào vị trí phát sáng, kéo chuột phải để xoay nhẹ quanh tâm công trình, chuột trái hoặc Space để sang lượt thoại. Không đi bộ, không W A S D.
+
+> Map `MapHoangSa1836` dựng cho góc nhìn thứ nhất (đảo 110 × 70 m để đi bộ), nay dùng cho cận cảnh 3/4 của 1B: máy quay nhìn
+> từ đông nam, tâm (18, 1, 8), cách 105 m (`scenes3d/Ch1Island.tsx` HOME). Miếu, bình phong, bia đá không dựng sẵn:
+> người chơi đặt thì mới nảy lên. Đổi bố cục đảo thì kiểm lại khung hình ở 1280×720.
 
 Map dựng bằng code Blender trong `tools/blender/maps/`, nên sửa bố cục là sửa vài con số rồi chạy `npm run maps`.
 
@@ -16,11 +20,11 @@ Vị trí đảo trên sa bàn là **bố cục cách điệu cho dễ chơi**, 
 | Map | Cách xem | Dùng ở | Nội dung | Trạng thái |
 | --- | --- | --- | --- | --- |
 | `MapCh1` | Sa bàn | Chương 1A, 1C | Bờ biển Quảng Ngãi, Cù Lao Ré, quần đảo Hoàng Sa (nhóm Lưỡi Liềm, nhóm An Vĩnh, Linh Côn, Tri Tôn), khung phụ Vạn Lý Trường Sa | Xong bản khối thô |
-| `MapHoangSa1836` | Góc nhìn thứ nhất | Chương 1B | Đảo Hoàng Sa năm 1836: bãi đổ bộ, trại Đội Hoàng Sa, miếu, bia, bình phong, 10 chỗ hạ cọc, ghe bầu thả neo (xem mục riêng bên dưới) | Xong bản chơi được |
-| `MapDaoHoangSa` | Góc nhìn thứ nhất | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm |
+| `MapHoangSa1836` | Cận cảnh 3/4 | Chương 1B | Đảo Hoàng Sa năm 1836: bãi đổ bộ, trại Đội Hoàng Sa, miếu, bia, bình phong, 10 chỗ hạ cọc, ghe bầu thả neo (xem mục riêng bên dưới) | Xong bản chơi được |
+| `MapDaoHoangSa` | Cận cảnh 3/4 | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm |
 | `MapToanDo` | Sa bàn | Chương 3, Chương 4, Màn kết | Toàn cảnh: dải bờ biển Việt Nam phía tây, Hoàng Sa phía bắc, Trường Sa phía nam, không cần khung phụ. Chương 3 phủ lớp ranh giới tỉnh, Chương 4 phủ lớp vùng biển | Chưa làm |
-| `MapTruongSaLon` | Góc nhìn thứ nhất | Chương 4D | Phóng to đảo Trường Sa Lớn: chỗ đặt vườn rau, tuabin gió, cây bàng vuông. Nhà giàn DK1 ở mép thềm lục địa | Chưa làm |
-| `PhongLuuTru` | Góc nhìn thứ nhất | Mở đầu, Màn kết | Phòng lưu trữ: bàn nghiên cứu, 3 tủ kính, kệ hồ sơ. Sa bàn đặt trên bàn | Chưa làm (khối thô, chị Linh làm bản thật) |
+| `MapTruongSaLon` | Cận cảnh 3/4 | Chương 4D | Phóng to đảo Trường Sa Lớn: chỗ đặt vườn rau, tuabin gió, cây bàng vuông. Nhà giàn DK1 ở mép thềm lục địa | Chưa làm |
+| `PhongLuuTru` | Cận cảnh 3/4 | Mở đầu, Màn kết | Phòng lưu trữ: bàn nghiên cứu, 3 tủ kính, kệ hồ sơ. Sa bàn đặt trên bàn | Chưa làm (khối thô, chị Linh làm bản thật) |
 
 ## Map Chương 1
 
@@ -71,7 +75,7 @@ Các điểm `Mark_*` được tách ra `src/models/<Map>.marks.ts`: code đọc
 
 Khi chị Linh giao khối thô, model đặt lên map theo điểm `Mark_*` tương ứng, không phải đo lại tọa độ.
 
-## Map góc nhìn thứ nhất: đảo Hoàng Sa năm 1836
+## Map cận cảnh: đảo Hoàng Sa năm 1836
 
 Dựng bằng `tools/blender/maps/build_map_hoangsa1836.py`, model Việt ở `props_vn.py`. Đảo dài khoảng 110 m, rộng 70 m (thu nhỏ so với đảo thật để đi bộ vài phút là hết).
 

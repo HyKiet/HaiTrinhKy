@@ -1,14 +1,14 @@
-// Trạng thái riêng của Chương 1, hoạt động B "Dựng mốc Hoàng Sa" (GDD 4): khoảnh khắc đặt chân trên đảo năm 1836.
-//   1. Tới trại nhận lệnh của Chánh đội trưởng Phạm Hữu Nhật
-//   2. Ghép chữ khắc lên cọc (mỗi ô là một yếu tố chứng minh chủ quyền: thời điểm, người đại diện, mệnh lệnh)
-//   3. Hạ đủ 10 cọc mốc (canh nhịp nện vồ) và trồng cây quanh miếu trước khi nước dâng
-//   4. Ghi chép miếu và bia đá vào Sổ (mở Thẻ Di Sản)
+// Trạng thái riêng của Chương 1, hoạt động B "Dựng mốc Hoàng Sa" (GDD 4): cận cảnh 3/4 cồn cát Hoàng Sa năm 1836.
+//   1. Gặp Chánh đội trưởng ở trại, Cai thuyền giảng chỉ dụ năm 1833 qua khung thoại
+//   2. Đặt miếu, dựng bia đá (ghi chép vào Sổ, mở Thẻ Di Sản), trồng cây quanh miếu (1835)
+//   3. Ghép chữ khắc lên cọc (mỗi ô là một yếu tố chứng minh chủ quyền: thời điểm, người đại diện, mệnh lệnh)
+//   4. Đóng đủ 10 cọc mốc (canh nhịp nện vồ) trước khi nước dâng
 //   5. Ra ghe bầu để về. Thiếu cây: tàu buôn mắc cạn, quay lại trồng bù (GDD 1B: hậu quả hiện ngay, làm bù tại chỗ)
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { NOTES, TREES } from '../content/ch1Island'
 import { SESSION } from '../systems/session'
-import { useFp } from './fpStore'
+import { useCloseup } from './closeupStore'
 import { useGame } from './gameStore'
 import { browserStorage } from './memoryStorage'
 
@@ -16,6 +16,8 @@ export const STAKES = 10
 export const MARKERS_ACTIVITY = 'ch1.markers' as const
 /** Ghi chép bắt buộc trước khi rời đảo */
 export const REQUIRED_NOTES = ['mieu', 'bia'] as const
+/** Công trình người chơi tự đặt (GDD 1B: đặt miếu, dựng bia đá) */
+export type Structure = 'mieu' | 'bia'
 
 /** Bảng đang mở trên đảo (người chơi đứng yên khi bảng mở) */
 export type Ch1Overlay = 'order' | 'inscription' | 'hammer' | 'aground' | 'leave' | null
@@ -31,6 +33,10 @@ interface Ch1State {
   totalHits: number
   /** Ghi chép hiện vật đã ghi vào Sổ (id trong content/ch1Island.ts NOTES) */
   recorded: string[]
+  /** Miếu, bia đã đặt lên đảo */
+  placed: Structure[]
+  /** Nước đang dâng: 0 vừa rút, 1 sắp tràn (không lưu; IslandActivity đếm, cảnh 3D nâng mặt nước) */
+  tide: number
   /** Đã từng gặp hậu quả tàu mắc cạn */
   aground: boolean
   overlay: Ch1Overlay
@@ -39,6 +45,9 @@ interface Ch1State {
 
   openOverlay: (o: Ch1Overlay) => void
   receiveOrder: () => void
+  /** Đặt miếu / dựng bia (sau khi nhận chỉ dụ) */
+  place: (s: Structure) => void
+  setTide: (t: number) => void
   /** Ô khắc sai: ghi attempt_fail theo từng ô để biết người chơi hiểu sai yếu tố nào */
   inscriptionWrong: (blankIds: string[]) => void
   finishInscription: () => void
@@ -66,6 +75,8 @@ const initial = {
   goodHits: 0,
   totalHits: 0,
   recorded: [] as string[],
+  placed: [] as Structure[],
+  tide: 0,
   aground: false,
   overlay: null as Ch1Overlay,
   hammerSlot: null as number | null,
@@ -85,15 +96,19 @@ export const useCh1 = create<Ch1State>()(
     (set, get) => ({
       ...initial,
 
-      openOverlay: (overlay) => {
-        useFp.getState().setGoal(null)
-        set({ overlay })
-      },
+      openOverlay: (overlay) => set({ overlay }),
 
       receiveOrder: () => {
         get().record('trai')
-        set({ ordered: true, overlay: 'inscription' })
+        set({ ordered: true, overlay: null })
       },
+
+      place: (s) => {
+        if (!get().ordered || get().placed.includes(s)) return
+        set((st) => ({ placed: [...st.placed, s] }))
+      },
+
+      setTide: (tide) => set((s) => (s.tide === tide ? s : { tide })),
 
       inscriptionWrong: (blankIds) => {
         for (const b of blankIds) game().failAttempt(MARKERS_ACTIVITY, `inscription:${b}`)
@@ -108,7 +123,6 @@ export const useCh1 = create<Ch1State>()(
       startHammer: (slot) => {
         const s = get()
         if (!s.inscribed || s.planted.includes(slot)) return
-        useFp.getState().setGoal(null)
         set({ overlay: 'hammer', hammerSlot: slot, hammerDepth: 0 })
       },
 
@@ -152,6 +166,7 @@ export const useCh1 = create<Ch1State>()(
       },
 
       tideRose: () => {
+        set({ tide: 0 })
         if (ch1AllDone(get())) return
         game().failAttempt(MARKERS_ACTIVITY, 'tide')
       },
@@ -160,7 +175,7 @@ export const useCh1 = create<Ch1State>()(
         if (!ch1AllDone(get())) return
         game().completeActivity({ activityId: MARKERS_ACTIVITY })
         set({ overlay: null })
-        useFp.getState().setView('map')
+        useCloseup.getState().setView('map')
       },
 
       reset: () => set({ ...initial }),
@@ -173,15 +188,26 @@ export const useCh1 = create<Ch1State>()(
           planted: Array.from({ length: STAKES }, (_, i) => i + 1),
           trees: Array.from({ length: TREES }, (_, i) => i + 1),
           recorded: ['trai', 'khac', 'mieu', 'bia'],
+          placed: ['mieu', 'bia'],
         }),
     }),
     {
       name: `${SESSION.saveKey}:ch1`,
-      version: 3,
+      version: 4,
       storage: createJSONStorage(browserStorage),
       // Không lưu trạng thái đang diễn ra (bảng đang mở, cọc đang đóng): tải lại thì làm lại bước đó
-      partialize: ({ overlay: _o, hammerSlot: _h, hammerDepth: _d, ...rest }) => rest,
-      migrate: (old) => ({ ...initial, ...(old as object), trees: (old as { trees?: number[] }).trees ?? [] }),
+      partialize: ({ overlay: _o, hammerSlot: _h, hammerDepth: _d, tide: _t, ...rest }) => rest,
+      // Bản lưu cũ (góc nhìn thứ nhất): miếu, bia đã ghi chép thì coi như đã đặt
+      migrate: (old) => {
+        const o = old as Partial<Ch1State>
+        const recorded = o.recorded ?? []
+        return {
+          ...initial,
+          ...o,
+          trees: o.trees ?? [],
+          placed: o.placed ?? (['mieu', 'bia'] as Structure[]).filter((s) => recorded.includes(s)),
+        }
+      },
     },
   ),
 )

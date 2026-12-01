@@ -3,8 +3,10 @@
 // Mặc định thu gọn thành nút "DEV" nhỏ ở góc dưới trái, để không che bảng hoạt động (màn 1280×720).
 import { useState } from 'react'
 import { SCENE_IDS } from '../contracts/ids'
-import { plannedMinutes } from '../content/scenes'
+import { failLine, openingLine } from '../content/dialogues'
+import { activityDef, plannedMinutes } from '../content/scenes'
 import { useCh1 } from '../state/ch1Store'
+import { useDialogue } from '../state/dialogueStore'
 import { useGame } from '../state/gameStore'
 import { pendingLogs } from '../systems/telemetry'
 
@@ -46,6 +48,18 @@ export function DevPanel() {
           className="rounded bg-emerald-600 px-2 py-1 hover:bg-emerald-500"
         >
           Xong {g.currentActivity}
+        </button>
+      )}
+      {g.currentActivity && (
+        <button
+          onClick={() => {
+            // Thử khung thoại bằng lời dẫn + câu báo sai có sẵn của hoạt động (không viết chữ mới)
+            const def = activityDef(g.currentActivity!)!
+            useDialogue.getState().say([openingLine(def), failLine(def)].filter((l) => l !== null))
+          }}
+          className="rounded bg-white/15 px-2 py-1 hover:bg-white/25"
+        >
+          Thử khung thoại NPC
         </button>
       )}
       <span className="opacity-80">

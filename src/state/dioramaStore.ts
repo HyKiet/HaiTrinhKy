@@ -27,7 +27,9 @@ interface DioramaState {
   flashAt: number
   /** Hải trình 1A: chặng đang đi (0–2, 3 = tới nơi), luồng đã chọn, trạng thái thuyền.
    *  Lớp 3D tự chạy hoạt ảnh và chỉ báo lại khi tới cuối luồng (arrived) hoặc mắc cạn (grounded). */
-  voyage: { leg: number; channel: number | null; phase: 'idle' | 'sailing' | 'arrived' | 'grounded' }
+  voyage: { leg: number; channel: number | null; phase: 'idle' | 'sailing' | 'arrived' | 'grounded'; sounded: boolean; steering: boolean }
+  /** 1A: người chơi bấm phao của một luồng trên sa bàn (lớp 2D quyết định có cho đi không) */
+  channelPick: { channel: number; at: number } | null
   /** 1C: các điểm đã chấm khi đo rạn */
   reefPicks: ReefPick[]
   /** 1C: hải âu chỉ chỗ các điểm đo còn thiếu (Auto-resolve) */
@@ -46,6 +48,7 @@ interface DioramaState {
   setOrbit: (o: Partial<DioramaState['orbit']>) => void
   flash: () => void
   setVoyage: (v: Partial<DioramaState['voyage']>) => void
+  pickChannel: (channel: number) => void
   addReefPick: (p: ReefPick) => void
   addZoneBuoy: (b: { x: number; z: number }) => void
   setShowTargets: (on: boolean) => void
@@ -63,7 +66,8 @@ const initial = {
   labelsClicked: [] as string[],
   orbit: { rotated: false, zoomed: false },
   flashAt: 0,
-  voyage: { leg: 0, channel: null, phase: 'idle' } as DioramaState['voyage'],
+  voyage: { leg: 0, channel: null, phase: 'idle', sounded: false, steering: false } as DioramaState['voyage'],
+  channelPick: null as DioramaState['channelPick'],
   reefPicks: [] as ReefPick[],
   zoneBuoys: [] as { x: number; z: number }[],
   showTargets: false,
@@ -80,6 +84,7 @@ export const useDiorama = create<DioramaState>()((set) => ({
   setOrbit: (o) => set((s) => ({ orbit: { ...s.orbit, ...o } })),
   flash: () => set({ flashAt: performance.now() }),
   setVoyage: (v) => set((s) => ({ voyage: { ...s.voyage, ...v } })),
+  pickChannel: (channel) => set({ channelPick: { channel, at: performance.now() } }),
   addReefPick: (p) => set((s) => ({ reefPicks: [...s.reefPicks, p] })),
   addZoneBuoy: (b) => set((s) => ({ zoneBuoys: [...s.zoneBuoys, b] })),
   setShowTargets: (showTargets) => set({ showTargets }),

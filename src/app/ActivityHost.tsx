@@ -1,26 +1,37 @@
 // Điều phối màn chơi: chọn sân khấu (sa bàn, góc nhìn thứ nhất, bàn làm việc 2D) theo hoạt động đang làm,
 // đặt component hoạt động lên trên, cho chọn thứ tự khi GDD cho phép, và lật trang Sổ khi xong màn.
-// Mở màn: trang nhật ký của một thế hệ (GDD 3 "Sợi chỉ đỏ"). Vào / ra khoảnh khắc đặt chân: màn đen mờ dần.
+// Mở màn: trang nhật ký của một thế hệ (GDD 3 "Sợi chỉ đỏ"). Vào khoảnh khắc cận cảnh 3/4: sa bàn lướt sát công trình
+// trước (CLOSEUP_ENTER_MS), rồi màn đen mờ dần sang cảnh cận cảnh (GDD 3, ADR-0002).
+// Màn dẫn truyện bằng khung thoại (content/narration.ts): bắt đầu hoạt động thì nhân vật nói lời dẫn (cảnh cận cảnh tự
+// nói khi máy quay đã lướt xuống, xem chapters/ch1/IslandActivity.tsx).
 import { motion } from 'motion/react'
 import { createElement, useEffect, useRef, useState } from 'react'
 import { ACTIVITY_COMPONENTS } from '../chapters/registry'
 import type { ActivityId } from '../contracts/ids'
 import { cardDef } from '../content/cards'
 import { BADGES, KEY_NUMBERS } from '../content/progression'
+import { activityBeat, BEATS, isNarrated } from '../content/narration'
 import { activityDef, nextScene, sceneDef } from '../content/scenes'
 import { DioramaCanvas } from '../engine3d/diorama/DioramaCanvas'
 import { World } from '../engine3d/World'
-import { dioramaLayer, firstPersonScene } from '../scenes3d'
+import { closeupScene, dioramaLayer } from '../scenes3d'
+import { dialogueOpen, useDialogue } from '../state/dialogueStore'
 import { useDiorama } from '../state/dioramaStore'
-import { useFp } from '../state/fpStore'
+import { useCloseup } from '../state/closeupStore'
 import { useGame } from '../state/gameStore'
+import { useQuest } from '../state/questStore'
 import { availableActivities } from '../systems/flow'
 import { flushAll, pendingLogs, telemetryConfigured, track, sessionInfo } from '../systems/telemetry'
 import { ActivityStub } from '../ui/activity/ActivityStub'
-import { FirstPersonHud } from '../ui/hud/FirstPersonHud'
+import { CloseupHud } from '../ui/hud/CloseupHud'
 import { ArchiveDesk, StampButton } from '../ui/kit/parts'
 import { DiaryPage } from '../ui/notebook/DiaryPage'
 import { Appraisal, ArchiveShelf } from '../chapters/outro/OutroActivities'
+
+/** Sa bàn lướt sát hiện trường bao lâu trước khi chuyển sang cảnh cận cảnh (ms) */
+const CLOSEUP_ENTER_MS = 1300
+/** Chờ bảng hoạt động hiện xong rồi nhân vật mới nói (ms) */
+const BEAT_DELAY_MS = 500
 
 export function ActivityHost() {
   const scene = useGame((s) => s.currentScene)
@@ -29,11 +40,18 @@ export function ActivityHost() {
   const def = sceneDef(scene)
   const available = availableActivities(def, completed)
   const act = current ? activityDef(current) : undefined
-  const Fp = firstPersonScene(current)
+  const Closeup = closeupScene(current)
   const Layer = dioramaLayer(current)
   const diarySeen = useGame((s) => s.diarySeen.includes(scene))
   const stage = act?.stage ?? 'sandtable'
-  const firstPerson = stage === 'firstPerson' && !!Fp
+  const wantsCloseup = stage === 'closeup' && !!Closeup
+  const [readyFor, setReadyFor] = useState<string | null>(null)
+  useEffect(() => {
+    if (!wantsCloseup) return
+    const t = setTimeout(() => setReadyFor(current), CLOSEUP_ENTER_MS)
+    return () => clearTimeout(t)
+  }, [wantsCloseup, current])
+  const closeup = wantsCloseup && readyFor === current
 
   // Một hoạt động duy nhất được làm tiếp thì vào thẳng; save cũ trỏ tới hoạt động không còn hợp lệ thì bỏ
   useEffect(() => {
@@ -44,22 +62,44 @@ export function ActivityHost() {
 
   // Trạng thái 3D tạm thời (thuyền, phao, điểm đo, công trình dựng dở) thuộc về từng hoạt động
   useEffect(() => useDiorama.getState().reset(), [current])
+  // Hội thoại của hoạt động trước không nói tiếp sang hoạt động sau
+  useEffect(() => useDialogue.getState().clear(), [current])
+  // Dòng nhắc theo bước của hoạt động trước cũng vậy
+  useEffect(() => useQuest.getState().setStep(null), [current])
+
+  // Màn dẫn truyện: vào hoạt động thì nhân vật nói lời dẫn; hoạt động đầu tiên của màn thêm lời vào màn
+  useEffect(() => {
+    if (!diarySeen || !current || !isNarrated(current) || stage === 'closeup') return
+    const a = activityDef(current)
+    if (!a) return
+    const first = !sceneDef(scene).activities.some((x) => useGame.getState().completedActivities.includes(x.id))
+    const t = setTimeout(() => useDialogue.getState().say(activityBeat(a, first)), BEAT_DELAY_MS)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nói một lần khi vào hoạt động
+  }, [current, diarySeen])
+
+  // Bảng tự chọn thứ tự: NPC của màn hỏi người chơi muốn làm việc nào trước
+  const picking = diarySeen && !act && available.length > 1
+  useEffect(() => {
+    const lines = BEATS.pick[scene]
+    if (!picking || !lines) return
+    const t = setTimeout(() => useDialogue.getState().say(lines), BEAT_DELAY_MS)
+    return () => clearTimeout(t)
+  }, [picking, scene])
 
   useEffect(() => {
-    const view = firstPerson ? 'world' : 'map'
-    if (useFp.getState().view !== view) useFp.getState().setView(view)
-  }, [firstPerson])
+    const view = closeup ? 'closeup' : 'map'
+    if (useCloseup.getState().view !== view) useCloseup.getState().setView(view)
+  }, [closeup])
 
   const Comp = act ? (ACTIVITY_COMPONENTS[act.id] ?? ActivityStub) : null
 
   return (
     <>
-      {firstPerson && Fp ? (
+      {closeup && Closeup ? (
         <>
-          <World>
-            {createElement(Fp)}
-          </World>
-          <FirstPersonHud />
+          <World>{createElement(Closeup)}</World>
+          <CloseupHud />
         </>
       ) : stage === 'desk' ? (
         <ArchiveDesk>{null}</ArchiveDesk>
@@ -67,7 +107,7 @@ export function ActivityHost() {
         <DioramaCanvas>{Layer && createElement(Layer)}</DioramaCanvas>
       )}
       <motion.div
-        key={firstPerson ? 'fp' : 'map'}
+        key={closeup ? 'closeup' : 'map'}
         initial={{ opacity: 1 }}
         animate={{ opacity: 0 }}
         transition={{ duration: 0.9, ease: 'easeOut' }}
@@ -75,7 +115,7 @@ export function ActivityHost() {
       />
       {!diarySeen && <DiaryPage scene={scene} />}
       {diarySeen && act && Comp && <Comp key={act.id} def={act} />}
-      {diarySeen && !act && available.length > 1 && <ActivityPicker ids={available} />}
+      {picking && <ActivityPicker ids={available} />}
       {!act && available.length === 0 && (scene === 'outro' ? <GameEnd /> : <SceneComplete />)}
     </>
   )
@@ -83,11 +123,14 @@ export function ActivityHost() {
 
 /** GDD 3: Chương 1 và Chương 4 cho tự chọn thứ tự hoạt động. */
 function ActivityPicker({ ids }: { ids: ActivityId[] }) {
+  // Nhường chỗ cho khung thoại khi NPC đang hỏi
+  const talking = useDialogue(dialogueOpen)
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="paper absolute bottom-4 left-1/2 z-20 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl p-5 text-muc shadow-2xl"
+      animate={talking ? { opacity: 0, y: 60 } : { opacity: 1, y: 0 }}
+      aria-hidden={talking}
+      className={`paper absolute bottom-4 left-1/2 z-20 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl p-5 text-muc shadow-2xl ${talking ? 'pointer-events-none' : ''}`}
     >
       <h2 className="font-serif text-xl font-semibold">Bạn muốn làm việc nào trước?</h2>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
