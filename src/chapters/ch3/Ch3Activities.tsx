@@ -12,21 +12,25 @@ import {
   INK_CHARGES,
   RULES_1956,
   RULES_1961_1973,
+  STELE_HINTS,
   isValid,
   type Doc,
   type Rule,
+  type SteleStep,
 } from '../../content/ch3'
 import type { ActivityDef } from '../../contracts/activity'
 import { failLine } from '../../content/dialogues'
-import { BEATS, reactor } from '../../content/narration'
-import { useCh3 } from '../../state/ch3Store'
+import { BEATS, activityBeat, isNarrated, reactor } from '../../content/narration'
+import { STELE_HITS, useCh3 } from '../../state/ch3Store'
+import { useCloseup } from '../../state/closeupStore'
 import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
 import { Captions } from '../../ui/activity/Captions'
-import { DeskFrame, FailNote, SheetFrame } from '../../ui/activity/Frames'
+import { DeskFrame, FailNote, SheetFrame, useAssist } from '../../ui/activity/Frames'
 import type { ActivityProps } from '../../ui/activity/types'
+import { Seagull } from '../../ui/kit/Seagull'
 
 const game = () => useGame.getState()
 const say = (...args: Parameters<ReturnType<typeof useDialogue.getState>['say']>) => useDialogue.getState().say(...args)
@@ -299,45 +303,83 @@ export function Records({ def }: ActivityProps) {
 
 // ---------- 3B Dựng bia 1956 ----------
 
+/** Chờ máy quay lướt từ sa bàn xuống cận cảnh rồi Chuyên viên Văn khố mới nói lời dẫn (ms) */
+const STELE_BRIEF_MS = 2400
+
+/**
+ * Cận cảnh 3B (GDD 4 Chương 3B; cảnh 3D: scenes3d/Ch3Stele.tsx). Kéo bia và con dấu lên bệ đá diễn ra trong cảnh 3D;
+ * bảng 2D ở cạnh phải chỉ mở khi cần: sửa giấy tờ (bia không đứng được vì lọt giấy giả ở 3A) và nện bia ba nhát.
+ */
 export function Stele({ def }: ActivityProps) {
   const leaked = useCh3((s) => s.leaked)
   const fixed = useCh3((s) => s.fixed)
+  const { placed, sealed, hits, refusedAt } = useCh3((s) => s.stele)
   const doc = [...DOCS_1956_A, ...DOCS_1956_B].find((x) => leaked.includes(x.id))
   const broken = !!doc && !fixed
-  const [hits, setHits] = useState(0)
+  const view = useCloseup((s) => s.view)
+  const talking = useDialogue(dialogueOpen)
+  const [briefed, setBriefed] = useState(false)
   const [msg, setMsg] = useState<{ good: boolean; id: number } | null>(null)
   const [fail, setFail] = useState<{ text: string; id: number } | null>(null)
   const needle = useRef<HTMLDivElement>(null)
   const pos = useRef(0.5)
   const relaxed = useGame((s) => s.isRelaxedMode)
   const zone = relaxed ? 0.6 : 0.26
-  const reported = useRef(false)
+  const done = hits >= STELE_HITS
+  /** Bia không đứng được và giấy tờ chưa sửa: bảng 2D hiện chỗ sửa */
+  const fixing = broken && refusedAt > 0
+  const hammering = sealed
+  const step: SteleStep = fixing ? 'sua' : !placed ? 'bia' : !sealed ? 'dau' : 'nen'
+  // Một đồng hồ gợi ý cho cả hoạt động, đếm lại mỗi bước (gợi ý theo bước như 1B). Bảng 2D tắt đồng hồ riêng của nó.
+  const { level } = useAssist(def, { resetKey: step, paused: done || view !== 'closeup' })
 
+  // Mỗi lần vào hoạt động dựng lại từ đầu; rời hoạt động thì không để lại trạng thái cho cảnh sau
   useEffect(() => {
-    if (broken && !reported.current) {
-      reported.current = true
-      sfx('bad')
-      game().failAttempt(def.id, 'stele:leaked-document')
-    }
-  }, [broken, def.id])
+    useCh3.getState().resetStele()
+    return () => useCh3.getState().resetStele()
+  }, [])
+  // Cảnh 3D chỉ biết "còn giấy giả chưa sửa" để cho bia đứng hay không
+  useEffect(() => useCh3.getState().setSteleBlocked(broken), [broken])
+  // Máy quay đã lướt xuống cận cảnh: Chuyên viên Văn khố nói lời dẫn
+  useEffect(() => {
+    if (view !== 'closeup' || briefed) return
+    const t = setTimeout(() => {
+      setBriefed(true)
+      if (isNarrated(def.id)) say(activityBeat(def, false))
+    }, STELE_BRIEF_MS)
+    return () => clearTimeout(t)
+  }, [view, briefed, def])
 
-  // GDD 4 Chương 3B: lọt giấy giả ở 3A thì Chuyên viên văn khố cảnh báo qua khung thoại ngay tại hiện trường.
-  // Chờ lời dẫn mở đầu nói xong (khung thoại đã mở rồi đóng) để câu cảnh báo không bị lời dẫn đè mất.
-  const talking = useDialogue(dialogueOpen)
-  const heard = useRef(false)
-  const warned = useRef(false)
+  // Bia thả lên bệ mà không đứng được (lọt giấy giả ở 3A): ghi lần sai ngay, cảnh báo qua khung thoại tại chỗ (GDD 4
+  // Chương 3B). Đang có người nói (lời dẫn) thì chờ nói xong để câu cảnh báo không bị đè mất.
   useEffect(() => {
-    if (talking) {
-      heard.current = true
-      return
-    }
-    if (!broken || warned.current || !heard.current) return
-    warned.current = true
+    if (!refusedAt) return
+    sfx('bad')
+    game().failAttempt(def.id, 'stele:leaked-document')
+  }, [refusedAt, def.id])
+  const warned = useRef(0)
+  useEffect(() => {
+    if (!refusedAt || warned.current === refusedAt || talking) return
+    warned.current = refusedAt
     const line = failLine(def)
     if (line) say(line)
-  }, [talking, broken, def])
+  }, [refusedAt, talking, def])
 
   useEffect(() => {
+    if (placed) sfx('thud')
+  }, [placed])
+  useEffect(() => {
+    if (sealed) sfx('stamp')
+  }, [sealed])
+  useEffect(() => {
+    if (!done) return
+    useDiorama.getState().build('bia-1956')
+    const t = setTimeout(() => say(BEATS.steleDone, () => game().completeActivity({ activityId: def.id })), 1300)
+    return () => clearTimeout(t)
+  }, [done, def.id])
+
+  useEffect(() => {
+    if (!hammering) return
     let raf = 0
     const t0 = performance.now()
     const loop = (now: number) => {
@@ -347,74 +389,78 @@ export function Stele({ def }: ActivityProps) {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [])
+  }, [hammering])
 
   const strike = () => {
     const good = Math.abs(pos.current - 0.5) <= zone / 2
     sfx(good ? 'thud' : 'miss')
     setMsg({ good, id: Date.now() })
-    if (!good) return
-    const n = hits + 1
-    setHits(n)
-    if (n >= 3) {
-      useDiorama.getState().build('bia-1956')
-      setTimeout(() => say(BEATS.steleDone, () => game().completeActivity({ activityId: def.id })), 1300)
-    }
+    if (good) useCh3.getState().hitStele()
   }
 
+  const panel = fixing || hammering
   return (
-    <SheetFrame def={def}>
-      {broken ? (
-        <>
-          <p className="rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 font-serif text-lg" role="alert">
-            {def.fail}
-          </p>
-          <p className="mt-2 text-[15px]">
-            Tờ lọt lưới: <b>{doc.title}</b> · tỉnh <b>{doc.province}</b> · số hiệu <b>{doc.decree}</b>. Sai ở đâu?
-          </p>
-          <div className="mt-2 flex gap-2">
-            {(['province', 'decree'] as const).map((f) => (
-              <button
-                key={f}
-                className="rounded-full border-2 border-muc/25 px-4 py-1.5 font-semibold hover:border-trien"
-                onClick={() => {
-                  if (f === doc.fake) {
-                    sfx('stamp')
-                    useCh3.getState().fix()
-                  } else {
-                    sfx('bad')
-                    game().failAttempt(def.id, `stele:fix:${f}`)
-                    setFail({ text: 'Chỗ đó khớp bảng luật rồi. Đối chiếu lại: 1956, Phước Tuy, Sắc lệnh 143/NV.', id: Date.now() })
-                  }
-                }}
-              >
-                {f === 'province' ? 'Sai tên tỉnh' : 'Sai số hiệu sắc lệnh'}
-              </button>
-            ))}
-          </div>
-          {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
-        </>
-      ) : (
-        <>
-          <p className="text-[15px]">Nện đúng nhịp ba lần để bia đứng vững {fixed ? '(hồ sơ đã sửa lại tại chỗ)' : ''}.</p>
-          <div className="relative mt-2 h-6 overflow-hidden rounded-full bg-muc/15">
-            <div className="absolute inset-y-0 bg-[#4f9d69]/70" style={{ left: `${(0.5 - zone / 2) * 100}%`, width: `${zone * 100}%` }} />
-            <div ref={needle} className="absolute inset-y-0 w-1.5 -translate-x-1/2 rounded bg-muc" />
-          </div>
-          <div className="mt-2 flex items-center gap-3">
-            <span className="text-sm">Bia lún {hits}/3</span>
-            {msg && (
-              <motion.span key={msg.id} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className={`text-sm font-semibold ${msg.good ? 'text-[#2f7a4b]' : 'text-trien'}`}>
-                {msg.good ? '✓ Chắc tay' : '✗ Lệch nhịp'}
-              </motion.span>
-            )}
-            <button onClick={strike} disabled={hits >= 3} className="stamp-btn ml-auto">
-              Nện bia
-            </button>
-          </div>
-        </>
+    <>
+      {panel && (
+        <SheetFrame def={def} dock="right" paused>
+          {fixing ? (
+            <>
+              <p className="rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 font-serif text-lg" role="alert">
+                <span aria-hidden>✗ </span>
+                {def.fail}
+              </p>
+              <p className="mt-2 text-base">
+                Tờ lọt lưới: <b>{doc.title}</b> · tỉnh <b>{doc.province}</b> · số hiệu <b>{doc.decree}</b>. Sai ở đâu?
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(['province', 'decree'] as const).map((f) => (
+                  <button
+                    key={f}
+                    className="rounded-full border-2 border-muc/25 px-4 py-1.5 font-semibold hover:border-trien"
+                    onClick={() => {
+                      if (f === doc.fake) {
+                        sfx('stamp')
+                        useCh3.getState().fix()
+                        useCloseup.getState().showToast('Hồ sơ đã sửa đúng. Kéo bia lên bệ đá lần nữa.')
+                      } else {
+                        sfx('bad')
+                        game().failAttempt(def.id, `stele:fix:${f}`)
+                        setFail({ text: 'Chỗ đó khớp bảng luật rồi. Đối chiếu lại: 1956, Phước Tuy, Sắc lệnh 143/NV.', id: Date.now() })
+                      }
+                    }}
+                  >
+                    {f === 'province' ? 'Sai tên tỉnh' : 'Sai số hiệu sắc lệnh'}
+                  </button>
+                ))}
+              </div>
+              {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
+            </>
+          ) : (
+            <>
+              <p className="text-base">Nện đúng nhịp ba lần để bia lún chắc xuống bệ{fixed ? ' (hồ sơ đã sửa lại tại chỗ)' : ''}.</p>
+              <div className="relative mt-2 h-6 overflow-hidden rounded-full bg-muc/15">
+                <div className="absolute inset-y-0 bg-[#4f9d69]/70" style={{ left: `${(0.5 - zone / 2) * 100}%`, width: `${zone * 100}%` }} />
+                <div ref={needle} className="absolute inset-y-0 w-1.5 -translate-x-1/2 rounded bg-muc" />
+              </div>
+              <div className="mt-2 flex items-center gap-3">
+                <span className="text-base">
+                  Bia lún {hits}/{STELE_HITS}
+                </span>
+                {msg && (
+                  <motion.span key={msg.id} initial={{ scale: 1.4 }} animate={{ scale: 1 }} className={`text-base font-semibold ${msg.good ? 'text-[#2f7a4b]' : 'text-trien'}`}>
+                    {msg.good ? '✓ Chắc tay' : '✗ Lệch nhịp'}
+                  </motion.span>
+                )}
+                <button onClick={strike} disabled={done} className="stamp-btn ml-auto">
+                  Nện bia
+                </button>
+              </div>
+            </>
+          )}
+        </SheetFrame>
       )}
-    </SheetFrame>
+      <Seagull level={level} hints={STELE_HINTS[step]} besidePanel={panel} />
+    </>
   )
 }
 

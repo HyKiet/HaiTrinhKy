@@ -7,12 +7,14 @@ import type { ActivityId } from '../contracts/ids'
 import type { WorldMood } from '../engine3d/World'
 import { Ch1Island } from './Ch1Island'
 import { Ch2Station } from './Ch2Station'
+import { Ch3Stele } from './Ch3Stele'
 import { DIORAMA_LAYERS } from './layers'
 
 export const CLOSEUP: Partial<Record<ActivityId, ComponentType>> = {
   'ch1.markers': Ch1Island,
   'ch2.storm': Ch2Station,
-  // TODO(3d): bia 1956 (ch3.stele1956), đảo Trường Sa 2026 (ch4.greenIsland).
+  'ch3.stele1956': Ch3Stele,
+  // TODO(3d): đảo Trường Sa 2026 (ch4.greenIsland).
   // Chưa có cảnh thì hoạt động chơi trên sa bàn, lớp 2D đè lên.
 }
 

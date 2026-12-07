@@ -81,7 +81,9 @@ export const AFTER_OPENING: Partial<Record<ActivityId, DialogueLine[]>> = {
   'ch3.conveyor': [
     { speaker: 'chuyenVien', expr: 'calm', text: 'Rê kính lúp lên dòng chữ nhỏ, đối chiếu bảng luật bên trái rồi đóng dấu DUYỆT hoặc LOẠI. Dấu khô mực thì chấm vào lọ mực.' },
   ],
-  'ch3.stele1956': [{ speaker: 'chuyenVien', expr: 'calm', text: 'Bấm Nện bia khi kim vào vùng xanh. Ba nhát chắc tay là bia đứng vững.' }],
+  'ch3.stele1956': [
+    { speaker: 'chuyenVien', expr: 'calm', text: 'Kéo bia từ thùng gỗ thả lên bệ đá, rồi kéo con dấu thả lên bệ. Bấm nhãn rồi bấm bệ cũng được. Sau đó nện ba nhát khi kim vào vùng xanh.' },
+  ],
   'ch3.records': [{ speaker: 'chuyenVien', expr: 'calm', text: 'Bảng luật đã đổi sang hai mốc mới, 1961 và 1973. Vẫn kính lúp, vẫn hai con dấu, nhưng băng chuyền không chờ ai đâu.' }],
   'ch4.legalChart': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Bấm vào dải nước đang nhấp nháy trên sa bàn để thả phao cho vùng được gọi tên. Đi lần lượt từ sát bờ ra khơi nhé.' }],
   'ch4.greenIsland': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Bấm lần lượt từng việc trong bảng. Mỗi việc xong, đảo trên sa bàn lại xanh thêm một mảng.' }],

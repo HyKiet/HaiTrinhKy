@@ -82,6 +82,17 @@ export const DOCS_1961_1973: Doc[] = [
   d('c6', 'Sổ địa chính quận Đất Đỏ', 1973, 'Trường Sa', 'Phước Tuy', '420-BNV/HCĐP/26'),
 ]
 
+/** Các bước của cận cảnh dựng bia 3B: bia lên bệ, sửa giấy tờ (khi bia không đứng được), đóng dấu, nện bia */
+export type SteleStep = 'bia' | 'sua' | 'dau' | 'nen'
+
+/** Gợi ý của hải âu theo từng bước dựng bia 3B: cấp 1 chỉ hướng, cấp 2 chỉ thẳng việc cần làm (GDD 5 "Gợi ý") */
+export const STELE_HINTS: Record<SteleStep, [string, string]> = {
+  bia: ['Bia chủ quyền đang nằm trên thùng gỗ. Đưa bia tới bệ đá.', 'Kéo bia từ thùng gỗ thả lên bệ đá. Bấm nhãn Bia chủ quyền rồi bấm bệ cũng được.'],
+  sua: ['Tờ lọt lưới có một chỗ không khớp bảng luật năm 1956.', `Bảng luật: ${RULES_1956[0].text}. Chọn chỗ khác bảng luật.`],
+  dau: ['Bia đã đứng. Còn thiếu con dấu xác nhận trên ghế gỗ.', 'Kéo con dấu thả lên bệ đá. Bấm nhãn Con dấu xác nhận rồi bấm bệ cũng được.'],
+  nen: ['Chỉ nện khi kim nằm trong vùng xanh.', 'Bấm Nện bia khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn.'],
+}
+
 /** Băng chuyền: giây để một tờ chạy hết băng; Chế độ Thư thả chậm hơn (GDD 5) */
 export const BELT_SECONDS = { normal: 9, fast: 4.5, relaxedFactor: 1.8 }
 /** Mực trong dấu: số lần đóng trước khi phải nạp lại */

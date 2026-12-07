@@ -14,7 +14,7 @@ export const ACTIVITY_QUEST: Partial<Record<ActivityId, string>> = {
   'ch2.storm': 'Giữ điện cho máy phát, tra mã và phát đủ 3 bản tin',
   'ch2.archiveBox': 'Xếp đồ vào hộp chống nước 6 ô rồi đóng nắp',
   'ch3.conveyor': 'Soi kính lúp, đóng dấu DUYỆT hoặc LOẠI từng công văn',
-  'ch3.stele1956': 'Nện bia đúng nhịp ba lần cho bia đứng vững',
+  'ch3.stele1956': 'Đặt bia và con dấu lên bệ đá, rồi nện bia ba nhát',
   'ch3.records': 'Đối chiếu bảng luật 1961 và 1973, đóng dấu từng công văn',
   'ch4.legalChart': 'Thả phao từ bờ ra khơi cho từng vùng biển',
   'ch4.greenIsland': 'Làm lần lượt từng việc cùng đoàn kiều bào trên đảo',

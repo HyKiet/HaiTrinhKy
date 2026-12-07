@@ -2,9 +2,11 @@
 // màn hình vào game (mã thực nghiệm, chọn avatar), trang nhật ký mở màn, đèn pin, la bàn (đặt sai một lần), sa bàn dâng
 // lên; Chương 1 ghép hải đồ (đặt sai một lần), lái thuyền (chọn luồng nông để mắc cạn, luồng sau bấm phao trên sa bàn),
 // đo rạn, cận cảnh 3/4 trên đảo (nhận chỉ dụ, đặt miếu, dựng bia, khắc sai, rời đảo khi thiếu cây để thấy tàu mắc cạn);
-// Chương 2 ghim mốc, cận cảnh đêm bão (phát một bản tin), hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả để dựng bia báo lỗi);
+// Chương 2 ghim mốc, cận cảnh đêm bão (phát một bản tin), hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả),
+// cận cảnh dựng bia (bia không đứng được, sửa giấy tờ tại chỗ, đặt bia và con dấu bằng nhãn);
 // Chương 4 đảo xanh, thả phao theo vùng biển, giông lốc, Diễn đàn Luật Biển; màn kết; kiểm log và máy dùng chung.
-// Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store: người chơi thật thử tay.
+// Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store, kéo thả bia 3B đi đường bấm
+// nhãn: người chơi thật thử tay.
 // Cần chạy npm run dev trước. Dùng: npm run test:play
 // Biến môi trường: CHROME (đường dẫn chrome.exe), BASE (mặc định http://localhost:5173),
 //                  SHOTS (thư mục lưu ảnh chụp từng bước, bỏ trống thì không chụp)
@@ -435,11 +437,25 @@ await runBelt(docs.a, true)
 await runBelt(docs.b, false)
 check((await state('ch3')).leaked.length === 1, 'duyệt nhầm một tờ giả: tờ đó được ghi là lọt lưới')
 await waitAct('ch3.stele1956')
-check(await waitFor(() => has('Bia đá không thể tự đứng vững'), 8000, 'báo lỗi dựng bia'), 'lọt giấy giả thì dựng bia báo lỗi đúng câu của GDD')
+check(await waitFor(() => evalJs("window.__htk.closeup.getState().view === 'closeup'"), 8000, 'cận cảnh 3B'), '3B: sa bàn lướt xuống cận cảnh đảo Trường Sa, bệ đá và thùng gỗ chở bia')
+check(await waitFor(() => said('Kéo bia từ thùng gỗ thả lên bệ đá', 'chuyenVien'), 9000, 'lời dẫn 3B'), 'Chuyên viên Văn khố dẫn cách dựng bia khi máy quay đã xuống cận cảnh')
+await shot('dung-bia-can-canh')
+// Đặt bằng cách bấm nhãn rồi bấm bệ (dùng được bằng bàn phím); kéo thả bằng chuột là thao tác người chơi thử tay
+const steleOf = async () => (await state('ch3')).stele
+check((await clickWait('Bia chủ quyền', 6000)) && (await clickWait('Đặt bia lên bệ', 3000)), 'bấm nhãn bia chủ quyền rồi bấm bệ đá để đặt bia')
+check(await waitFor(() => has('Bia đá không thể tự đứng vững'), 8000, 'báo lỗi dựng bia'), 'lọt giấy giả: bia không đứng được trên bệ, bảng báo lỗi đúng câu của GDD')
 check(await waitFor(() => said('Bia đá không thể tự đứng vững', 'chuyenVien'), 8000, 'cảnh báo qua khung thoại'), 'Chuyên viên văn khố cảnh báo qua khung thoại ngay tại chỗ dựng bia (GDD 3B)')
+check(!(await steleOf()).placed, 'hồ sơ còn giấy giả thì bia chưa đứng trên bệ')
 await shot('bia-bao-loi')
 const leakedDoc = [...docs.a, ...docs.b].find((d) => d.fake)
 await clickWait(leakedDoc.fake === 'province' ? 'Sai tên tỉnh' : 'Sai số hiệu sắc lệnh')
+await clickWait('Bia chủ quyền', 6000)
+await clickWait('Đặt bia lên bệ', 3000)
+check(await waitFor(async () => (await steleOf()).placed, 3000, 'bia đứng'), 'sửa giấy tờ xong thì dựng tiếp tại chỗ: bia đứng trên bệ')
+await clickWait('Con dấu xác nhận', 6000)
+await clickWait('Đóng dấu lên bệ', 3000)
+check(await waitFor(async () => (await steleOf()).sealed, 3000, 'đóng dấu'), 'đóng con dấu xác nhận lên bệ')
+check(await waitFor(() => has('Bia lún 0/3'), 6000, 'bảng nện bia'), 'đóng dấu xong thì mở bảng nện bia')
 await evalJs('window.__htk.game.setState({ isRelaxedMode: true })')
 for (let i = 0; i < 30 && (await cur()) === 'ch3.stele1956'; i++) {
   await click('Nện bia')

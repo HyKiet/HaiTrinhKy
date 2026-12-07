@@ -286,7 +286,7 @@ export const SCENES: SceneDef[] = [
         line: 'Đảo Trường Sa, năm 1956. Cùng một nhịp tay như người thủy thủ 120 năm trước, nhưng lần này là bia đá có số hiệu sắc lệnh.',
         // Nguyên văn câu mẫu trong GDD 4 "Quy chuẩn văn phong"
         fail: 'Bia đá không thể tự đứng vững trên một hồ sơ giả mạo. Hãy quay lại bàn thẩm định và xác minh đúng số hiệu sắc lệnh!',
-        hints: ['Nện đúng nhịp để bia lún chắc xuống nền.', 'Bấm khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn.'],
+        hints: ['Kéo bia từ thùng gỗ thả lên bệ đá, rồi kéo con dấu thả lên bệ. Bấm nhãn rồi bấm bệ cũng được.', 'Bấm Nện bia khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn.'],
         focus: 'truong-sa-lon',
       },
       {

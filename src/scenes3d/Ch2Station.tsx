@@ -22,13 +22,12 @@ import { Cutaway } from '../engine3d/closeup/Cutaway'
 import { Heightmap } from '../engine3d/heightmap'
 import { Ocean, type OceanLook } from '../engine3d/Ocean'
 import { SUN_DIR } from '../engine3d/sky'
-import type { Spawn } from '../engine3d/spawn'
 import { Spawns } from '../engine3d/Spawns'
 import { GheBau } from '../models/GheBau'
 import { MapHoangSa1836 } from '../models/MapHoangSa1836'
-import { MapHoangSa1836Spawns as SPAWNS } from '../models/MapHoangSa1836.spawns'
 import { useCh2 } from '../state/ch2Store'
 import { useCloseup } from '../state/closeupStore'
+import { BORROWED_HEIGHT_URL, wildSpawns } from './borrowedIsland'
 
 // ---------- Bố cục (1 đơn vị = 1 m, +z = nam) ----------
 
@@ -70,17 +69,12 @@ const WIDE_MS = 6000
 
 const STORM_SEA: OceanLook = { shallow: '#2c6468', deep: '#0a2030', sky: '#2a3b5c', chop: 2.2, glint: 0.25, foam: '#7f93ad' }
 
-/** Đồ năm 1836 của 1B (trại, miếu, thuyền) không có trên đảo năm 1938; chỉ giữ cây cỏ, đá */
-const KEEP = /^(model:CayPhongBa|model:CayBangVuong|lib:kenney_nature-kit\/(tree_|plant_|grass|flower_|rock_|stone_))/
-/** Dọn cây cỏ quanh công trình (m) */
-const CLEAR: { x: number; z: number; r: number }[] = [
+/** Cây cỏ, đá của đảo 1B (bỏ đồ năm 1836), dọn sạch quanh công trình */
+const ISLAND_SPAWNS = wildSpawns([
   { x: STATION.x, z: STATION.z + 1.2, r: 12 },
   { x: LIGHTHOUSE.x, z: LIGHTHOUSE.z, r: 5 },
   { x: STATION.x + MAST.x, z: STATION.z + MAST.z, r: 2.5 },
-]
-const ISLAND_SPAWNS = (SPAWNS as unknown as Spawn[]).filter(
-  (s) => KEEP.test(s.src) && CLEAR.every((c) => Math.hypot(s.p[0] - c.x, s.p[2] - c.z) > c.r),
-)
+])
 
 // ---------- Vật liệu ----------
 
@@ -666,7 +660,7 @@ function ShelterMark({ index }: { index: number }) {
 // ---------- Cảnh ----------
 
 export function Ch2Station() {
-  const raw = useLoader(THREE.FileLoader, '/maps/MapHoangSa1836.height.json') as string
+  const raw = useLoader(THREE.FileLoader, BORROWED_HEIGHT_URL) as string
   const heightmap = useMemo(() => new Heightmap(JSON.parse(raw)), [raw])
   const consoleOpen = useCh2((s) => s.consoleOpen)
   const sent = useCh2((s) => s.sent)
