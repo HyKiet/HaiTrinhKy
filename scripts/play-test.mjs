@@ -2,7 +2,7 @@
 // màn hình vào game (mã thực nghiệm, chọn avatar), trang nhật ký mở màn, đèn pin, la bàn (đặt sai một lần), sa bàn dâng
 // lên; Chương 1 ghép hải đồ (đặt sai một lần), lái thuyền (chọn luồng nông để mắc cạn, luồng sau bấm phao trên sa bàn),
 // đo rạn, cận cảnh 3/4 trên đảo (nhận chỉ dụ, đặt miếu, dựng bia, khắc sai, rời đảo khi thiếu cây để thấy tàu mắc cạn);
-// Chương 2 ghim mốc, hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả để dựng bia báo lỗi);
+// Chương 2 ghim mốc, cận cảnh đêm bão (phát một bản tin), hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả để dựng bia báo lỗi);
 // Chương 4 đảo xanh, thả phao theo vùng biển, giông lốc, Diễn đàn Luật Biển; màn kết; kiểm log và máy dùng chung.
 // Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store: người chơi thật thử tay.
 // Cần chạy npm run dev trước. Dùng: npm run test:play
@@ -371,9 +371,17 @@ for (const [it, y] of [
   await place(it, y)
 check((await state('diorama')).built.includes('tram-48860'), 'ghim mốc 1938 thì trạm 48860 và hải đăng mọc lên trên sa bàn')
 await waitAct('ch2.storm')
-await sleep(1500)
-await shot('dem-bao')
-await devDone('ch2.storm') // canh nhịp máy phát: người chơi thật thử tay
+// 2B cận cảnh 3/4 trạm 48860 đêm bão: sa bàn lướt xuống, mái nhấc lên, Kỹ thuật viên dẫn chuyện, bảng tự mở bên phải
+check(await waitFor(() => evalJs("window.__htk.closeup.getState().view === 'closeup'"), 8000, 'cận cảnh 2B'), '2B: sa bàn lướt xuống cận cảnh trạm 48860 giữa đêm bão')
+check(await waitFor(() => said('Bấm Quay máy khi kim nằm trong vùng xanh', 'kyThuatVien'), 9000, 'lời dẫn 2B'), '2B: Kỹ thuật viên dẫn chuyện khi mái nhà trạm nhấc lên')
+check(await waitFor(() => has('Bản tin 1/3'), 8000, 'bảng máy phát 2B'), '2B: nói xong thì bảng máy phát + điện đài tự mở, không cần nhấp gì trong cảnh')
+await shot('dem-bao-mat-cat')
+// Còn điện (bắt đầu 70%, tụt 9%/giây) thì phát ngay bản tin 1: tàu đánh cá phía bắc đảo bẻ lái vào chỗ trú
+check(await click('G9-NE'), '2B: bấm mã G9-NE cho tàu đánh cá phía bắc đảo')
+check(await waitFor(() => has('Bản tin 2/3'), 3000, 'bản tin 2'), '2B: phát đúng mã thì sang bản tin của con tàu thứ hai')
+await sleep(2500)
+await shot('dem-bao-tau-vao-cho-tru')
+await devDone('ch2.storm') // canh nhịp máy phát cho hai bản tin còn lại: người chơi thật thử tay
 await waitAct('ch2.archiveBox')
 for (const [it, cell] of [
   ['Bản sao Châu bản', 0],

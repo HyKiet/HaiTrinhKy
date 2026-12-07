@@ -21,7 +21,7 @@ Vị trí đảo trên sa bàn là **bố cục cách điệu cho dễ chơi**, 
 | --- | --- | --- | --- | --- |
 | `MapCh1` | Sa bàn | Chương 1A, 1C | Bờ biển Quảng Ngãi, Cù Lao Ré, quần đảo Hoàng Sa (nhóm Lưỡi Liềm, nhóm An Vĩnh, Linh Côn, Tri Tôn), khung phụ Vạn Lý Trường Sa | Xong bản khối thô |
 | `MapHoangSa1836` | Cận cảnh 3/4 | Chương 1B | Đảo Hoàng Sa năm 1836: bãi đổ bộ, trại Đội Hoàng Sa, miếu, bia, bình phong, 10 chỗ hạ cọc, ghe bầu thả neo (xem mục riêng bên dưới) | Xong bản chơi được |
-| `MapDaoHoangSa` | Cận cảnh 3/4 | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm |
+| `MapDaoHoangSa` | Cận cảnh 3/4 | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm. Cận cảnh 2B tạm mượn địa hình `MapHoangSa1836` (bỏ đồ năm 1836) |
 | `MapToanDo` | Sa bàn | Chương 3, Chương 4, Màn kết | Toàn cảnh: dải bờ biển Việt Nam phía tây, Hoàng Sa phía bắc, Trường Sa phía nam, không cần khung phụ. Chương 3 phủ lớp ranh giới tỉnh, Chương 4 phủ lớp vùng biển | Chưa làm |
 | `MapTruongSaLon` | Cận cảnh 3/4 | Chương 4D | Phóng to đảo Trường Sa Lớn: chỗ đặt vườn rau, tuabin gió, cây bàng vuông. Nhà giàn DK1 ở mép thềm lục địa | Chưa làm |
 | `PhongLuuTru` | Cận cảnh 3/4 | Mở đầu, Màn kết | Phòng lưu trữ: bàn nghiên cứu, 3 tủ kính, kệ hồ sơ. Sa bàn đặt trên bàn | Chưa làm (khối thô, chị Linh làm bản thật) |

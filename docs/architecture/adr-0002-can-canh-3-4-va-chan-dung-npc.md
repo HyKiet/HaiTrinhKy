@@ -57,7 +57,15 @@ Lời dẫn mỗi hoạt động (`ActivityDef.line`) hiện là chữ không g�
 - PR 3 cho Chương 1: xong. `engine3d/closeup/` (CloseupCamera, ClickSpot), `ui/hud/CloseupHud.tsx`,
   `state/closeupStore.ts` (thay fpStore), 1B làm lại thành cận cảnh 3/4 (đặt miếu, dựng bia, nước dâng thấy được, tàu
   buôn tránh rạn / mắc cạn trên cảnh 3D). Đã gỡ `FirstPerson.tsx`, `Hotspot.tsx`, `FirstPersonHud.tsx`.
-  Còn lại: cảnh cận cảnh 2B (mặt cắt mái `roof_`), 3B, 4D.
+  Còn lại: cảnh cận cảnh 3B, 4D.
+- PR 3 cho 2B (07/12/2026): `scenes3d/Ch2Station.tsx` (trạm 48860 đêm bão trên đảo Hoàng Sa, tạm mượn địa hình
+  MapHoangSa1836 của 1B), `engine3d/closeup/Cutaway.tsx` (nhấc + làm mờ mọi node `roof_…`, nhận cả node trong file
+  .glb), `World mood="storm"` + `engine3d/StormWeather.tsx` (trời navy, mưa, chớp, sấm), `Ocean look` (biển đêm),
+  `CloseupCamera polar` (nhìn dốc hơn để thấy sâu vào nhà), `SheetFrame dock="right"` (bảng neo cạnh phải, hải âu
+  hiện bên trái bảng), `state/ch2Store.ts` (bảng 2D ghi điện, số bản tin, lần hụt; cảnh 3D đọc).
+  Không thêm thao tác 3D: vào cảnh thì mái nhấc, Kỹ thuật viên nói lời dẫn, nói xong bảng máy phát + điện đài tự mở
+  và đồng hồ mới chạy. Phát bản tin: sóng vô tuyến tỏa từ cột ăng-ten, máy quay lùi ra, con tàu vòng ngoài rạn vào chỗ
+  khuất gió phía tây nam. Bằng chứng: `production/qa/evidence/can-canh-2b/`.
 - Dẫn truyện bằng khung thoại từ lúc vào game tới hết Chương 1 (`content/narration.ts`, chữ nháp `TODO(su)`):
   - Bắt đầu mỗi hoạt động của Màn mở đầu và Chương 1, `ActivityHost` cho nhân vật nói lời dẫn (`ActivityDef.line`)
     trong khung thoại; hoạt động đầu màn thêm lời vào màn. Bảng hoạt động không lặp lại lời dẫn, trượt xuống nhường
@@ -70,7 +78,7 @@ Lời dẫn mỗi hoạt động (`ActivityDef.line`) hiện là chữ không g�
   - Chương 2–4 (07/12/2026): dẫn truyện cùng cách đó. Đầu chương Thực tập sinh lên tiếng rồi tới NPC của chương
     (Kỹ thuật viên, Chuyên viên văn khố, Khảo sát viên trẻ); mỗi hoạt động có thao tác được NPC chỉ cách làm trong
     một lượt; xong việc thì NPC nói lời kết; Chương 4 hỏi chọn B hoặc D trước. Hoạt động cận cảnh chưa có cảnh 3D
-    (2B, 3B, 4D) do `ActivityHost` đọc lời dẫn như hoạt động trên sa bàn.
+    (3B, 4D) do `ActivityHost` đọc lời dẫn như hoạt động trên sa bàn; 2B tự nói khi máy quay đã lướt xuống.
   - Đồng hồ trong mini-game dừng khi khung thoại đang mở: băng chuyền 3A/3C, đồng hồ bản tin và máy phát 2B, đồng
     hồ 30 giây mỗi vòng ở 4C. Đoạn phim phụ đề (`ui/activity/Captions`) dừng và ẩn phụ đề khi nhân vật nói.
   - Phim bàn giao 1951–1954 và tháng 4/1975 không đọc lời dẫn trước phim vì phụ đề đã kể đúng nội dung đó

@@ -14,7 +14,7 @@ import { activityBeat, BEATS, isNarrated } from '../content/narration'
 import { activityDef, nextScene, sceneDef } from '../content/scenes'
 import { DioramaCanvas } from '../engine3d/diorama/DioramaCanvas'
 import { World } from '../engine3d/World'
-import { closeupScene, dioramaLayer } from '../scenes3d'
+import { closeupMood, closeupScene, dioramaLayer } from '../scenes3d'
 import { dialogueOpen, useDialogue } from '../state/dialogueStore'
 import { useDiorama } from '../state/dioramaStore'
 import { useCloseup } from '../state/closeupStore'
@@ -102,7 +102,7 @@ export function ActivityHost() {
     <>
       {closeup && Closeup ? (
         <>
-          <World>{createElement(Closeup)}</World>
+          <World mood={closeupMood(current)}>{createElement(Closeup)}</World>
           <CloseupHud />
         </>
       ) : stage === 'desk' ? (

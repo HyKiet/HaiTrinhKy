@@ -29,7 +29,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | Tự lưu sau mỗi hoạt động | 6 | persist trong `gameStore`, theo mã người chơi | Có | |
 | Chân dung NPC 2D dẫn truyện (6 nhân vật, biểu cảm, khung thoại) | 3 (4), 6, 7, 10 | `src/contracts/dialogue.ts`, `src/content/characters.ts`, `src/content/dialogues.ts`, `src/content/narration.ts` (dẫn truyện Mở đầu tới hết Chương 4), `src/state/dialogueStore.ts`, `src/ui/dialogue/` | Có (chân dung SVG tạm, chờ tranh artist; chữ thoại nháp TODO(su); Màn kết chưa dẫn bằng khung thoại) | |
 | Màn hình vào game (bìa, hồ sơ, avatar, nhập mã, Thư thả, Chơi tiếp) | 4, 5, 6, 8 | `src/ui/title/`, `src/state/profileStore.ts`, `src/content/title.ts` (ADR-0003) | Có | |
-| Cận cảnh 3/4 + mặt cắt (Cutaway) tại 4 cao trào | 3, 6, 7 | `src/engine3d/closeup/`, `src/ui/hud/CloseupHud.tsx` (ADR-0002) | Có cho 1B; 2B (mặt cắt), 3B, 4D chưa | |
+| Cận cảnh 3/4 + mặt cắt (Cutaway) tại 4 cao trào | 3, 6, 7 | `src/engine3d/closeup/`, `src/ui/hud/CloseupHud.tsx` (ADR-0002) | Có cho 1B, 2B (mặt cắt mái `roof_`); 3B, 4D chưa | |
 | Bảng xếp hạng | 4, 9 | — | Chưa (cắt được, GDD 11) | |
 | Góc Giám Định Sử Học, Kho Tư Liệu Thật | 4 | — | Chưa | |
 
@@ -43,7 +43,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | 1C Đo rạn Hoàng Sa | `ch1.reef` | sa bàn (`scenes3d/layers/geometry.ts`) | Có (vành Lưỡi Liềm theo GDD 03/12; dây dò theo chuột, khúc vành ngập nước sáng khi rê) |
 | Kết chương 1: Đại Nam Nhất Thống Toàn Đồ | `ch1.map1838` | bàn 2D | Có |
 | 2A Dựng trạm và khảo sát | `ch2.station` | sa bàn | Tạm |
-| 2B Đêm bão | `ch2.storm` | cận cảnh | Tạm |
+| 2B Đêm bão | `ch2.storm` | cận cảnh (`scenes3d/Ch2Station.tsx`, `chapters/ch2/Ch2Activities.tsx`, `state/ch2Store.ts`) | Có (mặt cắt mái trạm 48860, đèn theo điện máy phát, tàu vào chỗ trú; địa hình mượn map 1B, nhà trạm khối tạm) |
 | 2C Hộp hồ sơ (xếp lưới, sửa linh kiện, bác 4 tin đồn) | `ch2.archiveBox` | bàn 2D | Tạm (engine phản biện có sẵn) |
 | Kết chương 2: San Francisco 1951, Geneva 1954 | `ch2.handover` | đoạn phim | Tạm |
 | 3A Đêm trước chuyến tàu (băng chuyền) | `ch3.conveyor` | bàn 2D | Tạm |
