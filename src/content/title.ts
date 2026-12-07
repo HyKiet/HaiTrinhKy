@@ -13,4 +13,6 @@ export const TITLE = {
   /** GDD 9: link thực nghiệm khóa độ khó tiêu chuẩn */
   experiment: 'Phiên thực nghiệm: độ khó tiêu chuẩn, tiến độ lưu theo mã của bạn.',
   codeHelp: 'Mã do người điều phối phát, gồm chữ in hoa và số, ví dụ A123.',
+  /** Chuyển cảnh vào game: bìa Sổ mở, ánh sáng tràn ra, hiện tên màn (ADR-0003) */
+  enterSkip: 'Bấm chuột hoặc Space để bỏ qua',
 }

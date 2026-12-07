@@ -5,7 +5,7 @@
 // - Nhập mã người chơi (GDD 8): mở lại game bằng ?code=… để vào chế độ thực nghiệm
 // - Cài đặt nhanh (GDD 6). Chơi lại từ đầu chỉ có ở chế độ chơi tự do (GDD 9: không làm sai lệch log thực nghiệm)
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { AVATARS } from '../../content/characters'
 import { KEY_NUMBERS } from '../../content/progression'
@@ -19,6 +19,7 @@ import { normalizeCode } from '../../systems/session'
 import { sfx } from '../../systems/sfx'
 import { Portrait } from '../dialogue/Portrait'
 import { SettingsPanel } from '../settings/SettingsPanel'
+import { EnterTransition } from './EnterTransition'
 
 type Step = 'menu' | 'profile'
 type Panel = 'settings' | 'code' | 'reset' | null
@@ -39,17 +40,27 @@ export function TitleScreen() {
   const [step, setStep] = useState<Step>('menu')
   const [panel, setPanel] = useState<Panel>(null)
   const root = useRef<HTMLDivElement>(null)
+  const book = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  // Chuyển cảnh vào game: bìa Sổ lật mở, ánh sáng tràn ra từ trang sổ (EnterTransition)
+  const [entering, setEntering] = useState<{ x: number; y: number } | null>(null)
 
+  const close = () => useSettings.getState().setTitleOpen(false)
   const enter = () => {
+    if (entering) return
     sfx('paper')
-    useSettings.getState().setTitleOpen(false)
+    const r = book.current?.getBoundingClientRect()
+    if (reduce || !r) return close()
+    setPanel(null)
+    setEntering({ x: r.left + r.width / 2, y: r.top + r.height / 2 })
   }
   const primary = () => (step === 'profile' || hasProgress ? enter() : (sfx('click'), setStep('profile')))
+  const target = sceneDef(g.scene)
 
-  // Enter: nút chính của bước đang mở (trừ khi đang gõ mã)
+  // Enter: nút chính của bước đang mở (trừ khi đang gõ mã hoặc đang chuyển cảnh)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Enter' || e.target instanceof HTMLInputElement || panel === 'reset') return
+      if (e.code !== 'Enter' || e.target instanceof HTMLInputElement || panel === 'reset' || entering) return
       e.preventDefault()
       primary()
     }
@@ -82,9 +93,15 @@ export function TitleScreen() {
       <Dust />
 
       <div className="relative mx-auto flex min-h-full max-w-6xl flex-col items-center justify-center gap-8 px-4 py-8 md:flex-row md:gap-12">
-        <BookCover numbers={g.numbers} />
+        <BookCover ref={book} numbers={g.numbers} open={!!entering} />
 
-        <section className="paper paper-grain w-full max-w-md rounded-2xl p-6 text-muc shadow-2xl" aria-live="polite">
+        <motion.section
+          animate={entering ? { opacity: 0, x: 40, filter: 'blur(4px)' } : { opacity: 1, x: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.45, ease: 'easeIn' }}
+          className={`paper paper-grain w-full max-w-md rounded-2xl p-6 text-muc shadow-2xl ${entering ? 'pointer-events-none' : ''}`}
+          aria-live="polite"
+          aria-hidden={!!entering}
+        >
           <AnimatePresence mode="wait">
             {step === 'menu' ? (
               <motion.div key="menu" initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
@@ -161,8 +178,9 @@ export function TitleScreen() {
             ))}
           </ul>
           <p className="mt-1 text-sm text-muc/60">{TITLE.honesty}</p>
-        </section>
+        </motion.section>
       </div>
+      {entering && <EnterTransition origin={entering} years={target.years} title={target.title} onDone={close} />}
     </motion.div>
   )
 }
@@ -182,17 +200,40 @@ function MenuButton({ children, onClick, open }: { children: ReactNode; onClick:
   )
 }
 
-/** Bìa Sổ Hải Trình: ba ô khóa sáng theo tiến độ (GDD 3, 5) */
-function BookCover({ numbers }: { numbers: Record<string, boolean> }) {
+/**
+ * Bìa Sổ Hải Trình: ba ô khóa sáng theo tiến độ (GDD 3, 5).
+ * `open`: bìa lật quanh gáy sang trái, lộ trang sổ đầu tiên đang phát sáng (chuyển cảnh vào game).
+ */
+function BookCover({ numbers, open, ref }: { numbers: Record<string, boolean>; open: boolean; ref: Ref<HTMLDivElement> }) {
   const reduce = useReducedMotion()
   return (
     <motion.div
+      ref={ref}
       initial={reduce ? false : { rotateY: -25, opacity: 0, y: 20 }}
-      animate={{ rotateY: -8, opacity: 1, y: 0 }}
+      animate={open ? { rotateY: 0, opacity: 1, y: 0, scale: 1.06 } : { rotateY: -8, opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 60, damping: 14 }}
-      style={{ transformPerspective: 1400 }}
-      className="relative aspect-[3/4] w-[min(80vw,21rem)] shrink-0 rounded-r-2xl rounded-l-md border-l-[14px] border-[#3d2614] bg-[radial-gradient(circle_at_30%_25%,#7a5232,#5a3b22_55%,#3d2614)] p-6 shadow-[0_30px_60px_rgba(0,0,0,0.7),inset_0_0_30px_rgba(0,0,0,0.45)]"
+      style={{ transformPerspective: 1400, transformStyle: 'preserve-3d' }}
+      className="relative aspect-[3/4] w-[min(80vw,21rem)] shrink-0"
     >
+      {/* Trang sổ đầu tiên nằm dưới bìa: nét mực mờ, phát sáng khi bìa mở */}
+      <div className="paper paper-grain absolute inset-0 overflow-hidden rounded-r-2xl rounded-l-md p-8 shadow-[0_30px_60px_rgba(0,0,0,0.7)]" aria-hidden>
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className="mt-4 block h-1.5 rounded-full bg-muc/25" style={{ width: `${55 + ((i * 37) % 40)}%` }} />
+        ))}
+        <motion.div
+          className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,240,200,0.95)_0%,rgba(255,210,120,0.6)_35%,transparent_70%)]"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: open ? 1 : 0 }}
+          transition={{ delay: open ? 0.3 : 0, duration: 0.6 }}
+        />
+      </div>
+      {/* Bìa da */}
+      <motion.div
+        animate={{ rotateY: open ? -165 : 0 }}
+        transition={{ duration: 0.9, ease: [0.55, 0, 0.25, 1] }}
+        style={{ transformOrigin: 'left center', backfaceVisibility: 'hidden' }}
+        className="absolute inset-0 rounded-r-2xl rounded-l-md border-l-[14px] border-[#3d2614] bg-[radial-gradient(circle_at_30%_25%,#7a5232,#5a3b22_55%,#3d2614)] p-6 shadow-[0_30px_60px_rgba(0,0,0,0.7),inset_0_0_30px_rgba(0,0,0,0.45)]"
+      >
       <div className="absolute inset-3 rounded-r-xl rounded-l-sm border-2 border-[#d9b36a]/40" />
       <div className="relative flex h-full flex-col items-center justify-between py-4 text-center text-[#ecd29a]">
         <div>
@@ -216,6 +257,7 @@ function BookCover({ numbers }: { numbers: Record<string, boolean> }) {
           <p className="mt-4 font-serif text-base leading-snug italic opacity-85">{TITLE.blurb}</p>
         </div>
       </div>
+      </motion.div>
     </motion.div>
   )
 }

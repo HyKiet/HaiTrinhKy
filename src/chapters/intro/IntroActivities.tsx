@@ -1,7 +1,7 @@
 // Màn mở đầu "Mất tín hiệu ở Phòng Lưu trữ" (GDD 4): soi đèn pin tìm 3 con số → khôi phục la bàn → làm quen sa bàn.
 // Dẫn truyện bằng khung thoại (content/narration.ts): Thực tập sinh tự nói khi tìm ra từng con số, xong việc thì nói
 // hết lượt rồi mới sang hoạt động sau.
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { COMPASS, REVEAL_MS, VITRINES } from '../../content/intro'
 import { BEATS, reactor } from '../../content/narration'
@@ -112,22 +112,60 @@ export function Flashlight({ def }: ActivityProps) {
 
 // ---------- 2. Khôi phục la bàn ----------
 
+/** La bàn khớp xong: bừng sáng bao lâu rồi mới sang sa bàn (ms) */
+const COMPASS_GLOW_MS = 1500
+
 export function Compass({ def }: ActivityProps) {
   const [assisted, setAssisted] = useState(false)
+  const [unlocked, setUnlocked] = useState(false)
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (!unlocked) return
+    const t = setTimeout(() => useGame.getState().completeActivity({ activityId: def.id, assisted }), reduce ? 0 : COMPASS_GLOW_MS)
+    return () => clearTimeout(t)
+  }, [unlocked, reduce, def.id, assisted])
   return (
-    <DeskFrame def={def} onAssist={() => setAssisted(true)}>
-      <SlotMatch
-        set={COMPASS}
-        reveal={assisted}
-        failText={def.fail}
-        failSpeaker={reactor(def.id)}
-        onWrong={(_, item) => useGame.getState().failAttempt(def.id, `compass:${item.id}`)}
-        onDone={() => {
-          sfx('gear', { rate: 0.8 })
-          useGame.getState().completeActivity({ activityId: def.id, assisted })
-        }}
-      />
-    </DeskFrame>
+    <>
+      <DeskFrame def={def} onAssist={() => setAssisted(true)}>
+        <SlotMatch
+          set={COMPASS}
+          reveal={assisted}
+          failText={def.fail}
+          failSpeaker={reactor(def.id)}
+          onWrong={(_, item) => useGame.getState().failAttempt(def.id, `compass:${item.id}`)}
+          onDone={() => {
+            sfx('gear', { rate: 0.8 })
+            setUnlocked(true)
+          }}
+        />
+      </DeskFrame>
+      {/* La bàn "Ký" khớp: ánh vàng bừng lên giữa bàn rồi tối lại, mặt bàn sắp tách (sa bàn dâng ở DioramaCanvas) */}
+      {unlocked && !reduce && (
+        <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden>
+          <motion.div
+            className="absolute top-1/2 left-1/2 h-[180vmax] w-[180vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,#fff3cf_0%,#ffd27a_18%,rgba(200,130,45,0.7)_38%,transparent_62%)]"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: [0, 0.08, 1], opacity: [0, 1, 1] }}
+            transition={{ duration: 1, times: [0, 0.35, 1], ease: [0.6, 0, 0.3, 1] }}
+          />
+          {[0, 1, 2].map((i) => (
+            <motion.span
+              key={i}
+              className="absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#ffe2a0]"
+              initial={{ scale: 0.3, opacity: 0.9 }}
+              animate={{ scale: 6 + i * 2, opacity: 0 }}
+              transition={{ delay: 0.15 + i * 0.18, duration: 1.1, ease: 'easeOut' }}
+            />
+          ))}
+          <motion.div
+            className="absolute inset-0 bg-black"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.9, duration: COMPASS_GLOW_MS / 1000 - 0.9, ease: 'easeIn' }}
+          />
+        </div>
+      )}
+    </>
   )
 }
 

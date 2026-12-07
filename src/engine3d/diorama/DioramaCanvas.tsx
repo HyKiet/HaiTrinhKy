@@ -5,7 +5,7 @@ import { OrbitControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Bloom, EffectComposer, TiltShift2, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { FOCUS, SEA_Y } from '../../content/archipelago'
@@ -109,12 +109,17 @@ function LighthouseBeam() {
  * Máy quay: lướt tới đảo của hoạt động đang chơi (ActivityDef.focus), người chơi vẫn xoay / phóng to tự do.
  * Ghi nhận đã xoay, đã phóng to cho bước làm quen sa bàn ở Màn mở đầu.
  */
-function CameraRig({ focus }: { focus: string | undefined }) {
+function CameraRig({ focus, swoop }: { focus: string | undefined; swoop: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((s) => s.camera)
   const anim = useRef<{ target: THREE.Vector3; dist: number; t: number } | null>(null)
   const start = useRef({ az: 0, dist: 0 })
-  const stopGlide = useCallback(() => (anim.current = null), [])
+  // Màn mở đầu: máy quay từ thấp sát mép bàn, lệch sang bên, vút lên góc 3/4 trong lúc sa bàn dâng (RISE.swoop)
+  const fly = useRef<{ t: number; to: THREE.Spherical | null } | null>(swoop && !prefersReducedMotion() ? { t: 0, to: null } : null)
+  const stopGlide = useCallback(() => {
+    anim.current = null
+    fly.current = null
+  }, [])
   // GDD 6: Q / E xoay, + / − phóng to thu nhỏ
   useOrbitKeys(controls, stopGlide)
 
@@ -126,6 +131,26 @@ function CameraRig({ focus }: { focus: string | undefined }) {
   useFrame((_, dt) => {
     const c = controls.current
     const a = anim.current
+    const f = fly.current
+    if (c && f && a) {
+      if (!f.to) {
+        // Đích: hướng nhìn mặc định của sa bàn, khoảng cách của tiêu điểm
+        f.to = new THREE.Spherical().setFromVector3(camera.position.clone().sub(a.target))
+        f.to.radius = a.dist
+      }
+      f.t += Math.min(dt, RISE_MAX_DT)
+      const k = ease(THREE.MathUtils.clamp(f.t / RISE.swoop, 0, 1))
+      const s = new THREE.Spherical(
+        THREE.MathUtils.lerp(a.dist * 0.7, f.to.radius, k),
+        THREE.MathUtils.lerp(Math.PI / 2.9, f.to.phi, k),
+        THREE.MathUtils.lerp(f.to.theta + 1.1, f.to.theta, k),
+      )
+      c.target.copy(a.target).add(new THREE.Vector3(0, THREE.MathUtils.lerp(-0.6, 0, k), 0))
+      camera.position.setFromSpherical(s).add(c.target)
+      c.update()
+      if (f.t >= RISE.swoop) fly.current = null
+      return
+    }
     if (!c || !a) return
     // Làm mượt theo thời gian (không theo số khung hình): máy yếu tụt FPS vẫn lướt tới đúng đích.
     // Trước đây dừng cứng sau 1,4 s nên máy chạy chậm bị kẹt giữa đường (vành rạn 1C rơi xuống sau bảng 2D).
@@ -166,41 +191,170 @@ function CameraRig({ focus }: { focus: string | undefined }) {
   )
 }
 
-/** Màn mở đầu: mặt bàn gỗ tách đôi, sa bàn dâng lên giữa phòng tối (GDD 4 "Khôi phục la bàn") */
-function Rise({ active, children }: { active: boolean; children: ReactNode }) {
+/**
+ * Mốc thời gian mở sa bàn ở Màn mở đầu (giây). Đổi ở đây thì nhịp rung, tách bàn, dâng sa bàn và máy quay đổi theo.
+ * GDD 4 "Khôi phục la bàn": mặt bàn gỗ tách ra làm dâng lên Sa bàn 3D.
+ */
+const RISE = {
+  /** Bàn rung, khe sáng vàng giữa hai nửa mặt bàn lan dài */
+  rumble: 0.75,
+  /** Hai nửa mặt bàn trượt ra và lật xuống như hai cánh cửa hầm */
+  open: 1.0,
+  /** Sa bàn bắt đầu dâng (lò xo, hơi nảy quá rồi dừng) */
+  lift: 0.85,
+  /** Máy quay từ thấp sát mép bàn vút lên góc 3/4 */
+  swoop: 3.4,
+  /** Đốm sáng vàng bay lên từ lòng bàn */
+  sparks: 3.6,
+} as const
+
+/**
+ * Bước thời gian tối đa mỗi khung của hoạt cảnh dâng và máy quay bay: máy tụt dưới 30 FPS thì cả hai cùng chậm lại
+ * thay vì nhảy cóc, và luôn khớp nhịp với nhau.
+ */
+const RISE_MAX_DT = 1 / 30
+
+const prefersReducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2)
+
+/** Đốm sáng vàng bay lên từ khe bàn trong lúc sa bàn dâng (một lần vẽ, không bóng đổ) */
+function RiseSparks({ clock }: { clock: { current: { t: number } } }) {
+  const COUNT = 90
+  const points = useRef<THREE.Points>(null)
+  const mat = useRef<THREE.PointsMaterial>(null)
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: COUNT }, (_, i) => ({
+        x: Math.sin(i * 91.7) * 0.25,
+        z: Math.sin(i * 37.3) * 4.2,
+        v: 0.6 + (Math.sin(i * 13.1) * 0.5 + 0.5) * 1.6,
+        d: (Math.sin(i * 7.9) * 0.5 + 0.5) * 0.9,
+      })),
+    [],
+  )
+  const initial = useMemo(() => new Float32Array(COUNT * 3), [])
+  useFrame(() => {
+    const t = clock.current.t
+    const attr = points.current?.geometry.attributes.position
+    if (!attr) return
+    const pos = attr.array as Float32Array
+    seeds.forEach((s, i) => {
+      const life = Math.max(0, t - RISE.rumble * 0.6 - s.d)
+      pos[i * 3] = s.x + Math.sin(life * 3 + i) * 0.12 * life
+      pos[i * 3 + 1] = SEA_Y + 0.15 + life * s.v
+      pos[i * 3 + 2] = s.z
+    })
+    attr.needsUpdate = true
+    if (mat.current) {
+      const fadeIn = THREE.MathUtils.clamp((t - RISE.rumble * 0.6) / 0.4, 0, 1)
+      const fadeOut = 1 - THREE.MathUtils.clamp((t - (RISE.sparks - 1.2)) / 1.2, 0, 1)
+      mat.current.opacity = fadeIn * fadeOut
+    }
+  })
+  return (
+    <points ref={points} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[initial, 3]} />
+      </bufferGeometry>
+      <pointsMaterial ref={mat} color="#ffd98a" size={0.07} sizeAttenuation transparent opacity={0} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} />
+    </points>
+  )
+}
+
+/**
+ * Màn mở đầu: mặt bàn gỗ tách đôi, sa bàn dâng lên giữa phòng tối (GDD 4 "Khôi phục la bàn").
+ * Bàn rung và nứt một khe sáng vàng → hai nửa mặt bàn trượt ra, lật xuống như cửa hầm, ánh sáng hắt lên từ lòng bàn
+ * → sa bàn dâng lên theo lò xo, đốm sáng bay lên → ánh sáng tắt dần. Giảm chuyển động: sa bàn hiện ngay.
+ */
+function Rise({ active, onDone, children }: { active: boolean; onDone: () => void; children: ReactNode }) {
+  const on = active && !prefersReducedMotion()
   const group = useRef<THREE.Group>(null)
-  const left = useRef<THREE.Mesh>(null)
-  const right = useRef<THREE.Mesh>(null)
-  const st = useRef({ y: active ? -1.4 : 0, v: 0, t: active ? 0 : 2 })
+  const left = useRef<THREE.Group>(null)
+  const right = useRef<THREE.Group>(null)
+  const seam = useRef<THREE.Mesh>(null)
+  const glow = useRef<THREE.PointLight>(null)
+  // Mọi mốc (tiếng nứt, hiện nhãn, gỡ mặt bàn) đi theo CÙNG đồng hồ hoạt cảnh `t` chứ không theo setTimeout: máy yếu
+  // tụt khung hình thì hoạt cảnh chậm lại, nhãn không hiện trước khi sa bàn lên tới nơi, mặt bàn không bị gỡ khi chưa mở
+  const st = useRef({ y: on ? -1.4 : 0, v: 0, t: on ? 0 : 99, cracked: !on, risen: !on, gone: !on })
+  const [gone, setGone] = useState(!on)
+  const done = useRef(onDone)
   useEffect(() => {
-    if (active) sfx('rise')
-  }, [active])
+    done.current = onDone
+  }, [onDone])
+  useEffect(() => {
+    if (!on) return done.current()
+    sfx('gear', { rate: 0.5, volume: 0.6 })
+  }, [on])
   useFrame((_, dtRaw) => {
-    const dt = Math.min(dtRaw, 1 / 30)
+    const dt = Math.min(dtRaw, RISE_MAX_DT)
     const s = st.current
     s.t += dt
-    if (s.t > 0.8) {
-      s.v += (-120 * s.y - 14 * s.v) * dt
+    if (!s.cracked && s.t >= RISE.rumble) {
+      s.cracked = true
+      sfx('rise')
+    }
+    // Nhãn tên đảo hiện khi sa bàn đã lên tới mặt bàn (nhãn HTML không bị mặt bàn che)
+    if (!s.risen && s.t >= RISE.rumble + RISE.lift + 0.9) {
+      s.risen = true
+      done.current()
+    }
+    if (!s.gone && s.t >= RISE.sparks + 0.2) {
+      s.gone = true
+      setGone(true)
+    }
+    const lift = RISE.rumble + RISE.lift * 0.3
+    if (s.t > lift) {
+      s.v += (-120 * s.y - 13 * s.v) * dt
       s.y += s.v * dt
     }
     if (group.current) group.current.position.y = s.y
-    const open = Math.min(1, s.t / 0.8)
-    if (left.current) left.current.position.x = -2.3 - open * 3.2
-    if (right.current) right.current.position.x = 2.3 + open * 3.2
+    // Rung: mạnh dần cho tới lúc bàn tách
+    const shake = s.t < RISE.rumble ? (s.t / RISE.rumble) * 0.025 : 0
+    const jitter = (k: number) => Math.sin(s.t * 70 + k) * shake
+    const open = ease(THREE.MathUtils.clamp((s.t - RISE.rumble) / RISE.open, 0, 1))
+    // Bản lề ở mép ngoài: mép giữa sụp xuống trước, hai nửa vừa lật vừa trượt ra hai bên
+    if (left.current) {
+      left.current.position.set(-4.6 - open * 1.4 + jitter(1), SEA_Y + 0.12 - open * 0.35, jitter(2))
+      left.current.rotation.z = -open * 1.15
+    }
+    if (right.current) {
+      right.current.position.set(4.6 + open * 1.4 + jitter(3), SEA_Y + 0.12 - open * 0.35, jitter(4))
+      right.current.rotation.z = open * 1.15
+    }
+    // Khe sáng: lan dài trong lúc rung, mở rộng khi bàn tách, mờ dần khi sa bàn đã lên
+    if (seam.current) {
+      const grow = THREE.MathUtils.clamp(s.t / RISE.rumble, 0, 1)
+      seam.current.scale.set(0.03 + open * 0.25, 1, Math.max(0.001, grow))
+      const m = seam.current.material as THREE.MeshBasicMaterial
+      m.opacity = 1 - THREE.MathUtils.clamp((s.t - RISE.rumble) / (RISE.open * 0.6), 0, 1)
+    }
+    if (glow.current) glow.current.intensity = Math.max(0, Math.sin(THREE.MathUtils.clamp(s.t / (RISE.rumble + RISE.open * 1.6), 0, 1) * Math.PI)) * 14
   })
   return (
     <>
       <group ref={group}>{children}</group>
-      {st.current.t < 2 && (
+      {!gone && (
         <>
-          <mesh ref={left} position={[-2.3, SEA_Y + 0.12, 0]} castShadow>
-            <boxGeometry args={[4.6, 0.12, 9.2]} />
-            <meshStandardMaterial color="#3b2717" roughness={0.8} />
+          {/* Hai nửa mặt bàn, gáy ở mép ngoài */}
+          <group ref={left} position={[-4.6, SEA_Y + 0.12, 0]}>
+            <mesh position={[2.3, 0, 0]}>
+              <boxGeometry args={[4.6, 0.12, 9.2]} />
+              <meshStandardMaterial color="#3b2717" roughness={0.8} />
+            </mesh>
+          </group>
+          <group ref={right} position={[4.6, SEA_Y + 0.12, 0]}>
+            <mesh position={[-2.3, 0, 0]}>
+              <boxGeometry args={[4.6, 0.12, 9.2]} />
+              <meshStandardMaterial color="#3b2717" roughness={0.8} />
+            </mesh>
+          </group>
+          <mesh ref={seam} position={[0, SEA_Y + 0.185, 0]} scale={[0.02, 1, 0.001]}>
+            <boxGeometry args={[1, 0.01, 9.2]} />
+            <meshBasicMaterial color="#ffe3a0" transparent toneMapped={false} depthWrite={false} />
           </mesh>
-          <mesh ref={right} position={[2.3, SEA_Y + 0.12, 0]} castShadow>
-            <boxGeometry args={[4.6, 0.12, 9.2]} />
-            <meshStandardMaterial color="#3b2717" roughness={0.8} />
-          </mesh>
+          <pointLight ref={glow} position={[0, SEA_Y - 0.3, 0]} color="#ffc56b" intensity={0} distance={9} decay={1.4} />
+          <RiseSparks clock={st} />
         </>
       )}
     </>
@@ -232,7 +386,9 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
   const rising = scene === 'intro' && current === 'intro.sandtable' && !completed.includes('intro.sandtable')
   const lighthouse = completed.includes('ch2.station') || built.includes('hai-dang')
   // Rise chỉ chạy một lần khi sa bàn vừa gắn vào ở Màn mở đầu
-  const riseOnce = useRef(rising)
+  const [riseOnce] = useState(rising)
+  const [risen, setRisen] = useState(!rising)
+  const onRisen = useCallback(() => setRisen(true), [])
 
   return (
     <Canvas
@@ -244,18 +400,18 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
       {mood.fog && <fogExp2 attach="fog" args={[mood.fog.color, mood.fog.density]} />}
       <Lights mood={mood} />
       <Frame />
-      <Rise active={riseOnce.current}>
+      <Rise active={riseOnce} onDone={onRisen}>
         <Sea mood={mood} />
         <Terrain />
         <Suspense fallback={null}>
           <Structures />
           {children}
         </Suspense>
-        <Labels clickable={scene === 'intro'} />
+        {risen && <Labels clickable={scene === 'intro'} />}
       </Rise>
       {mood.storm && <Storm />}
       {mood.storm && lighthouse && <LighthouseBeam />}
-      <CameraRig focus={focus} />
+      <CameraRig focus={focus} swoop={riseOnce} />
       <Effects mood={mood} />
       {debug && (
         <Suspense fallback={null}>

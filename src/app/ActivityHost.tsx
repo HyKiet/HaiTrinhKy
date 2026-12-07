@@ -32,6 +32,8 @@ import { Appraisal, ArchiveShelf } from '../chapters/outro/OutroActivities'
 const CLOSEUP_ENTER_MS = 1300
 /** Chờ bảng hoạt động hiện xong rồi nhân vật mới nói (ms) */
 const BEAT_DELAY_MS = 500
+/** Màn mở đầu: chờ sa bàn dâng xong (engine3d/diorama RISE) rồi thực tập sinh mới thốt lên (ms) */
+const RISE_BEAT_DELAY_MS = 2800
 
 export function ActivityHost() {
   const scene = useGame((s) => s.currentScene)
@@ -73,7 +75,8 @@ export function ActivityHost() {
     const a = activityDef(current)
     if (!a) return
     const first = !sceneDef(scene).activities.some((x) => useGame.getState().completedActivities.includes(x.id))
-    const t = setTimeout(() => useDialogue.getState().say(activityBeat(a, first)), BEAT_DELAY_MS)
+    const delay = current === 'intro.sandtable' ? RISE_BEAT_DELAY_MS : BEAT_DELAY_MS
+    const t = setTimeout(() => useDialogue.getState().say(activityBeat(a, first)), delay)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nói một lần khi vào hoạt động
   }, [current, diarySeen])
@@ -107,7 +110,8 @@ export function ActivityHost() {
         <DioramaCanvas>{Layer && createElement(Layer)}</DioramaCanvas>
       )}
       <motion.div
-        key={closeup ? 'closeup' : 'map'}
+        // Đổi sân khấu (sa bàn ↔ cận cảnh ↔ bàn 2D) thì hiện dần từ bóng tối, không nhảy cảnh
+        key={closeup ? 'closeup' : stage === 'desk' ? 'desk' : 'map'}
         initial={{ opacity: 1 }}
         animate={{ opacity: 0 }}
         transition={{ duration: 0.9, ease: 'easeOut' }}
