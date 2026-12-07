@@ -18,7 +18,9 @@ import {
   STATION_PINS,
   WEAK_REPLY,
 } from '../../content/ch2'
+import { BEATS, reactor } from '../../content/narration'
 import { expandBuild } from '../../engine3d/diorama/structures'
+import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
@@ -30,6 +32,7 @@ import { Debate } from '../../ui/minigames/debate/Debate'
 import { SlotMatch } from '../../ui/minigames/slotMatch/SlotMatch'
 
 const game = () => useGame.getState()
+const say = (...args: Parameters<ReturnType<typeof useDialogue.getState>['say']>) => useDialogue.getState().say(...args)
 
 // ---------- 2A Dựng trạm và khảo sát ----------
 
@@ -41,12 +44,13 @@ export function Station({ def }: ActivityProps) {
         set={STATION_PINS}
         reveal={assisted}
         failText={def.fail}
+        failSpeaker={reactor(def.id)}
         onWrong={(_, item) => game().failAttempt(def.id, `pin:${item.id}`)}
         onCorrect={(slot) => {
           const b = STATION_BUILDS[slot.id]
           if (b) useDiorama.getState().build(expandBuild(b))
         }}
-        onDone={() => setTimeout(() => game().completeActivity({ activityId: def.id, assisted }), 900)}
+        onDone={() => setTimeout(() => say(BEATS.stationDone, () => game().completeActivity({ activityId: def.id, assisted })), 900)}
       />
     </SheetFrame>
   )
@@ -54,8 +58,21 @@ export function Station({ def }: ActivityProps) {
 
 // ---------- 2B Đêm bão ----------
 
-/** Máy phát: kim chạy qua lại, bấm khi kim ở vùng xanh để nạp điện. Chế độ Thư thả: máy tự quay (GDD 4). */
-function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: (p: number) => number) => void; relaxed: boolean }) {
+/**
+ * Máy phát: kim chạy qua lại, bấm khi kim ở vùng xanh để nạp điện. Chế độ Thư thả: máy tự quay (GDD 4).
+ * `paused`: nhân vật đang nói, điện không tụt và Space để sang lượt thoại chứ không quay máy.
+ */
+function Generator({
+  power,
+  setPower,
+  relaxed,
+  paused,
+}: {
+  power: number
+  setPower: (f: (p: number) => number) => void
+  relaxed: boolean
+  paused: boolean
+}) {
   const needle = useRef<HTMLDivElement>(null)
   const pos = useRef(0.5)
   const [msg, setMsg] = useState<{ good: boolean; id: number } | null>(null)
@@ -68,13 +85,14 @@ function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: 
       if (needle.current) needle.current.style.left = `${pos.current * 100}%`
       const dt = (now - last) / 1000
       last = now
-      setPower((p) => Math.max(0, Math.min(100, relaxed ? p + dt * 10 : p - dt * GENERATOR.drainPerSec)))
+      if (!paused) setPower((p) => Math.max(0, Math.min(100, relaxed ? p + dt * 10 : p - dt * GENERATOR.drainPerSec)))
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [relaxed, setPower])
+  }, [relaxed, paused, setPower])
   const crank = () => {
+    if (paused) return
     const good = Math.abs(pos.current - 0.5) <= GENERATOR.zone / 2
     sfx(good ? 'generator' : 'miss')
     setMsg({ good, id: Date.now() })
@@ -120,6 +138,8 @@ function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: 
 
 export function Storm({ def }: ActivityProps) {
   const relaxed = useGame((s) => s.isRelaxedMode)
+  // Đồng hồ bản tin và máy phát dừng khi Kỹ thuật viên đang nói (đọc thoại không bị tính trễ giờ)
+  const talking = useDialogue(dialogueOpen)
   const [power, setPower] = useState(70)
   const [i, setI] = useState(0)
   const [turn, setTurn] = useState(0)
@@ -129,17 +149,17 @@ export function Storm({ def }: ActivityProps) {
   const b = BULLETINS[Math.min(i, BULLETINS.length - 1)]
 
   useEffect(() => {
-    if (relaxed || i >= BULLETINS.length) return
-    setLeft(BULLETIN_SECONDS)
+    if (relaxed || talking || i >= BULLETINS.length) return
     const t = setInterval(() => setLeft((x) => x - 1), 1000)
     return () => clearInterval(t)
-  }, [i, turn, relaxed])
+  }, [i, turn, relaxed, talking])
 
   useEffect(() => {
     if (left > 0 || relaxed) return
     game().failAttempt(def.id, `storm:timeout:${i + 1}`)
     setFail({ text: def.fail, id: Date.now() })
     setTurn((t) => t + 1)
+    setLeft(BULLETIN_SECONDS)
   }, [left, relaxed, def.id, def.fail, i])
 
   const send = (code: string) => {
@@ -158,14 +178,15 @@ export function Storm({ def }: ActivityProps) {
     sfx('radio')
     setPower((p) => Math.max(0, p - 18))
     setFail(null)
-    if (i + 1 >= BULLETINS.length) setTimeout(() => game().completeActivity({ activityId: def.id, assisted }), 900)
+    setLeft(BULLETIN_SECONDS)
+    if (i + 1 >= BULLETINS.length) setTimeout(() => say(BEATS.stormDone, () => game().completeActivity({ activityId: def.id, assisted })), 900)
     setI(i + 1)
   }
 
   return (
     <SheetFrame def={def} wide onAssist={() => setAssisted(true)} resetKey={i}>
       <div className="grid gap-3 md:grid-cols-2">
-        <Generator power={power} setPower={setPower} relaxed={relaxed} />
+        <Generator power={power} setPower={setPower} relaxed={relaxed} paused={talking} />
         <div className="rounded-xl bg-muc/5 p-3">
           <div className="flex items-baseline justify-between">
             <p className="font-semibold">
@@ -210,7 +231,7 @@ export function Storm({ def }: ActivityProps) {
           ))}
         </div>
       </details>
-      {fail && <FailNote text={fail.text} id={fail.id} />}
+      {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
     </SheetFrame>
   )
 }
@@ -304,7 +325,7 @@ export function ArchiveBox({ def }: ActivityProps) {
             setReveal(false)
             setRoundKey((k) => k + 1)
           }}
-          onFinish={() => game().completeActivity({ activityId: def.id })}
+          onFinish={() => say(BEATS.rumorsDone, () => game().completeActivity({ activityId: def.id }))}
         />
       </div>
     )
@@ -379,5 +400,5 @@ export function ArchiveBox({ def }: ActivityProps) {
 // ---------- Kết chương: San Francisco 1951, Geneva 1954 ----------
 
 export function Handover({ def }: ActivityProps) {
-  return <Captions lines={HANDOVER_CAPTIONS} seal="ĐÃ BÀN GIAO" onDone={() => game().completeActivity({ activityId: def.id })} />
+  return <Captions lines={HANDOVER_CAPTIONS} seal="ĐÃ BÀN GIAO" onDone={() => say(BEATS.handoverDone, () => game().completeActivity({ activityId: def.id }))} />
 }

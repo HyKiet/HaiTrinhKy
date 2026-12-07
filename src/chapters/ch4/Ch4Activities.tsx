@@ -3,8 +3,10 @@ import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { BULLETIN_CAPTIONS, ISLAND_TASKS, LEGAL_MILESTONES, SEA_ZONES, SQUALL } from '../../content/ch4'
 import { FORUM_ROUNDS, FORUM_ZONES } from '../../content/ch4Forum'
+import { BEATS, reactor } from '../../content/narration'
 import { expandBuild } from '../../engine3d/diorama/structures'
 import { zoneIndexAt } from '../../engine3d/diorama/zones'
+import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
@@ -17,6 +19,7 @@ import { Debate } from '../../ui/minigames/debate/Debate'
 import { SlotMatch } from '../../ui/minigames/slotMatch/SlotMatch'
 
 const game = () => useGame.getState()
+const say = (...args: Parameters<ReturnType<typeof useDialogue.getState>['say']>) => useDialogue.getState().say(...args)
 
 // ---------- 4A Bản tin 1982–1994 ----------
 
@@ -94,7 +97,7 @@ export function LegalChart({ def }: ActivityProps) {
             </button>
           ))}
         </div>
-        {fail?.text && <FailNote text={fail.text} id={fail.id} />}
+        {fail?.text && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
       </SheetFrame>
     )
 
@@ -106,9 +109,12 @@ export function LegalChart({ def }: ActivityProps) {
           set={LEGAL_MILESTONES}
           reveal={assisted}
           failText="Mốc thời gian chưa khớp văn bản. Đọc lại thẻ đã mở trong Sổ Hải Trình."
+          failSpeaker={reactor(def.id)}
           onWrong={(_, item) => game().failAttempt(def.id, `milestone:${item.id}`)}
           onDone={() =>
-            game().completeActivity({ activityId: def.id, accuracy: SEA_ZONES.length / (SEA_ZONES.length + misses), assisted })
+            say(BEATS.legalChartDone, () =>
+              game().completeActivity({ activityId: def.id, accuracy: SEA_ZONES.length / (SEA_ZONES.length + misses), assisted }),
+            )
           }
         />
       </SheetFrame>
@@ -125,7 +131,7 @@ export function LegalChart({ def }: ActivityProps) {
       <div className="mt-2">
         <Meter value={k / SEA_ZONES.length} label={`Vùng ${k}/${SEA_ZONES.length}`} />
       </div>
-      {fail?.text && <FailNote text={fail.text} id={fail.id} />}
+      {fail?.text && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
     </SheetFrame>
   )
 }
@@ -140,7 +146,7 @@ export function GreenIsland({ def }: ActivityProps) {
 
   useEffect(() => {
     if (!all) return
-    const t = setTimeout(() => game().completeActivity({ activityId: def.id }), 1200)
+    const t = setTimeout(() => say(BEATS.greenIslandDone, () => game().completeActivity({ activityId: def.id })), 1200)
     return () => clearTimeout(t)
   }, [all, def.id])
 
@@ -201,6 +207,8 @@ export function GreenIsland({ def }: ActivityProps) {
 /** Bàn đấu thẻ bài trước sa bàn: mỗi vòng thắng làm sáng rực một dải vùng biển hợp pháp (GDD 4C) */
 export function Forum({ def }: ActivityProps) {
   const relaxed = useGame((s) => s.isRelaxedMode)
+  // Đồng hồ 30 giây của vòng chỉ chạy khi Khảo sát viên thôi nói; nói xong thì vòng đó được tính lại đủ giờ
+  const talking = useDialogue(dialogueOpen)
   const [roundKey, setRoundKey] = useState(0)
   const [assisted, setAssisted] = useState(false)
   const [reveal, setReveal] = useState(false)
@@ -215,7 +223,7 @@ export function Forum({ def }: ActivityProps) {
     <>
       <Debate
         rounds={FORUM_ROUNDS}
-        timeLimitSec={relaxed ? null : 30}
+        timeLimitSec={relaxed || talking ? null : 30}
         hintLevel={level}
         revealAnswer={reveal}
         onAnswer={(round, o) => {
@@ -230,7 +238,7 @@ export function Forum({ def }: ActivityProps) {
           setLit(FORUM_ZONES[round])
           setTimeout(() => sfx('pop'), 500)
         }}
-        onFinish={() => game().completeActivity({ activityId: def.id, assisted })}
+        onFinish={() => say(BEATS.forumDone, () => game().completeActivity({ activityId: def.id, assisted }))}
       />
       {lit && (
         <motion.p

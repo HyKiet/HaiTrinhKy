@@ -16,7 +16,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | Sổ Hải Trình (menu, 3 ô khóa, 4 trang, thẻ, huy hiệu, cài đặt) | 5, 6 | `src/ui/notebook/Notebook.tsx` | Có | |
 | Thẻ Di Sản (18 thẻ) | 5 | `src/content/cards.ts`, `src/ui/notebook/cardImage.ts` (xuất ảnh, ẩn khi `?code=`) | Có khung, chữ TODO(su) | |
 | EXP, xếp hạng S/A/B/C, 5 huy hiệu | 5 | `src/content/progression.ts`, `src/state/gameStore.ts`, `src/ui/hud/Rewards.tsx` (+EXP, mở thẻ hiện ngay) | Có | |
-| Dòng nhắc nhiệm vụ ghim ở góc trên | 6 | `src/content/quests.ts`, `src/state/questStore.ts`, `src/ui/hud/Hud.tsx` | Có cho Mở đầu, Chương 1; các chương sau hiện tên hoạt động | |
+| Dòng nhắc nhiệm vụ ghim ở góc trên | 6 | `src/content/quests.ts`, `src/state/questStore.ts`, `src/ui/hud/Hud.tsx` | Có cho Mở đầu và cả 4 chương; Màn kết hiện tên hoạt động | |
 | Nhạc nền, âm thanh môi trường theo màn | 7 | `src/content/audio.ts`, `src/systems/ambience.ts` (nền âm tổng hợp tạm), `src/systems/audio.ts` | Nền âm: Có (tạm, chờ file thu); nhạc: Chưa có file | |
 | Không thua, chỉ sửa; Auto-resolve | 5 | `src/systems/assist.ts`, `gameStore.failAttempt / canAutoResolve` | Có | |
 | Gợi ý hải âu 10 s / 20 s | 5 | `src/systems/useIdleHint.ts`, `src/ui/kit/Seagull.tsx` | Có | |
@@ -27,7 +27,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | Quy chuẩn `.glb` (`click_`, `slot_`, `prop_`) | 8 | `src/engine3d/interaction/` | Có (chưa model nào dùng) | |
 | Cài đặt (âm lượng nhạc / hiệu ứng, đồ họa, cỡ chữ) | 6 | `src/state/settingsStore.ts` | Có | |
 | Tự lưu sau mỗi hoạt động | 6 | persist trong `gameStore`, theo mã người chơi | Có | |
-| Chân dung NPC 2D dẫn truyện (6 nhân vật, biểu cảm, khung thoại) | 3 (4), 6, 7, 10 | `src/contracts/dialogue.ts`, `src/content/characters.ts`, `src/content/dialogues.ts`, `src/content/narration.ts` (dẫn truyện Mở đầu + Chương 1), `src/state/dialogueStore.ts`, `src/ui/dialogue/` | Có (chân dung SVG tạm, chờ tranh artist; Chương 2–4 chưa dẫn bằng khung thoại) | |
+| Chân dung NPC 2D dẫn truyện (6 nhân vật, biểu cảm, khung thoại) | 3 (4), 6, 7, 10 | `src/contracts/dialogue.ts`, `src/content/characters.ts`, `src/content/dialogues.ts`, `src/content/narration.ts` (dẫn truyện Mở đầu tới hết Chương 4), `src/state/dialogueStore.ts`, `src/ui/dialogue/` | Có (chân dung SVG tạm, chờ tranh artist; chữ thoại nháp TODO(su); Màn kết chưa dẫn bằng khung thoại) | |
 | Màn hình vào game (bìa, hồ sơ, avatar, nhập mã, Thư thả, Chơi tiếp) | 4, 5, 6, 8 | `src/ui/title/`, `src/state/profileStore.ts`, `src/content/title.ts` (ADR-0003) | Có | |
 | Cận cảnh 3/4 + mặt cắt (Cutaway) tại 4 cao trào | 3, 6, 7 | `src/engine3d/closeup/`, `src/ui/hud/CloseupHud.tsx` (ADR-0002) | Có cho 1B; 2B (mặt cắt), 3B, 4D chưa | |
 | Bảng xếp hạng | 4, 9 | — | Chưa (cắt được, GDD 11) | |

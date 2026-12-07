@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { SPEAKER_IDS } from '../contracts/dialogue'
 import { CARD_COUNT, SCENE_IDS } from '../contracts/ids'
 import { AVATARS, CHARACTERS, NARRATOR, characterDef } from './characters'
-import { OPENING_SPEAKER, failLine, openingLine } from './dialogues'
+import { OPENING_SPEAKER, SCENE_GUIDE, failLine, openingLine } from './dialogues'
 import { CARDS } from './cards'
 import { SCENE_AMBIENCE } from './audio'
 import { ACTIVITY_QUEST, PICK_QUEST, VOYAGE_QUEST } from './quests'
 import { VITRINES } from './intro'
-import { AFTER_OPENING, BEATS, BEFORE_OPENING, NARRATED_SCENES, SCENE_ENTRY, activityBeat, isNarrated, legLine, reactor } from './narration'
+import { AFTER_OPENING, BEATS, BEFORE_OPENING, CAPTION_ONLY, NARRATED_SCENES, SCENE_ENTRY, activityBeat, isNarrated, legLine, reactor } from './narration'
 import { FORUM_ROUNDS } from './ch4Forum'
 import { MEMORIALS } from './memorials'
 import { RANKS, rankOf } from './progression'
@@ -235,7 +235,7 @@ describe('màn hình vào game: avatar thực tập sinh (GDD 4 "Màn mở đầ
   })
 })
 
-describe('dẫn truyện bằng khung thoại từ lúc vào game tới hết Chương 1 (content/narration.ts)', () => {
+describe('dẫn truyện bằng khung thoại từ lúc vào game tới hết Chương 4 (content/narration.ts)', () => {
   const all = [
     ...Object.values(SCENE_ENTRY).flat(),
     ...Object.values(BEFORE_OPENING).flat(),
@@ -253,14 +253,48 @@ describe('dẫn truyện bằng khung thoại từ lúc vào game tới hết Ch
     }
   })
 
-  it('chỉ Màn mở đầu và Chương 1 dẫn truyện bằng khung thoại; người lo lắng khi sai có biểu cảm worried', () => {
-    expect(NARRATED_SCENES).toEqual(['intro', 'ch1'])
+  it('Màn mở đầu và cả 4 chương dẫn truyện bằng khung thoại; người lo lắng khi sai có biểu cảm worried', () => {
+    expect(NARRATED_SCENES).toEqual(['intro', 'ch1', 'ch2', 'ch3', 'ch4'])
     for (const id of NARRATED_SCENES)
       for (const a of sceneDef(id).activities) {
         expect(isNarrated(a.id), a.id).toBe(true)
         expect(characterDef(reactor(a.id)!)?.expressions, a.id).toContain('worried')
       }
-    expect(isNarrated('ch2.storm')).toBe(false)
+    // Màn kết vẫn hiện chữ trong bảng (thanh trượt, Thẻ Căn Cước, lời cam kết)
+    expect(isNarrated('outro.summary')).toBe(false)
+  })
+
+  it('mỗi chương mở đầu bằng Thực tập sinh rồi tới NPC dẫn chuyện của chương; NPC phản ứng khi sai đúng chương', () => {
+    for (const id of ['ch1', 'ch2', 'ch3', 'ch4'] as const) {
+      const entry = SCENE_ENTRY[id]!
+      expect(entry.map((l) => l.speaker), id).toEqual(['intern', SCENE_GUIDE[id]])
+      for (const a of sceneDef(id).activities) expect(reactor(a.id), a.id).toBe(SCENE_GUIDE[id])
+    }
+  })
+
+  it('hoạt động có thao tác ở Chương 2–4 đều được NPC chỉ cách làm ngay sau lời dẫn', () => {
+    for (const id of ['ch2', 'ch3', 'ch4'] as const)
+      for (const a of sceneDef(id).activities.filter((x) => x.kind === 'play')) {
+        const how = AFTER_OPENING[a.id]
+        expect(how?.length, a.id).toBeGreaterThan(0)
+        for (const l of how!) expect(l.speaker, a.id).toBe(SCENE_GUIDE[id])
+      }
+  })
+
+  it('đoạn phim có phụ đề kể lại lời dẫn thì không đọc lời dẫn trước phim (khỏi nói hai lần)', () => {
+    for (const id of CAPTION_ONLY) {
+      const a = activityDef(id)!
+      expect(a.stage, id).toBe('cutscene')
+      expect(activityBeat(a, false).map((l) => l.text), id).not.toContain(a.line)
+    }
+    // Bản tin 4A vẫn có lời dẫn tả khung cảnh, đứng sau lời vào Chương 4
+    const bulletin = activityBeat(activityDef('ch4.bulletin')!, true)
+    expect(bulletin.map((l) => l.text)).toContain(activityDef('ch4.bulletin')!.line)
+    expect(bulletin[0]).toEqual(SCENE_ENTRY.ch4![0])
+  })
+
+  it('Chương 4 cho chọn B hoặc D trước: Khảo sát viên hỏi người chơi', () => {
+    expect(BEATS.pick.ch4?.[0].speaker).toBe('khaoSatVien')
   })
 
   it('lời dẫn của hoạt động: hoạt động đầu màn có lời vào màn đứng trước, lời dẫn của ActivityDef nằm trong đó', () => {
@@ -285,13 +319,14 @@ describe('dẫn truyện bằng khung thoại từ lúc vào game tới hết Ch
 })
 
 describe('dòng nhắc nhiệm vụ ghim ở góc trên (GDD 6) và âm thanh theo màn (GDD 7)', () => {
-  it('mọi hoạt động có thao tác của Màn mở đầu và Chương 1 đều có dòng nhắc việc cần làm', () => {
+  it('mọi hoạt động có thao tác của các màn dẫn truyện bằng khung thoại đều có dòng nhắc việc cần làm', () => {
     // 1A đặt dòng nhắc theo từng bước, 1B là cảnh cận cảnh tự đặt dòng nhắc theo bước trên đảo
     const stepped = ['ch1.voyage', 'ch1.markers']
     for (const id of NARRATED_SCENES)
       for (const a of sceneDef(id).activities.filter((x) => x.kind === 'play'))
         if (!stepped.includes(a.id)) expect(ACTIVITY_QUEST[a.id], a.id).toBeTruthy()
     expect(PICK_QUEST.ch1).toBeTruthy()
+    expect(PICK_QUEST.ch4).toBeTruthy()
     expect(VOYAGE_QUEST.sail(2, 3)).toContain('2/3')
   })
 

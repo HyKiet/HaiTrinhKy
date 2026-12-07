@@ -67,7 +67,16 @@ Lời dẫn mỗi hoạt động (`ActivityDef.line`) hiện là chữ không g�
   - Làm sai: chân dung người phản ứng (Thực tập sinh ở Màn mở đầu, Cai thuyền ở Chương 1) lo lắng, hiện cạnh lời
     giải thích (`FailNote`, `SlotMatch failSpeaker`).
   - Lời dẫn của Sổ Hải Trình (`narrator`) có hình tạm: cuốn sổ bìa da (`content/characters.ts NARRATOR`).
-  - Chương 2–4 vẫn hiện lời dẫn trong bảng hoạt động như cũ (`NARRATED_SCENES`).
+  - Chương 2–4 (07/12/2026): dẫn truyện cùng cách đó. Đầu chương Thực tập sinh lên tiếng rồi tới NPC của chương
+    (Kỹ thuật viên, Chuyên viên văn khố, Khảo sát viên trẻ); mỗi hoạt động có thao tác được NPC chỉ cách làm trong
+    một lượt; xong việc thì NPC nói lời kết; Chương 4 hỏi chọn B hoặc D trước. Hoạt động cận cảnh chưa có cảnh 3D
+    (2B, 3B, 4D) do `ActivityHost` đọc lời dẫn như hoạt động trên sa bàn.
+  - Đồng hồ trong mini-game dừng khi khung thoại đang mở: băng chuyền 3A/3C, đồng hồ bản tin và máy phát 2B, đồng
+    hồ 30 giây mỗi vòng ở 4C. Đoạn phim phụ đề (`ui/activity/Captions`) dừng và ẩn phụ đề khi nhân vật nói.
+  - Phim bàn giao 1951–1954 và tháng 4/1975 không đọc lời dẫn trước phim vì phụ đề đã kể đúng nội dung đó
+    (`CAPTION_ONLY`).
+  - 3B: lọt giấy giả ở 3A thì Chuyên viên văn khố cảnh báo qua khung thoại ngay tại chỗ dựng bia (GDD 4 Chương 3B).
+  - Màn kết vẫn hiện chữ trong bảng hoạt động (`NARRATED_SCENES` không có `outro`).
 
 ### Tranh chân dung cần giao (thay tranh tạm SVG, không phải sửa code)
 Thả vào `public/portraits/`, `.webp`, ≤ 1024 px, khung dọc tỉ lệ khoảng 6:7. Thiếu biểu cảm nào thì game dùng `calm`.

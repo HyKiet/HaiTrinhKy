@@ -69,9 +69,10 @@ export function ActivityHost() {
   // Dòng nhắc theo bước của hoạt động trước cũng vậy
   useEffect(() => useQuest.getState().setStep(null), [current])
 
-  // Màn dẫn truyện: vào hoạt động thì nhân vật nói lời dẫn; hoạt động đầu tiên của màn thêm lời vào màn
+  // Màn dẫn truyện: vào hoạt động thì nhân vật nói lời dẫn; hoạt động đầu tiên của màn thêm lời vào màn.
+  // Cảnh cận cảnh tự nói khi máy quay đã lướt xuống; hoạt động cận cảnh chưa có cảnh 3D thì nói ở đây như sa bàn.
   useEffect(() => {
-    if (!diarySeen || !current || !isNarrated(current) || stage === 'closeup') return
+    if (!diarySeen || !current || !isNarrated(current) || wantsCloseup) return
     const a = activityDef(current)
     if (!a) return
     const first = !sceneDef(scene).activities.some((x) => useGame.getState().completedActivities.includes(x.id))

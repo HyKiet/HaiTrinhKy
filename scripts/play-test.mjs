@@ -152,6 +152,23 @@ const turnPage = async (label) => {
   await clickWait('Lật sang trang tiếp')
   check(await clickWait('Lật trang', 8000), `${label}: mở trang nhật ký của thế hệ kế tiếp`)
 }
+/** Khung thoại đầu chương đang mở: sang lượt của NPC (lượt 2, sau Thực tập sinh), đợi chữ hiện hết rồi chụp */
+const shotGuide = async (name) => {
+  await waitFor(() => evalJs('window.__htk.dialogue.getState().queue.length > 0'), 6000, 'khung thoại đầu chương')
+  await evalJs('window.__htk.dialogue.getState().next()')
+  await sleep(2600)
+  await shot(name)
+}
+/** Xem đoạn phim phụ đề: phim chờ lời dẫn nói xong mới chạy, bấm cho nhanh tới khi hiện nút Tiếp tục cuối phim */
+const watchFilm = async () => {
+  await sleep(900)
+  for (let i = 0; i < 40; i++) {
+    if (await evalJs(`[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Tiếp tục')`)) break
+    await clickSel('.absolute.inset-0.z-20')
+    await sleep(400)
+  }
+  return clickWait(/^Tiếp tục$/, 6000)
+}
 /** Kéo thả bằng bấm: chọn mảnh rồi bấm ô (cách dành cho bàn phím, SlotMatch hỗ trợ) */
 const place = async (item, slot) => {
   await clickWait(item, 4000)
@@ -333,11 +350,15 @@ await evalJs(`[...document.querySelectorAll('[aria-label="Sổ Hải Trình"] bu
 check(await waitFor(() => has('Gấp thẻ lại'), 3000, 'mở thẻ 1') && !(await has('Lưu ảnh thẻ')), 'thực nghiệm: thẻ không có nút lưu ảnh để chia sẻ (GDD 9)')
 await clickWait('Gấp thẻ lại')
 await clickWait('Gấp sổ (Tab)')
+await autoTalk(false)
 await turnPage('chuong-1')
 
 // ---------- Chương 2 ----------
 console.log('3. Chương 2: ghim mốc dựng trạm, đêm bão, hộp hồ sơ, bàn giao')
 await waitAct('ch2.station')
+await shotGuide('chuong-2-ky-thuat-vien')
+await autoTalk(true)
+check(await waitFor(() => said('Người mới ra đảo', 'kyThuatVien'), 6000, 'lời vào Chương 2'), 'Chương 2: thực tập sinh lên tiếng rồi Kỹ thuật viên dẫn chuyện qua khung thoại')
 await place('Trường Sa vào tỉnh Bà Rịa', '1938')
 check(await has('1933 là năm Trường Sa vào tỉnh Bà Rịa'), 'ghim nhầm năm thì có giải thích')
 for (const [it, y] of [
@@ -372,15 +393,24 @@ for (const [i, ev] of ['Châu bản', 'Nghị định', 'Sổ trực', 'Đại N
   if (i < 3) await clickWait('Vòng tiếp theo', 6000)
 }
 await clickWait('Kết thúc phiên đối đáp')
+check(await said('Bốn tin đồn, bốn tờ giấy', 'kyThuatVien'), 'bác xong bốn tin đồn thì Kỹ thuật viên nói lời kết')
 await waitAct('ch2.handover')
-for (let i = 0; i < 5; i++) await clickSel('.absolute.inset-0.z-20')
-await clickWait('Tiếp tục', 6000)
-check((await g()).unlockedNumbers.station48860, 'số 48860 sáng lên')
+check(await watchFilm(), 'xem hết đoạn phim bàn giao')
+check(await waitFor(async () => (await g()).unlockedNumbers.station48860, 8000, 'số 48860'), 'số 48860 sáng lên')
+check(await said('Hộp hồ sơ đã đóng dấu bàn giao', 'kyThuatVien'), 'hết phim bàn giao thì Kỹ thuật viên nói lời kết chương')
+await autoTalk(false)
 await turnPage('chuong-2')
 
 // ---------- Chương 3 ----------
 console.log('4. Chương 3: băng chuyền, dựng bia, hồ sơ 1961–1973, tháng 4/1975')
 await waitAct('ch3.conveyor')
+// Băng chuyền đứng yên khi Chuyên viên đang nói: để khung thoại mở lâu hơn một lượt băng chuyền (9 giây)
+check(await waitFor(() => evalJs('window.__htk.dialogue.getState().queue.length > 0'), 6000, 'lời vào Chương 3'), 'Chương 3 mở đầu bằng khung thoại')
+await shotGuide('chuong-3-chuyen-vien')
+await sleep(8000)
+check(!(await g()).attemptCounts['ch3.conveyor'], 'nhân vật đang nói thì băng chuyền dừng, không tờ nào tự trôi qua')
+await autoTalk(true)
+check(await waitFor(() => said('Hộp hồ sơ từ trạm 48860 đã về văn khố', 'chuyenVien'), 6000, 'Chuyên viên nói'), 'Chuyên viên văn khố dẫn chuyện Chương 3')
 const docs = JSON.parse(await evalJs(`import('/src/content/ch3.ts').then(m => JSON.stringify({ a: m.DOCS_1956_A, b: m.DOCS_1956_B, c: m.DOCS_1961_1973 }))`))
 let leakedOne = false
 const runBelt = async (list, nextRound) => {
@@ -398,6 +428,7 @@ await runBelt(docs.b, false)
 check((await state('ch3')).leaked.length === 1, 'duyệt nhầm một tờ giả: tờ đó được ghi là lọt lưới')
 await waitAct('ch3.stele1956')
 check(await waitFor(() => has('Bia đá không thể tự đứng vững'), 8000, 'báo lỗi dựng bia'), 'lọt giấy giả thì dựng bia báo lỗi đúng câu của GDD')
+check(await waitFor(() => said('Bia đá không thể tự đứng vững', 'chuyenVien'), 8000, 'cảnh báo qua khung thoại'), 'Chuyên viên văn khố cảnh báo qua khung thoại ngay tại chỗ dựng bia (GDD 3B)')
 await shot('bia-bao-loi')
 const leakedDoc = [...docs.a, ...docs.b].find((d) => d.fake)
 await clickWait(leakedDoc.fake === 'province' ? 'Sai tên tỉnh' : 'Sai số hiệu sắc lệnh')
@@ -407,24 +438,26 @@ for (let i = 0; i < 30 && (await cur()) === 'ch3.stele1956'; i++) {
   await sleep(200)
 }
 await evalJs('window.__htk.game.setState({ isRelaxedMode: false })')
-check((await g()).completedActivities.includes('ch3.stele1956'), 'sửa giấy tờ tại chỗ rồi dựng bia xong')
+check(await waitFor(async () => (await g()).completedActivities.includes('ch3.stele1956'), 8000, 'dựng bia xong'), 'sửa giấy tờ tại chỗ rồi dựng bia xong')
 await waitAct('ch3.records')
 await runBelt(docs.c, false)
 await clickWait('Lưu hồ sơ', 10000)
 await waitAct('ch3.april1975')
-for (let i = 0; i < 7; i++) await clickSel('.absolute.inset-0.z-20')
-await clickWait('Tiếp tục', 6000)
+check(await watchFilm(), 'xem hết đoạn phim tháng 4/1975')
 check(await waitFor(() => has('Tưởng niệm Hoàng Sa 1974'), 8000, 'trang tưởng niệm'), 'tới Trang Tưởng niệm 1974')
 const expBefore = (await g()).exp
 await clickWait(/^Bỏ qua$/)
 check((await g()).exp === expBefore, 'Trang Tưởng niệm không tính điểm')
+await autoTalk(false)
 await turnPage('chuong-3')
 
 // ---------- Chương 4 ----------
 console.log('5. Chương 4: bản tin, Tưởng niệm 1988, đảo xanh, hải đồ pháp lý, Diễn đàn')
 await waitAct('ch4.bulletin')
-for (let i = 0; i < 4; i++) await clickSel('.absolute.inset-0.z-20')
-await clickWait('Tiếp tục', 6000)
+await shotGuide('chuong-4-khao-sat-vien')
+await autoTalk(true)
+check(await waitFor(() => said('Chào đồng nghiệp', 'khaoSatVien'), 8000, 'lời vào Chương 4'), 'Khảo sát viên trẻ dẫn chuyện Chương 4')
+check(await watchFilm(), 'nghe xong lời dẫn rồi xem hết bản tin 1982–1994')
 await clickWait('Tiếp tục hải trình', 8000)
 await clickWait('Đảo xanh và số hóa 2026', 8000)
 await waitAct('ch4.greenIsland')
@@ -465,6 +498,7 @@ for (const [i, key] of ['Châu bản triều Nguyễn và văn bản hành chín
   await clickWait(i < 4 ? 'Vòng tiếp theo' : 'Kết thúc phiên đối đáp', 6000)
 }
 check((await state('diorama')).zoneLevel >= 0, 'mỗi vòng thắng sáng thêm một dải vùng biển')
+check(await waitFor(() => said('Năm luận điệu, năm lần bác bỏ', 'khaoSatVien'), 8000, 'lời kết Chương 4'), 'thắng Diễn đàn thì Khảo sát viên nói lời kết chương')
 await turnPage('chuong-4')
 
 // ---------- Màn kết ----------

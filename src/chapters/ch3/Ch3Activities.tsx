@@ -17,7 +17,10 @@ import {
   type Rule,
 } from '../../content/ch3'
 import type { ActivityDef } from '../../contracts/activity'
+import { failLine } from '../../content/dialogues'
+import { BEATS, reactor } from '../../content/narration'
 import { useCh3 } from '../../state/ch3Store'
+import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
@@ -26,6 +29,7 @@ import { DeskFrame, FailNote, SheetFrame } from '../../ui/activity/Frames'
 import type { ActivityProps } from '../../ui/activity/types'
 
 const game = () => useGame.getState()
+const say = (...args: Parameters<ReturnType<typeof useDialogue.getState>['say']>) => useDialogue.getState().say(...args)
 
 // ---------- Bàn làm việc băng chuyền (dùng cho 3A và 3C) ----------
 
@@ -100,6 +104,8 @@ function ConveyorDesk({
   onDone: () => void
 }) {
   const relaxed = useGame((s) => s.isRelaxedMode)
+  // Băng chuyền dừng khi Chuyên viên đang nói: tờ giấy không tự trôi qua lúc người chơi còn đọc thoại
+  const talking = useDialogue(dialogueOpen)
   const [r, setR] = useState(0)
   const [d, setD] = useState(0)
   const [ink, setInk] = useState(INK_CHARGES)
@@ -147,11 +153,11 @@ function ConveyorDesk({
 
   // Băng chuyền: hết giờ mà chưa đóng dấu thì tờ giấy trôi qua (coi như được duyệt)
   useEffect(() => {
-    if (!doc || between) return
+    if (!doc || between || talking) return
     const t = setTimeout(() => decide(true, true), seconds * 1000)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [r, d, between])
+  }, [r, d, between, talking])
 
   return (
     <DeskFrame def={def} onAssist={() => setAssisted(true)} resetKey={`${r}-${d}`}>
@@ -190,7 +196,7 @@ function ConveyorDesk({
         {/* Băng chuyền và tờ công văn đang kiểm */}
         <div className="flex flex-col items-center gap-4">
           <div className="relative h-3 w-full overflow-hidden rounded-full bg-[repeating-linear-gradient(90deg,#3c4a52_0_14px,#2b353b_14px_28px)]">
-            {doc && !between && (
+            {doc && !between && !talking && (
               <motion.div key={`${r}-${d}`} initial={{ width: '100%' }} animate={{ width: '0%' }} transition={{ duration: seconds, ease: 'linear' }} className="h-full bg-[#ffd36b]/70" />
             )}
           </div>
@@ -228,7 +234,7 @@ function ConveyorDesk({
             </div>
           )}
           {assisted && doc && <p className="text-sm text-[#ffd36b]">Hải âu: {isValid(doc, rules) ? 'tờ này khớp bảng luật.' : 'tờ này sai tên tỉnh hoặc số hiệu.'}</p>}
-          {fail && <FailNote text={fail.text} id={fail.id} />}
+          {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
         </div>
       </div>
     </DeskFrame>
@@ -247,7 +253,7 @@ export function Conveyor1956({ def }: ActivityProps) {
         { docs: DOCS_1956_B, speed: 'fast', label: 'Nhịp 2 · nhanh gấp đôi' },
       ]}
       onLeak={(doc) => useCh3.getState().leak(doc.id)}
-      onDone={() => game().completeActivity({ activityId: def.id })}
+      onDone={() => say(BEATS.conveyorDone, () => game().completeActivity({ activityId: def.id }))}
     />
   )
 }
@@ -282,7 +288,7 @@ export function Records({ def }: ActivityProps) {
           </motion.p>
         </div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 3.2 }} className="mt-16 flex justify-center">
-          <button className="stamp-btn" onClick={() => game().completeActivity({ activityId: def.id })}>
+          <button className="stamp-btn" onClick={() => say(BEATS.overlayDone, () => game().completeActivity({ activityId: def.id }))}>
             Lưu hồ sơ
           </button>
         </motion.div>
@@ -315,6 +321,22 @@ export function Stele({ def }: ActivityProps) {
     }
   }, [broken, def.id])
 
+  // GDD 4 Chương 3B: lọt giấy giả ở 3A thì Chuyên viên văn khố cảnh báo qua khung thoại ngay tại hiện trường.
+  // Chờ lời dẫn mở đầu nói xong (khung thoại đã mở rồi đóng) để câu cảnh báo không bị lời dẫn đè mất.
+  const talking = useDialogue(dialogueOpen)
+  const heard = useRef(false)
+  const warned = useRef(false)
+  useEffect(() => {
+    if (talking) {
+      heard.current = true
+      return
+    }
+    if (!broken || warned.current || !heard.current) return
+    warned.current = true
+    const line = failLine(def)
+    if (line) say(line)
+  }, [talking, broken, def])
+
   useEffect(() => {
     let raf = 0
     const t0 = performance.now()
@@ -336,7 +358,7 @@ export function Stele({ def }: ActivityProps) {
     setHits(n)
     if (n >= 3) {
       useDiorama.getState().build('bia-1956')
-      setTimeout(() => game().completeActivity({ activityId: def.id }), 1300)
+      setTimeout(() => say(BEATS.steleDone, () => game().completeActivity({ activityId: def.id })), 1300)
     }
   }
 
@@ -370,7 +392,7 @@ export function Stele({ def }: ActivityProps) {
               </button>
             ))}
           </div>
-          {fail && <FailNote text={fail.text} id={fail.id} />}
+          {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
         </>
       ) : (
         <>
@@ -407,7 +429,7 @@ export function April1975({ def }: ActivityProps) {
         const a = APRIL_1975[i]
         if (a) useDiorama.getState().build(`co-${a.island}`)
       }}
-      onDone={() => game().completeActivity({ activityId: def.id })}
+      onDone={() => say(BEATS.april1975Done, () => game().completeActivity({ activityId: def.id }))}
     />
   )
 }
