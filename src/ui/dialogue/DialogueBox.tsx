@@ -1,13 +1,15 @@
 // Khung thoại giấy dó ở cạnh dưới màn hình, chân dung NPC 2D nhô lên mép trên (GDD 3 vòng lặp (4), GDD 7, GDD 12).
 // Đọc hàng đợi trong state/dialogueStore; chapters/ gọi say() để NPC nói. Chữ hiện dần; chuột trái hoặc Space:
 // đang chạy chữ thì hiện hết câu, hết câu thì sang lượt tiếp (GDD 6). Không phủ tối cả màn hình nên không chặn
-// thao tác khác. Người chơi bật giảm chuyển động thì chữ hiện ngay.
+// thao tác khác. Người chơi bật giảm chuyển động thì chữ hiện ngay. Lượt nào có file giọng AI (content/voices.ts)
+// thì NPC đọc thành tiếng; sang lượt hoặc bỏ qua thì giọng dừng ngay.
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import type { DialogueLine } from '../../contracts/dialogue'
 import { characterDef, NARRATOR } from '../../content/characters'
 import { currentLine, useDialogue } from '../../state/dialogueStore'
 import { sfx } from '../../systems/sfx'
+import { playVoice } from '../../systems/voice'
 import { Portrait } from './Portrait'
 
 /** Tốc độ chữ hiện dần (ký tự / giây) */
@@ -48,6 +50,13 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
   const narrator = line.speaker === 'narrator'
   const c = narrator ? NARRATOR : characterDef(line.speaker)
   const right = !!c?.right
+
+  // Mỗi lượt mới nói một lần (Turn được dựng lại theo key khi sang lượt); rời lượt thì im
+  useEffect(
+    () => playVoice(line),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- line không đổi trong suốt một lượt
+    [],
+  )
 
   // Số chữ hiện tính theo thời gian đã trôi, không theo số nhịp hẹn giờ: máy yếu hay tab bị hãm hẹn giờ vẫn đúng tốc độ
   useEffect(() => {

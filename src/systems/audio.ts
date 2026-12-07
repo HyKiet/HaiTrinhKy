@@ -7,10 +7,19 @@ const sfxCache = new Map<string, Howl>()
 let music: Howl | null = null
 let musicSrc = ''
 let musicVolume = 0.6
+/** Hệ số hạ nhạc khi NPC đang nói (systems/voice.ts); 1 = không hạ */
+let duck = 1
 
 export function setMusicVolume(v: number) {
   musicVolume = v
-  music?.volume(v)
+  music?.volume(v * duck)
+}
+
+/** Hạ nhạc nền xuống `factor` × mức người chơi chọn (giọng nói đang phát), 1 là trả lại; chuyển mượt 250 ms */
+export function duckMusic(factor: number) {
+  if (factor === duck) return
+  duck = factor
+  if (music) music.fade(music.volume(), musicVolume * duck, 250)
 }
 
 export function playSfx(name: string) {
@@ -34,5 +43,5 @@ export function playMusic(name: string, fadeMs = 1500) {
   musicSrc = src
   music = new Howl({ src: [`${src}.webm`, `${src}.mp3`], loop: true, volume: 0 })
   music.play()
-  music.fade(0, musicVolume, fadeMs)
+  music.fade(0, musicVolume * duck, fadeMs)
 }

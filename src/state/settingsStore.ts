@@ -12,6 +12,8 @@ interface Settings {
   quality: Quality
   musicVolume: number
   sfxVolume: number
+  /** Âm lượng giọng nói AI của NPC (systems/voice.ts); 0 là tắt lồng tiếng */
+  voiceVolume: number
   fontScale: FontScale
   notebookOpen: boolean
   /** Màn hình vào game đang mở (không lưu: mỗi lần mở game đều qua màn này, ADR-0003) */
@@ -19,6 +21,7 @@ interface Settings {
   setQuality: (q: Quality) => void
   setMusicVolume: (v: number) => void
   setSfxVolume: (v: number) => void
+  setVoiceVolume: (v: number) => void
   setFontScale: (f: FontScale) => void
   toggleNotebook: (open?: boolean) => void
   setTitleOpen: (open: boolean) => void
@@ -43,12 +46,14 @@ export const useSettings = create<Settings>()(
       quality: defaultQuality(),
       musicVolume: 0.6,
       sfxVolume: 0.8,
+      voiceVolume: 0.9,
       fontScale: 1,
       notebookOpen: false,
       titleOpen: true,
       setQuality: (quality) => set({ quality }),
       setMusicVolume: (musicVolume) => set({ musicVolume }),
       setSfxVolume: (sfxVolume) => set({ sfxVolume }),
+      setVoiceVolume: (voiceVolume) => set({ voiceVolume }),
       setFontScale: (fontScale) => set({ fontScale }),
       toggleNotebook: (open) => set((s) => ({ notebookOpen: open ?? !s.notebookOpen })),
       setTitleOpen: (titleOpen) => set({ titleOpen }),

@@ -1,4 +1,4 @@
-// Mục Cài đặt (GDD 6): âm lượng nhạc và hiệu ứng, chất lượng đồ họa, cỡ chữ, Chế độ Thư thả (ẩn khi thực nghiệm, GDD 5).
+// Mục Cài đặt (GDD 6): âm lượng nhạc, hiệu ứng và giọng nói NPC, chất lượng đồ họa, cỡ chữ, Chế độ Thư thả (ẩn khi thực nghiệm, GDD 5).
 // Dùng chung cho Sổ Hải Trình và màn hình vào game.
 import { useGame } from '../../state/gameStore'
 import { useSettings, type FontScale, type Quality } from '../../state/settingsStore'
@@ -23,6 +23,18 @@ export function SettingsPanel({ relaxed = true }: { relaxed?: boolean }) {
           value={st.sfxVolume}
           onChange={(e) => st.setSfxVolume(Number(e.target.value))}
           onPointerUp={() => sfx('stamp')}
+        />
+      </label>
+      <label className="flex items-center justify-between gap-2">
+        Giọng nói
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={st.voiceVolume}
+          onChange={(e) => st.setVoiceVolume(Number(e.target.value))}
+          aria-label="Âm lượng giọng nói nhân vật (kéo về 0 để tắt)"
         />
       </label>
       <label className="flex items-center justify-between gap-2">
