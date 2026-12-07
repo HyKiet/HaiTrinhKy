@@ -1,6 +1,6 @@
-// Địa hình dùng tạm cho các cận cảnh chưa có map riêng (2B đảo Hoàng Sa 1938, 3B đảo Trường Sa 1956): đảo của 1B
-// (MapHoangSa1836, mesh đất và lưới độ cao) cùng cây cỏ, đá của nó, bỏ hết đồ năm 1836. Khi có map riêng
-// (MapDaoHoangSa, MapTruongSaLon trong docs/MAP-DESIGN.md) thì cảnh đó thôi dùng file này.
+// Địa hình dùng tạm cho các cận cảnh chưa có map riêng (2B đảo Hoàng Sa 1938, 3B đảo Trường Sa 1956, 4D đảo Trường
+// Sa 2026): đảo của 1B (MapHoangSa1836, mesh đất và lưới độ cao) cùng cây cỏ, đá của nó, bỏ hết đồ năm 1836. Khi có
+// map riêng (MapDaoHoangSa, MapTruongSaLon trong docs/MAP-DESIGN.md) thì cảnh đó thôi dùng file này.
 import type { Spawn } from '../engine3d/spawn'
 import { MapHoangSa1836Spawns as SPAWNS } from '../models/MapHoangSa1836.spawns'
 

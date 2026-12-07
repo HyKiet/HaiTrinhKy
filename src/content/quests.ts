@@ -17,7 +17,7 @@ export const ACTIVITY_QUEST: Partial<Record<ActivityId, string>> = {
   'ch3.stele1956': 'Đặt bia và con dấu lên bệ đá, rồi nện bia ba nhát',
   'ch3.records': 'Đối chiếu bảng luật 1961 và 1973, đóng dấu từng công văn',
   'ch4.legalChart': 'Thả phao từ bờ ra khơi cho từng vùng biển',
-  'ch4.greenIsland': 'Làm lần lượt từng việc cùng đoàn kiều bào trên đảo',
+  'ch4.greenIsland': 'Làm từng việc ở vòng sáng trên đảo, rồi tới bàn số hóa',
   'ch4.forum': 'Chọn thẻ bác bỏ đúng luận điệu ở mỗi vòng',
 }
 

@@ -86,7 +86,7 @@ export const AFTER_OPENING: Partial<Record<ActivityId, DialogueLine[]>> = {
   ],
   'ch3.records': [{ speaker: 'chuyenVien', expr: 'calm', text: 'Bảng luật đã đổi sang hai mốc mới, 1961 và 1973. Vẫn kính lúp, vẫn hai con dấu, nhưng băng chuyền không chờ ai đâu.' }],
   'ch4.legalChart': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Bấm vào dải nước đang nhấp nháy trên sa bàn để thả phao cho vùng được gọi tên. Đi lần lượt từ sát bờ ra khơi nhé.' }],
-  'ch4.greenIsland': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Bấm lần lượt từng việc trong bảng. Mỗi việc xong, đảo trên sa bàn lại xanh thêm một mảng.' }],
+  'ch4.greenIsland': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Bấm vòng sáng trên đảo: lắp vườn rau, dựng tuabin, trồng bàng vuông, nhìn ra nhà giàn DK1. Xong thì tới bàn số hóa quét vỏ tàu.' }],
   'ch4.forum': [{ speaker: 'khaoSatVien', expr: 'calm', text: 'Mỗi vòng, đọc luận điệu rồi chọn một trong ba thẻ. Tự hỏi trước: nó sai về lịch sử, hay sai về luật?' }],
 }
 

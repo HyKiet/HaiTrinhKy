@@ -4,9 +4,10 @@
 // đo rạn, cận cảnh 3/4 trên đảo (nhận chỉ dụ, đặt miếu, dựng bia, khắc sai, rời đảo khi thiếu cây để thấy tàu mắc cạn);
 // Chương 2 ghim mốc, cận cảnh đêm bão (phát một bản tin), hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả),
 // cận cảnh dựng bia (bia không đứng được, sửa giấy tờ tại chỗ, đặt bia và con dấu bằng nhãn);
-// Chương 4 đảo xanh, thả phao theo vùng biển, giông lốc, Diễn đàn Luật Biển; màn kết; kiểm log và máy dùng chung.
-// Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store, kéo thả bia 3B đi đường bấm
-// nhãn: người chơi thật thử tay.
+// Chương 4 cận cảnh đảo xanh (bấm vòng sáng, bàn số hóa: xoay vỏ tàu bằng nút cho laser quét, mở bảy cuộn sắc bằng), thả
+// phao theo vùng biển, giông lốc, Diễn đàn Luật Biển; màn kết; kiểm log và máy dùng chung.
+// Hai thao tác canh nhịp / kéo tay (máy phát 2B, thanh trượt thời gian) hoàn thành qua store, kéo thả bia 3B và kéo xoay vỏ
+// tàu 4D đi đường bấm nhãn / nút: người chơi thật thử tay.
 // Cần chạy npm run dev trước. Dùng: npm run test:play
 // Biến môi trường: CHROME (đường dẫn chrome.exe), BASE (mặc định http://localhost:5173),
 //                  SHOTS (thư mục lưu ảnh chụp từng bước, bỏ trống thì không chụp)
@@ -485,10 +486,32 @@ check(await watchFilm(), 'nghe xong lời dẫn rồi xem hết bản tin 1982�
 await clickWait('Tiếp tục hải trình', 8000)
 await clickWait('Đảo xanh và số hóa 2026', 8000)
 await waitAct('ch4.greenIsland')
-for (const t of ['Nhìn về nhà giàn DK1', 'Lắp vườn rau', 'Dựng tuabin gió', 'Trồng cây bàng vuông', 'Quét 3D vỏ tàu', 'Xem 7 sắc bằng']) {
-  await clickWait(t)
-  await sleep(t.startsWith('Quét') ? 1800 : 300)
+check(await waitFor(() => evalJs("window.__htk.closeup.getState().view === 'closeup'"), 8000, 'cận cảnh 4D'), '4D: sa bàn lướt xuống cận cảnh đảo Trường Sa 2026')
+check(await waitFor(() => said('Bấm vòng sáng trên đảo', 'khaoSatVien'), 9000, 'lời dẫn 4D'), 'Khảo sát viên dẫn cách làm khi máy quay đã xuống cận cảnh')
+await shot('dao-xanh-can-canh')
+const islandOf = async () => (await state('ch4')).island
+// Bấm nhãn của vòng sáng (dùng được bằng bàn phím); ba cây bàng vuông chỉ hiện nhãn ở cây chưa trồng đầu tiên
+for (const t of ['Lắp vườn rau', 'Dựng tuabin gió', 'Dựng tuabin gió', 'Trồng cây bàng vuông', 'Trồng cây bàng vuông', 'Trồng cây bàng vuông', 'Nhìn về nhà giàn DK1']) {
+  await clickWait(t, 6000)
+  await sleep(400)
 }
+check((await islandOf()).placed.length === 7, 'bấm vòng sáng: lắp vườn rau, dựng hai tuabin, trồng ba cây bàng vuông, nhìn ra nhà giàn DK1')
+const built = (await state('diorama')).built
+check(['vuon-rau', 'tuabin', 'tuabin-2', 'bang-vuong-1', 'bang-vuong-2', 'bang-vuong-3', 'dk1'].every((id) => built.includes(id)), 'mỗi vật đặt trên đảo cũng mọc lên trên sa bàn')
+check(await clickWait('Bàn số hóa', 15000), 'xong việc trên đảo thì tới bàn số hóa dưới mái bạt')
+check(await waitFor(() => has('Đã quét'), 6000, 'kính lúp'), 'bàn số hóa mở khung kính lúp quét laser vỏ tàu')
+await shot('quet-vo-tau')
+for (let i = 0; i < 16 && !(await islandOf()).scanned; i++) {
+  await click('Xoay phải')
+  await sleep(1500)
+}
+check((await islandOf()).scanned, 'xoay vỏ tàu cho tia laser quét đủ mọi mặt')
+for (let i = 1; i <= 7; i++) {
+  await waitFor(() => clickSel(`[aria-label="Sắc bằng ${i}"]`), 8000, `sắc bằng ${i}`)
+  await sleep(300)
+}
+check((await islandOf()).decrees.length === 7, 'mở đủ bảy cuộn sắc bằng')
+check(await waitFor(() => said('Đảo xanh thêm một chút rồi', 'khaoSatVien'), 25000, 'lời kết 4D'), 'kể xong từng việc thì Khảo sát viên nói lời kết 4D')
 await waitAct('ch4.legalChart', 10000)
 const zonePts = JSON.parse(
   await evalJs(`import('/src/engine3d/diorama/zones.ts').then(m => { const pts = []; for (const band of [0, 1, 3, 4]) { for (let x = -1.5; x < 4; x += 0.01) { if (m.zoneIndexAt(x, -0.5) === band) { pts.push([x, -0.5]); break } } } return JSON.stringify(pts) })`),

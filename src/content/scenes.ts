@@ -405,7 +405,7 @@ export const SCENES: SceneDef[] = [
         cards: [18],
         line: 'Gió Trường Sa mặn chát. Đoàn kiều bào mang theo hạt giống, cánh tuabin và mấy cây bàng vuông. Hôm nay đảo xanh thêm một chút.',
         fail: 'Chưa xong việc này. Mỗi đầu việc trong danh sách đều cần bạn tự tay làm.',
-        hints: ['Danh sách việc ở góc phải. Biểu tượng sáng là chỗ cần tới.', 'Bấm lần lượt: vườn rau, tuabin gió, cây bàng vuông, rồi quét vỏ tàu.'],
+        hints: ['Danh sách việc ở góc phải. Vòng sáng trên đảo là chỗ cần tới.', 'Bấm vòng sáng: vườn rau, tuabin gió, bàng vuông, ống nhòm; rồi tới bàn số hóa.'],
         focus: 'truong-sa-lon',
       },
       {

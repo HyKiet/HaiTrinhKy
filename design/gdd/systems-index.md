@@ -29,7 +29,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | Tự lưu sau mỗi hoạt động | 6 | persist trong `gameStore`, theo mã người chơi | Có | |
 | Chân dung NPC 2D dẫn truyện (6 nhân vật, biểu cảm, khung thoại) | 3 (4), 6, 7, 10 | `src/contracts/dialogue.ts`, `src/content/characters.ts`, `src/content/dialogues.ts`, `src/content/narration.ts` (dẫn truyện Mở đầu tới hết Chương 4), `src/state/dialogueStore.ts`, `src/ui/dialogue/` | Có (chân dung SVG tạm, chờ tranh artist; chữ thoại nháp TODO(su); Màn kết chưa dẫn bằng khung thoại) | |
 | Màn hình vào game (bìa, hồ sơ, avatar, nhập mã, Thư thả, Chơi tiếp) | 4, 5, 6, 8 | `src/ui/title/`, `src/state/profileStore.ts`, `src/content/title.ts` (ADR-0003) | Có | |
-| Cận cảnh 3/4 + mặt cắt (Cutaway) tại 4 cao trào | 3, 6, 7 | `src/engine3d/closeup/`, `src/ui/hud/CloseupHud.tsx` (ADR-0002) | Có cho 1B, 2B (mặt cắt mái `roof_`), 3B (kéo thả lên bệ); 4D chưa | |
+| Cận cảnh 3/4 + mặt cắt (Cutaway) tại 4 cao trào | 3, 6, 7 | `src/engine3d/closeup/`, `src/ui/hud/CloseupHud.tsx` (ADR-0002) | Có cho 1B, 2B (mặt cắt mái `roof_`), 3B (kéo thả lên bệ), 4D (vòng sáng, kính lúp quét vỏ tàu) | |
 | Bảng xếp hạng | 4, 9 | — | Chưa (cắt được, GDD 11) | |
 | Góc Giám Định Sử Học, Kho Tư Liệu Thật | 4 | — | Chưa | |
 
@@ -54,7 +54,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | 4A Bản tin 1982–1994 | `ch4.bulletin` | đoạn phim | Tạm |
 | Tưởng niệm Gạc Ma 1988 | `ch4.memorial1988` | đoạn phim | Có |
 | 4B Hải đồ pháp lý | `ch4.legalChart` | sa bàn | Tạm |
-| 4D Đảo xanh và số hóa 2026 | `ch4.greenIsland` | cận cảnh | Tạm |
+| 4D Đảo xanh và số hóa 2026 | `ch4.greenIsland` | cận cảnh (`scenes3d/Ch4Island.tsx`, `scenes3d/HullScan.tsx`, `chapters/ch4/Ch4Activities.tsx`, `state/ch4Store.ts`) | Có (bấm vòng sáng đặt vườn rau, tuabin, bàng vuông, cỏ hoa lan xanh dần; nhìn ra nhà giàn DK1; kính lúp xoay vỏ tàu cho laser quét; 7 cuộn sắc bằng chưa có chữ, `TODO(su)`; địa hình mượn map 1B, công trình khối tạm) |
 | 4C Diễn đàn Luật Biển | `ch4.forum` | bàn 2D (`chapters/ch4/Forum.tsx`) | Có (thẻ TODO(su)) |
 | Màn kết: thanh trượt thời gian | `outro.timeline` | sa bàn | Tạm |
 | Màn kết: Thẻ Căn Cước Hải Trình | `outro.summary` | bàn 2D | Có (thiếu QR, danh hiệu) |

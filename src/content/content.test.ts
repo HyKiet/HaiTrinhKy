@@ -92,8 +92,8 @@ describe('nội dung theo GDD', () => {
 
 // ---------- Văn phong GDD 4 "Quy chuẩn văn phong" ----------
 import { BULLETINS, BOX_COLS, BOX_ITEMS, BOX_ROWS, RUMORS, STATION_PINS } from './ch2'
-import { DOCS_1956_A, DOCS_1956_B, DOCS_1961_1973, RULES_1956, RULES_1961_1973, isValid } from './ch3'
-import { LEGAL_MILESTONES, ISLAND_TASKS } from './ch4'
+import { DOCS_1956_A, DOCS_1956_B, DOCS_1961_1973, RULES_1956, RULES_1961_1973, STELE_HINTS, isValid } from './ch3'
+import { GREEN_HINTS, LEGAL_MILESTONES, ISLAND_TASKS } from './ch4'
 import { LEGS, MAP_1838, OLD_MAP, SAFE_DEPTH, WESTERN_RECORDS } from './ch1Voyage'
 import { NOTES, ORDER_LINES } from './ch1Island'
 import { COMPASS } from './intro'
@@ -109,6 +109,8 @@ describe('văn phong và độ dài chữ (GDD 4, 5)', () => {
       ...ALL_ACTIVITIES.flatMap((a) => [a.line, a.fail, ...a.hints]),
       ...ORDER_LINES,
       ...ISLAND_TASKS.map((t) => t.line),
+      ...Object.values(STELE_HINTS).flat(),
+      ...Object.values(GREEN_HINTS).flat(),
       ...RUMORS.flatMap((r) => [r.claim, r.reply]),
       ...LEGS.map((l) => l.line),
     ]

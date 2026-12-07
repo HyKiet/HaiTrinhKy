@@ -94,3 +94,17 @@ export const ISLAND_TASKS: IslandTask[] = [
     line: 'Bảy sắc bằng hiện lên trên màn hình, từng nét chữ rõ như mới. Nét mực hai trăm năm trước gặp ánh sáng hôm nay.',
   },
 ]
+
+/** 4D: số sắc bằng thủy quân triều Nguyễn được số hóa (GDD 4 Chương 4D). Mặt giấy chưa có chữ: chờ tư liệu đã duyệt, TODO(su) */
+export const DECREE_COUNT = 7
+
+/** Các bước của cận cảnh đảo xanh 4D: việc trên đảo, tới bàn số hóa, quét vỏ tàu, xem sắc bằng */
+export type GreenStep = 'dao' | 'ban' | 'quet' | 'sac'
+
+/** Gợi ý của hải âu theo từng bước 4D: cấp 1 chỉ hướng, cấp 2 chỉ thẳng việc cần làm (GDD 5 "Gợi ý") */
+export const GREEN_HINTS: Record<GreenStep, [string, string]> = {
+  dao: ['Vòng sáng trên đảo là chỗ cần làm. Danh sách việc ở góc phải.', 'Bấm vòng sáng hoặc nhãn: vườn rau, hai tuabin gió, ba cây bàng vuông, và chỗ nhìn ra nhà giàn DK1.'],
+  ban: ['Việc trên đảo xong rồi. Còn phần số hóa di sản.', 'Bấm nhãn Bàn số hóa dưới mái bạt cạnh sân để mở khung kính lúp.'],
+  quet: ['Tia laser chỉ quét được mặt vỏ tàu đang quay về phía nó.', 'Kéo chuột trên khung kính lúp, hoặc bấm nút xoay, cho tới khi quét đủ mọi mặt.'],
+  sac: ['Bảy cuộn sắc bằng còn cuộn lại.', 'Bấm lần lượt từng cuộn sắc bằng cho tới khi mở đủ bảy cuộn.'],
+}
