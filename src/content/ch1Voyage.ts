@@ -130,3 +130,5 @@ export const MAP_1838: SlotMatchSet = {
 /** 1C: số điểm cần chấm quanh viền rạn, và sai số chấp nhận (đơn vị sa bàn) */
 export const REEF_POINTS = 6
 export const REEF_TOLERANCE = 0.14
+/** 1C: điểm đo cách mép đảo nằm trên vành rạn ít nhất chừng này (đơn vị sa bàn), để không chấm trúng đất */
+export const REEF_LAND_CLEARANCE = 0.05

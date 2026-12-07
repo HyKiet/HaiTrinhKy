@@ -6,8 +6,8 @@ import { useMemo, useRef, useState, type ComponentType } from 'react'
 import * as THREE from 'three'
 import type { ActivityId } from '../../contracts/ids'
 import { BOARD, SEA_Y } from '../../content/archipelago'
-import { LEGS, REEF_POINTS, REEF_TOLERANCE, SAFE_DEPTH } from '../../content/ch1Voyage'
-import { reefRing, reefTargets, voyagePath } from './geometry'
+import { LEGS, REEF_POINTS, SAFE_DEPTH } from '../../content/ch1Voyage'
+import { onReefRim, reefTargets, voyagePath } from './geometry'
 import { SmartGlbModel } from '../../engine3d/diorama/SmartGlbModel'
 import { useDiorama } from '../../state/dioramaStore'
 import { GheBau } from '../../models/GheBau'
@@ -228,7 +228,7 @@ function ChannelMark({ x, z, index, label, depth }: { x: number; z: number; inde
   )
 }
 
-// ---------- 1C Đo rạn Trường Sa ----------
+// ---------- 1C Đo rạn Hoàng Sa (vành Lưỡi Liềm) ----------
 
 function ReefLayer() {
   const picks = useDiorama((s) => s.reefPicks)
@@ -236,11 +236,8 @@ function ReefLayer() {
   const hits = picks.filter((p) => p.hit)
   const missing = showTargets ? reefTargets().filter((t) => !hits.some((h) => h.x === t.x && h.z === t.z)) : []
   const outline = hits.length >= REEF_POINTS ? reefTargets().map((t) => [t.x, SEA_Y + 0.025, t.z] as [number, number, number]) : null
-  // Sáng vàng khi rê dọc vành rạn: chỉ ra chỗ cần đo, không lộ 6 điểm đo (độ chính xác vẫn có nghĩa, GDD 5)
-  const hot = useMemo(() => {
-    const ring = reefRing()
-    return (x: number, z: number) => Math.abs(Math.hypot(x - ring.x, z - ring.z) - ring.r) <= REEF_TOLERANCE
-  }, [])
+  // Sáng vàng khi rê dọc khúc vành ngập nước: chỉ ra chỗ cần đo, không lộ 6 điểm đo (độ chính xác vẫn có nghĩa, GDD 5)
+  const hot = onReefRim
   return (
     <group>
       <PickPlane hot={hot} />

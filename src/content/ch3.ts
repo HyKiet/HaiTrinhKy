@@ -1,5 +1,5 @@
 // Chương 3 "Chuyên viên Văn khố" (GDD 4): công văn cho băng chuyền 3A (1956) và 3C (1961, 1973), cảnh tháng 4/1975.
-// Văn bản thật: Sắc lệnh 143/NV (22/10/1956), Sắc lệnh 174/NV (13/7/1961), Nghị định 420-BNV-HĐP/26 (6/9/1973).
+// Văn bản thật: Sắc lệnh 143/NV (22/10/1956), Sắc lệnh 174/NV (13/7/1961), Nghị định 420-BNV/HCĐP/26 (06/9/1973).
 // Giấy giả trong game là hư cấu (sai tên tỉnh, sai số hiệu). BẢN NHÁP, chờ duyệt sử liệu.
 
 export interface Rule {
@@ -21,8 +21,8 @@ export const RULES_1961_1973: Rule[] = [
     year: 1973,
     island: 'Trường Sa',
     province: 'Phước Tuy',
-    decree: '420-BNV-HĐP/26',
-    text: '1973 · Trường Sa thuộc tỉnh Phước Tuy (xã Phước Hải) · Nghị định 420-BNV-HĐP/26',
+    decree: '420-BNV/HCĐP/26',
+    text: '1973 · Trường Sa thuộc tỉnh Phước Tuy (xã Phước Hải) · Nghị định 420-BNV/HCĐP/26',
   },
 ]
 
@@ -77,9 +77,9 @@ export const DOCS_1961_1973: Doc[] = [
   d('c1', 'Quyết định lập xã Định Hải', 1961, 'Hoàng Sa', 'Quảng Nam', '174/NV'),
   d('c2', 'Công văn chuyển hồ sơ Hoàng Sa', 1961, 'Hoàng Sa', 'Thừa Thiên', '174/NV', 'province'),
   d('c3', 'Bản đồ hành chính xã Định Hải', 1961, 'Hoàng Sa', 'Quảng Nam', '174/NV'),
-  d('c4', 'Văn bản sáp nhập vào xã Phước Hải', 1973, 'Trường Sa', 'Phước Tuy', '420-BNV-HĐP/26'),
-  d('c5', 'Bản sao nghị định năm 1973', 1973, 'Trường Sa', 'Phước Tuy', '402-BNV-HĐP/26', 'decree'),
-  d('c6', 'Sổ địa chính quận Đất Đỏ', 1973, 'Trường Sa', 'Phước Tuy', '420-BNV-HĐP/26'),
+  d('c4', 'Văn bản sáp nhập vào xã Phước Hải', 1973, 'Trường Sa', 'Phước Tuy', '420-BNV/HCĐP/26'),
+  d('c5', 'Bản sao nghị định năm 1973', 1973, 'Trường Sa', 'Phước Tuy', '402-BNV/HCĐP/26', 'decree'),
+  d('c6', 'Sổ địa chính quận Đất Đỏ', 1973, 'Trường Sa', 'Phước Tuy', '420-BNV/HCĐP/26'),
 ]
 
 /** Băng chuyền: giây để một tờ chạy hết băng; Chế độ Thư thả chậm hơn (GDD 5) */

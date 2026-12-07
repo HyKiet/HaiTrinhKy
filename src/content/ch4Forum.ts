@@ -12,7 +12,7 @@ export const FORUM_ROUNDS: DebateRound[] = [
       {
         id: 'r1.chau-ban',
         basis: 'history',
-        text: 'Lịch sử không nói bằng lời đồn. Công văn 1938 và Châu bản triều Nguyễn chứng minh chúng tôi quản lý liên tục khi quần đảo chưa từng là đất vô chủ.',
+        text: 'Châu bản triều Nguyễn và văn bản hành chính năm 1938 chứng minh Việt Nam xác lập chủ quyền từ khi hai quần đảo còn là đất vô chủ và quản lý liên tục, không đứt quãng.',
         correct: true,
       },
       {

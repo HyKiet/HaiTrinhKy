@@ -1,4 +1,4 @@
-// Chương 1 (GDD 4): 1A Hải trình, 1C Đo rạn Trường Sa, Kết chương Đại Nam Nhất Thống Toàn Đồ.
+// Chương 1 (GDD 4): 1A Hải trình, 1C Đo rạn Hoàng Sa, Kết chương Đại Nam Nhất Thống Toàn Đồ.
 // 1B Dựng mốc nằm ở IslandActivity.tsx (khoảnh khắc đặt chân).
 // Dẫn truyện bằng khung thoại (content/narration.ts): Cai thuyền nói ở mỗi chặng, mỗi bước; xong hoạt động thì nói hết
 // lượt rồi mới sang việc sau. Làm sai: chân dung Cai thuyền lo lắng hiện cạnh lời giải thích.
@@ -256,7 +256,7 @@ export function Voyage({ def }: ActivityProps) {
   )
 }
 
-// ---------- 1C Đo rạn Trường Sa ----------
+// ---------- 1C Đo rạn Hoàng Sa ----------
 
 export function Reef({ def }: ActivityProps) {
   const picks = useDiorama((s) => s.reefPicks)

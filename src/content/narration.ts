@@ -84,7 +84,7 @@ export const BEATS = {
   /** Bảng tự chọn thứ tự hoạt động (GDD 3: Chương 1 cho chọn B hoặc C trước) */
   pick: {
     ch1: [
-      { speaker: 'caiThuyen', expr: 'calm', text: 'Hai việc đang chờ: dựng mốc trên đảo Hoàng Sa, hoặc theo đoàn đo rạn Trường Sa. Ngươi chọn việc nào trước?' },
+      { speaker: 'caiThuyen', expr: 'calm', text: 'Hai việc đang chờ ở Hoàng Sa: dựng mốc trên đảo, hoặc theo đoàn đo rạn. Ngươi chọn việc nào trước?' },
     ],
   } as Partial<Record<SceneId, DialogueLine[]>>,
   reefDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Đường viền rạn khép lại rồi. Tấm bản đồ sau này sẽ có thêm một nét chuẩn.' }] as DialogueLine[],

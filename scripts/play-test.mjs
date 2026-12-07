@@ -244,7 +244,7 @@ await place('Paracel', '1701–1702')
 await place('Gia Long', '1816')
 check(await waitFor(() => has('Bạn muốn làm việc nào trước?'), 8000, 'chọn B/C'), 'xong 1A thì được tự chọn B hoặc C')
 check(await waitFor(() => said('Ngươi chọn việc nào trước', 'caiThuyen'), 4000, 'lời chọn việc'), 'Cai thuyền hỏi người chơi chọn việc nào trước')
-await clickWait('Đo rạn Trường Sa')
+await clickWait('Đo rạn Hoàng Sa')
 await waitAct('ch1.reef')
 await evalJs(`window.__htk.diorama.getState().pick(3.9, -3.9)`)
 await sleep(300)
@@ -253,6 +253,8 @@ for (const t of reefPts) {
   await evalJs(`window.__htk.diorama.getState().pick(${t.x + 0.02}, ${t.z})`)
   await sleep(150)
 }
+await sleep(400)
+await shot('do-ran-hoang-sa')
 check(await waitFor(async () => (await g()).completedActivities.includes('ch1.reef'), 8000, 'đo rạn xong'), 'chấm đủ 6 điểm thì xong 1C (có 1 lần chấm trượt)')
 
 check(await waitFor(() => said('Đường viền rạn khép lại', 'caiThuyen'), 4000, 'lời xong rạn'), 'đo xong rạn thì Cai thuyền khen')
@@ -456,7 +458,7 @@ await waitAct('ch4.forum', 10000)
 await clickWait('UNCLOS 1982 trao cho mỗi')
 check(await waitFor(() => has('UNCLOS ra đời năm 1982'), 3000, 'giải thích sai'), 'đưa thẻ sai thì hiện giải thích rồi chọn lại')
 await shot('dien-dan-sai')
-for (const [i, key] of ['Lịch sử không nói bằng lời đồn', 'Tòa Trọng tài năm 2016 đã chốt', 'Đội Hoàng Sa thế kỷ XVII, cọc mốc', 'Hiến chương Liên Hợp Quốc', 'Theo UNCLOS và Luật Biển 2012'].entries()) {
+for (const [i, key] of ['Châu bản triều Nguyễn và văn bản hành chính', 'Tòa Trọng tài năm 2016 đã chốt', 'Đội Hoàng Sa thế kỷ XVII, cọc mốc', 'Hiến chương Liên Hợp Quốc', 'Theo UNCLOS và Luật Biển 2012'].entries()) {
   await clickWait(key, 6000)
   await sleep(500)
   if (i === 0) await shot('dien-dan-bac-bo')

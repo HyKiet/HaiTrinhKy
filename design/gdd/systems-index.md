@@ -1,7 +1,8 @@
 # Systems Index — Hải Trình Ký
 
-GDD gốc là một tài liệu duy nhất: `hai-trinh-ky-gdd.md` (bản sao chỉ đọc của Google Docs, chép lại lần 2 ngày 30/11/2026:
-bỏ góc nhìn thứ nhất, thêm cận cảnh 3/4 + mặt cắt và chân dung NPC 2D, xem ADR-0002).
+GDD gốc là một tài liệu duy nhất: `hai-trinh-ky-gdd.md` (bản sao chỉ đọc của Google Docs, chép lại lần 3 ngày 07/12/2026:
+sửa sử liệu ngày 03/12 và thêm mục 13 "Đề xuất cơ chế bổ sung" đang chờ nhóm duyệt, chưa làm vào code. Lần 2 ngày
+30/11/2026: bỏ góc nhìn thứ nhất, thêm cận cảnh 3/4 + mặt cắt và chân dung NPC 2D, xem ADR-0002).
 Bảng này nối từng hệ thống trong GDD với nơi nó nằm trong code và trạng thái hiện tại.
 Khi tách một hệ thống ra GDD riêng (`/design-system`), đặt file trong thư mục này và thêm link ở cột "GDD riêng".
 
@@ -39,7 +40,7 @@ Trạng thái: **Có** = đã chạy được · **Tạm** = bản dựng tạm 
 | Mở đầu: soi đèn pin, khôi phục la bàn, làm quen sa bàn | `intro.*` | bàn 2D, sa bàn (`chapters/intro/`) | Có (Thực tập sinh dẫn truyện qua khung thoại) |
 | 1A Hải trình | `ch1.voyage` | sa bàn (`scenes3d/layers`, `chapters/ch1/Ch1Activities.tsx`) | Có (ghép hải đồ có đường lệch khi sai, bấm phao / A W D, dây dò, tiếp tế, ghi chép phương Tây) |
 | 1B Dựng mốc Hoàng Sa | `ch1.markers` | cận cảnh (`scenes3d/Ch1Island.tsx`, `chapters/ch1/`) | Có (cận cảnh 3/4, Cai thuyền dẫn, nước dâng, tàu buôn) |
-| 1C Đo rạn Trường Sa | `ch1.reef` | sa bàn | Có (dây dò theo chuột, vành rạn sáng khi rê) |
+| 1C Đo rạn Hoàng Sa | `ch1.reef` | sa bàn (`scenes3d/layers/geometry.ts`) | Có (vành Lưỡi Liềm theo GDD 03/12; dây dò theo chuột, khúc vành ngập nước sáng khi rê) |
 | Kết chương 1: Đại Nam Nhất Thống Toàn Đồ | `ch1.map1838` | bàn 2D | Có |
 | 2A Dựng trạm và khảo sát | `ch2.station` | sa bàn | Tạm |
 | 2B Đêm bão | `ch2.storm` | cận cảnh | Tạm |

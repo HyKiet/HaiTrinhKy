@@ -1,7 +1,8 @@
 // Chữ trên màn hình vào game (ADR-0003). Chỉ nhắc lại thông tin đã có trong GDD 1, 2, 6; không có dữ kiện lịch sử.
 export const TITLE = {
   name: 'Hải Trình Ký',
-  subtitle: 'Sổ Hải Trình · 1490 – 2026',
+  /** GDD 1 (bản 03/12): nhật ký 4 thế hệ từ thế kỷ XVII đến năm 2026 */
+  subtitle: 'Sổ Hải Trình · thế kỷ XVII – 2026',
   /** GDD 1, 3: cuốn nhật ký truyền đời của gia tộc qua 4 thế hệ, ba con số khóa trên bìa */
   blurb: 'Cuốn nhật ký của gia tộc bạn, bốn thế hệ, ba con số còn khóa trên bìa.',
   /** GDD 1 (thời lượng), GDD 6 (chơi trọn bằng chuột) */

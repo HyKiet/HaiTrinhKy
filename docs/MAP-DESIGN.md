@@ -48,9 +48,9 @@ Vị trí đảo trên sa bàn là **bố cục cách điệu cho dễ chơi**, 
 | --- | --- | --- |
 | Đất liền | x từ -4 đến khoảng -3,1 | Nền, không chơi |
 | Cù Lao Ré | (-2,3; -0,6) | Điểm xuất phát chặng 1, ghé tiếp tế |
-| Nhóm Lưỡi Liềm | vòng quanh (1,0; 0,3), mở về phía bắc | Chặng 2 "làm việc", 1B dựng miếu, bia, 10 cọc ở đảo Hoàng Sa |
+| Nhóm Lưỡi Liềm | vòng quanh (1,0; 0,3), mở về phía bắc | Chặng 2 "làm việc", 1B dựng miếu, bia, 10 cọc ở đảo Hoàng Sa; 1C đo viền rạn Lưỡi Liềm (GDD 03/12, điểm đo chỉ ở khúc vành ngập nước) |
 | Nhóm An Vĩnh | quanh (2,45; 2,55) | Trang trí, mở rộng sau |
-| Khung phụ Trường Sa | góc đông nam, x > 1,6 và y < -1,6 | 1C đo viền rạn `Ran_TruongSa` |
+| Khung phụ Trường Sa | góc đông nam, x > 1,6 và y < -1,6 | Nền. Trước GDD 03/12, 1C đo viền rạn `Ran_TruongSa` ở đây; nay 1C chuyển sang nhóm Lưỡi Liềm |
 | Đường đi biển | `Mark_Route_1` → `Mark_Route_5` | 1A lái thuyền, đường đỏ nét đứt |
 
 ## Quy ước tên trong map
