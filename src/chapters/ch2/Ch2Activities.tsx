@@ -18,7 +18,11 @@ import {
   STATION_PINS,
   WEAK_REPLY,
 } from '../../content/ch2'
+import { activityBeat, BEATS, isNarrated, reactor } from '../../content/narration'
 import { expandBuild } from '../../engine3d/diorama/structures'
+import { useCh2 } from '../../state/ch2Store'
+import { useCloseup } from '../../state/closeupStore'
+import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
@@ -30,6 +34,7 @@ import { Debate } from '../../ui/minigames/debate/Debate'
 import { SlotMatch } from '../../ui/minigames/slotMatch/SlotMatch'
 
 const game = () => useGame.getState()
+const say = (...args: Parameters<ReturnType<typeof useDialogue.getState>['say']>) => useDialogue.getState().say(...args)
 
 // ---------- 2A Dựng trạm và khảo sát ----------
 
@@ -41,21 +46,43 @@ export function Station({ def }: ActivityProps) {
         set={STATION_PINS}
         reveal={assisted}
         failText={def.fail}
+        failSpeaker={reactor(def.id)}
         onWrong={(_, item) => game().failAttempt(def.id, `pin:${item.id}`)}
         onCorrect={(slot) => {
           const b = STATION_BUILDS[slot.id]
           if (b) useDiorama.getState().build(expandBuild(b))
         }}
-        onDone={() => setTimeout(() => game().completeActivity({ activityId: def.id, assisted }), 900)}
+        onDone={() => setTimeout(() => say(BEATS.stationDone, () => game().completeActivity({ activityId: def.id, assisted })), 900)}
       />
     </SheetFrame>
   )
 }
 
 // ---------- 2B Đêm bão ----------
+// Cận cảnh 3/4 trạm 48860 (scenes3d/Ch2Station.tsx): bảng này ghi điện, số bản tin, lần hụt vào ch2Store để đèn trong
+// trạm, bánh đà, sóng vô tuyến và ba con tàu phản ứng. Không thêm thao tác 3D: vào cảnh thì máy quay lướt xuống, mái
+// nhấc lên, Kỹ thuật viên nói lời dẫn, nói xong bảng tự mở ở cạnh phải và đồng hồ mới chạy.
 
-/** Máy phát: kim chạy qua lại, bấm khi kim ở vùng xanh để nạp điện. Chế độ Thư thả: máy tự quay (GDD 4). */
-function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: (p: number) => number) => void; relaxed: boolean }) {
+/** Vào cận cảnh bao lâu thì Kỹ thuật viên lên tiếng (ms): mái nhà trạm nhấc lên ở giây thứ 2 (Ch2Station) */
+const STORM_BRIEF_MS = 2400
+/** Phát xong bản tin cuối, chờ con tàu bẻ lái vào chỗ trú rồi mới nói lời kết (ms) */
+const STORM_DONE_MS = 2600
+
+/**
+ * Máy phát: kim chạy qua lại, bấm khi kim ở vùng xanh để nạp điện. Chế độ Thư thả: máy tự quay (GDD 4).
+ * `paused`: nhân vật đang nói, điện không tụt và Space để sang lượt thoại chứ không quay máy.
+ */
+function Generator({
+  power,
+  setPower,
+  relaxed,
+  paused,
+}: {
+  power: number
+  setPower: (f: (p: number) => number) => void
+  relaxed: boolean
+  paused: boolean
+}) {
   const needle = useRef<HTMLDivElement>(null)
   const pos = useRef(0.5)
   const [msg, setMsg] = useState<{ good: boolean; id: number } | null>(null)
@@ -68,13 +95,14 @@ function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: 
       if (needle.current) needle.current.style.left = `${pos.current * 100}%`
       const dt = (now - last) / 1000
       last = now
-      setPower((p) => Math.max(0, Math.min(100, relaxed ? p + dt * 10 : p - dt * GENERATOR.drainPerSec)))
+      if (!paused) setPower((p) => Math.max(0, Math.min(100, relaxed ? p + dt * 10 : p - dt * GENERATOR.drainPerSec)))
       raf = requestAnimationFrame(loop)
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [relaxed, setPower])
+  }, [relaxed, paused, setPower])
   const crank = () => {
+    if (paused) return
     const good = Math.abs(pos.current - 0.5) <= GENERATOR.zone / 2
     sfx(good ? 'generator' : 'miss')
     setMsg({ good, id: Date.now() })
@@ -120,6 +148,11 @@ function Generator({ power, setPower, relaxed }: { power: number; setPower: (f: 
 
 export function Storm({ def }: ActivityProps) {
   const relaxed = useGame((s) => s.isRelaxedMode)
+  // Đồng hồ bản tin và máy phát dừng khi Kỹ thuật viên đang nói (đọc thoại không bị tính trễ giờ)
+  const talking = useDialogue(dialogueOpen)
+  const view = useCloseup((s) => s.view)
+  const consoleOpen = useCh2((s) => s.consoleOpen)
+  const [briefed, setBriefed] = useState(false)
   const [power, setPower] = useState(70)
   const [i, setI] = useState(0)
   const [turn, setTurn] = useState(0)
@@ -128,44 +161,72 @@ export function Storm({ def }: ActivityProps) {
   const [assisted, setAssisted] = useState(false)
   const b = BULLETINS[Math.min(i, BULLETINS.length - 1)]
 
+  // Mỗi lần vào hoạt động làm lại từ đầu; rời hoạt động thì cảnh sau không thấy trạng thái cũ
   useEffect(() => {
-    if (relaxed || i >= BULLETINS.length) return
-    setLeft(BULLETIN_SECONDS)
+    useCh2.getState().reset()
+    return () => useCh2.getState().reset()
+  }, [])
+  // Cảnh 3D đọc điện máy phát để đèn trong trạm sáng tối, bánh đà quay nhanh chậm
+  useEffect(() => useCh2.getState().setPower(power), [power])
+  // Máy quay đã lướt xuống cận cảnh: Kỹ thuật viên nói lời dẫn
+  useEffect(() => {
+    if (view !== 'closeup' || briefed) return
+    const t = setTimeout(() => {
+      setBriefed(true)
+      if (isNarrated(def.id)) say(activityBeat(def, false))
+    }, STORM_BRIEF_MS)
+    return () => clearTimeout(t)
+  }, [view, briefed, def])
+  // Nói xong thì bảng máy phát + điện đài mở (không gắn vào onDone: lượt thoại khác chen vào cũng không kẹt)
+  useEffect(() => {
+    if (briefed && !talking) useCh2.getState().openConsole()
+  }, [briefed, talking])
+
+  useEffect(() => {
+    if (!consoleOpen || relaxed || talking || i >= BULLETINS.length) return
     const t = setInterval(() => setLeft((x) => x - 1), 1000)
     return () => clearInterval(t)
-  }, [i, turn, relaxed])
+  }, [i, turn, relaxed, talking, consoleOpen])
 
   useEffect(() => {
     if (left > 0 || relaxed) return
     game().failAttempt(def.id, `storm:timeout:${i + 1}`)
+    useCh2.getState().fail()
     setFail({ text: def.fail, id: Date.now() })
     setTurn((t) => t + 1)
+    setLeft(BULLETIN_SECONDS)
   }, [left, relaxed, def.id, def.fail, i])
 
   const send = (code: string) => {
     if (power < 25) {
       sfx('bad')
       game().failAttempt(def.id, `storm:power:${i + 1}`)
+      useCh2.getState().fail()
       setFail({ text: def.fail, id: Date.now() })
       return
     }
     if (code !== b.answer) {
       sfx('bad')
       game().failAttempt(def.id, `storm:code:${i + 1}:${code}`)
+      useCh2.getState().fail()
       setFail({ text: 'Mã sai: tàu nhận được cảnh báo không đúng cấp gió hoặc hướng gió. Tra lại bảng mã.', id: Date.now() })
       return
     }
     sfx('radio')
+    useCh2.getState().send()
     setPower((p) => Math.max(0, p - 18))
     setFail(null)
-    if (i + 1 >= BULLETINS.length) setTimeout(() => game().completeActivity({ activityId: def.id, assisted }), 900)
+    setLeft(BULLETIN_SECONDS)
+    if (i + 1 >= BULLETINS.length) setTimeout(() => say(BEATS.stormDone, () => game().completeActivity({ activityId: def.id, assisted })), STORM_DONE_MS)
     setI(i + 1)
   }
 
+  if (!consoleOpen) return null
   return (
-    <SheetFrame def={def} wide onAssist={() => setAssisted(true)} resetKey={i}>
-      <div className="grid gap-3 md:grid-cols-2">
-        <Generator power={power} setPower={setPower} relaxed={relaxed} />
+    // Neo cạnh phải: nhà trạm và ba con tàu ở nửa trái màn hình, khung thoại ở dưới vẫn trống
+    <SheetFrame def={def} dock="right" onAssist={() => setAssisted(true)} resetKey={i}>
+      <div className="grid gap-3">
+        <Generator power={power} setPower={setPower} relaxed={relaxed} paused={talking} />
         <div className="rounded-xl bg-muc/5 p-3">
           <div className="flex items-baseline justify-between">
             <p className="font-semibold">
@@ -210,7 +271,7 @@ export function Storm({ def }: ActivityProps) {
           ))}
         </div>
       </details>
-      {fail && <FailNote text={fail.text} id={fail.id} />}
+      {fail && <FailNote text={fail.text} id={fail.id} speaker={reactor(def.id)} />}
     </SheetFrame>
   )
 }
@@ -304,7 +365,7 @@ export function ArchiveBox({ def }: ActivityProps) {
             setReveal(false)
             setRoundKey((k) => k + 1)
           }}
-          onFinish={() => game().completeActivity({ activityId: def.id })}
+          onFinish={() => say(BEATS.rumorsDone, () => game().completeActivity({ activityId: def.id }))}
         />
       </div>
     )
@@ -379,5 +440,5 @@ export function ArchiveBox({ def }: ActivityProps) {
 // ---------- Kết chương: San Francisco 1951, Geneva 1954 ----------
 
 export function Handover({ def }: ActivityProps) {
-  return <Captions lines={HANDOVER_CAPTIONS} seal="ĐÃ BÀN GIAO" onDone={() => game().completeActivity({ activityId: def.id })} />
+  return <Captions lines={HANDOVER_CAPTIONS} seal="ĐÃ BÀN GIAO" onDone={() => say(BEATS.handoverDone, () => game().completeActivity({ activityId: def.id }))} />
 }

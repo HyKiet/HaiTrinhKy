@@ -8,13 +8,23 @@ export const ACTIVITY_QUEST: Partial<Record<ActivityId, string>> = {
   'intro.flashlight': 'Rê đèn pin lên ba tủ kính để tìm ba con số',
   'intro.compass': 'Kéo ba mảnh đồng vào đúng khe trên la bàn',
   'intro.sandtable': 'Xoay, phóng to sa bàn rồi bấm nhãn Hoàng Sa và Trường Sa',
-  'ch1.reef': 'Chấm 6 điểm đo quanh vành rạn Trường Sa',
+  'ch1.reef': 'Chấm 6 điểm đo quanh vành rạn Hoàng Sa',
   'ch1.map1838': 'Đặt Hoàng Sa và Vạn Lý Trường Sa lên Toàn đồ 1838',
+  'ch2.station': 'Ghim mỗi tờ giấy vào đúng mốc năm trên bảng',
+  'ch2.storm': 'Giữ điện cho máy phát, tra mã và phát đủ 3 bản tin',
+  'ch2.archiveBox': 'Xếp đồ vào hộp chống nước 6 ô rồi đóng nắp',
+  'ch3.conveyor': 'Soi kính lúp, đóng dấu DUYỆT hoặc LOẠI từng công văn',
+  'ch3.stele1956': 'Đặt bia và con dấu lên bệ đá, rồi nện bia ba nhát',
+  'ch3.records': 'Đối chiếu bảng luật 1961 và 1973, đóng dấu từng công văn',
+  'ch4.legalChart': 'Thả phao từ bờ ra khơi cho từng vùng biển',
+  'ch4.greenIsland': 'Làm từng việc ở vòng sáng trên đảo, rồi tới bàn số hóa',
+  'ch4.forum': 'Chọn thẻ bác bỏ đúng luận điệu ở mỗi vòng',
 }
 
 /** Bảng tự chọn thứ tự hoạt động (GDD 3) */
 export const PICK_QUEST: Partial<Record<SceneId, string>> = {
-  ch1: 'Chọn việc làm trước: dựng mốc Hoàng Sa hoặc đo rạn Trường Sa',
+  ch1: 'Chọn việc làm trước ở Hoàng Sa: dựng mốc hoặc đo rạn',
+  ch4: 'Chọn việc làm trước: đo hải đồ pháp lý hoặc phủ xanh đảo',
 }
 
 /** 1A Hải trình theo từng bước */

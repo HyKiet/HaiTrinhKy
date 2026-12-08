@@ -127,9 +127,10 @@ export const FOCUS: Record<string, FocusPoint> = {
   // 1B: sa bàn lướt sát đảo Hoàng Sa ngay trước khi chuyển sang cảnh cận cảnh 3/4
   'dao-hoang-sa': { x: 0.3, z: -2.7, dist: 2.3 },
   'truong-sa-lon': { x: 1.4, z: 2.3, dist: 5 },
-  // 1C: nhìn vào vành rạn quanh Trường Sa Lớn (ts-ran-1, tâm z 2.95). Điểm nhìn lùi về nam 0.35 để cả vành nằm ở nửa
-  // trên màn hình, không bị bảng hoạt động ở đáy che (kể cả khi bảng cao lên vì hiện câu báo sai)
-  'ran-truong-sa-lon': { x: 0.65, z: 3.3, dist: 4.2 },
+  // 1C: nhìn vào vành Lưỡi Liềm ở Hoàng Sa (luoi-liem, tâm z -2.5; GDD 03/12 chuyển 1C từ Trường Sa sang Hoàng Sa).
+  // Điểm nhìn lùi về nam 0.35 để cả vành nằm ở nửa trên màn hình, không bị bảng hoạt động ở đáy che (kể cả khi bảng
+  // cao lên vì hiện câu báo sai)
+  'ran-luoi-liem': { x: 0.42, z: -2.15, dist: 4.2 },
   shelf: { x: -0.8, z: 1.2, dist: 9.5 },
 }
 

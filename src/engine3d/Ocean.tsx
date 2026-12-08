@@ -23,6 +23,9 @@ const fragment = /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uSky;
   uniform vec3 uSunDir;
+  uniform float uChop;
+  uniform float uGlint;
+  uniform vec3 uFoam;
   uniform sampler2D uHeight;
   uniform vec4 uBounds;
   uniform vec2 uRange;
@@ -43,7 +46,7 @@ const fragment = /* glsl */ `
     g += d2 * 0.6 * 0.035 * cos(dot(p, d2) * 0.6 + uTime * 1.6);
     g += d3 * 1.3 * 0.015 * cos(dot(p, d3) * 1.3 + uTime * 2.3);
     g += d4 * 2.7 * 0.006 * cos(dot(p, d4) * 2.7 + uTime * 3.1);
-    return g;
+    return g * uChop;
   }
   float terrain(vec2 xz) {
     vec2 uv = vec2((xz.x - uBounds.x) / uBounds.z, (-xz.y - uBounds.y) / uBounds.w);
@@ -69,12 +72,12 @@ const fragment = /* glsl */ `
     float edge = 1.0 - smoothstep(0.0, 0.32 + n1 * 0.18, depth);
     float pulse = 0.55 + 0.45 * sin(uTime * 1.6 - depth * 9.0 + n1 * 3.0);
     float foam = edge * pulse * smoothstep(0.35, 0.65, noise(vWorldPos.xz * 2.3 - uTime * 0.4) + edge * 0.4);
-    col = mix(col, vec3(1.0), foam * 0.85);
+    col = mix(col, uFoam, foam * 0.85);
     alpha = max(alpha, foam * 0.9);
 
     // Lấp lánh nắng
     vec3 h = normalize(uSunDir + v);
-    float spec = pow(max(dot(n, h), 0.0), 220.0) * 2.2;
+    float spec = pow(max(dot(n, h), 0.0), 220.0) * uGlint;
     col += spec;
     alpha = max(alpha, min(1.0, spec));
 
@@ -84,10 +87,39 @@ const fragment = /* glsl */ `
   }
 `
 
+/** Màu và độ động của mặt biển; mặc định là biển sáng nắng của Chương 1 */
+export interface OceanLook {
+  shallow: string
+  deep: string
+  /** Màu trời phản chiếu ở góc nhìn xiên */
+  sky: string
+  /** Độ dốc sóng (1 = biển êm) */
+  chop: number
+  /** Độ lấp lánh nắng (0 = không có nắng, ví dụ ban đêm) */
+  glint: number
+  /** Màu bọt sóng (mặt biển không nhận đèn: ban đêm bọt phải tối lại) */
+  foam: string
+}
+
+export const DAY_SEA: OceanLook = { shallow: '#7fded2', deep: '#145a7e', sky: '#bfe3f2', chop: 1, glint: 2.2, foam: '#ffffff' }
+
 /**
  * `level`: mực nước so với mặc định (m). Đổi thì mặt nước dâng / rút từ từ (nước dâng ở 1B, GDD 4).
+ * `look`: màu biển (đêm bão 2B: biển sẫm, sóng to, không lấp lánh).
  */
-export function Ocean({ heightmap, sunDir, size = 3000, level = 0 }: { heightmap: Heightmap; sunDir: THREE.Vector3; size?: number; level?: number }) {
+export function Ocean({
+  heightmap,
+  sunDir,
+  size = 3000,
+  level = 0,
+  look = DAY_SEA,
+}: {
+  heightmap: Heightmap
+  sunDir: THREE.Vector3
+  size?: number
+  level?: number
+  look?: OceanLook
+}) {
   const material = useMemo(() => {
     return new THREE.ShaderMaterial({
       vertexShader: vertex,
@@ -99,9 +131,12 @@ export function Ocean({ heightmap, sunDir, size = 3000, level = 0 }: { heightmap
         THREE.UniformsLib.fog,
         {
           uTime: { value: 0 },
-          uShallow: { value: new THREE.Color('#7fded2') },
-          uDeep: { value: new THREE.Color('#145a7e') },
-          uSky: { value: new THREE.Color('#bfe3f2') },
+          uShallow: { value: new THREE.Color(look.shallow) },
+          uDeep: { value: new THREE.Color(look.deep) },
+          uSky: { value: new THREE.Color(look.sky) },
+          uChop: { value: look.chop },
+          uGlint: { value: look.glint },
+          uFoam: { value: new THREE.Color(look.foam) },
           uSunDir: { value: sunDir.clone().normalize() },
           uHeight: { value: heightmap.toTexture() },
           uBounds: { value: heightmap.bounds() },
@@ -109,7 +144,7 @@ export function Ocean({ heightmap, sunDir, size = 3000, level = 0 }: { heightmap
         },
       ]),
     })
-  }, [heightmap, sunDir])
+  }, [heightmap, sunDir, look])
   const mesh = useRef<THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>>(null)
   useFrame(({ clock }, dt) => {
     const m = mesh.current

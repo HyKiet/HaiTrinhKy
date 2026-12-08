@@ -152,5 +152,5 @@ export const HANDOVER_CAPTIONS = [
   'San Francisco, ngày 7/9/1951.',
   'Trước đại diện 51 nước, Thủ tướng Trần Văn Hữu khẳng định chủ quyền lâu đời với Hoàng Sa và Trường Sa.',
   'Không một đại biểu nào phản đối.',
-  'Năm 1954, hộp hồ sơ được đóng dấu bàn giao. Hải trình sang trang mới.',
+  'Sau Hiệp định Geneva 1954, hộp hồ sơ được đóng dấu bàn giao cho chính quyền Quốc gia Việt Nam (từ 10/1955 là Việt Nam Cộng hòa).',
 ]

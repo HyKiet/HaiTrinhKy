@@ -14,7 +14,7 @@ import { activityBeat, BEATS, isNarrated } from '../content/narration'
 import { activityDef, nextScene, sceneDef } from '../content/scenes'
 import { DioramaCanvas } from '../engine3d/diorama/DioramaCanvas'
 import { World } from '../engine3d/World'
-import { closeupScene, dioramaLayer } from '../scenes3d'
+import { closeupMood, closeupScene, dioramaLayer } from '../scenes3d'
 import { dialogueOpen, useDialogue } from '../state/dialogueStore'
 import { useDiorama } from '../state/dioramaStore'
 import { useCloseup } from '../state/closeupStore'
@@ -69,9 +69,10 @@ export function ActivityHost() {
   // Dòng nhắc theo bước của hoạt động trước cũng vậy
   useEffect(() => useQuest.getState().setStep(null), [current])
 
-  // Màn dẫn truyện: vào hoạt động thì nhân vật nói lời dẫn; hoạt động đầu tiên của màn thêm lời vào màn
+  // Màn dẫn truyện: vào hoạt động thì nhân vật nói lời dẫn; hoạt động đầu tiên của màn thêm lời vào màn.
+  // Cảnh cận cảnh tự nói khi máy quay đã lướt xuống; hoạt động cận cảnh chưa có cảnh 3D thì nói ở đây như sa bàn.
   useEffect(() => {
-    if (!diarySeen || !current || !isNarrated(current) || stage === 'closeup') return
+    if (!diarySeen || !current || !isNarrated(current) || wantsCloseup) return
     const a = activityDef(current)
     if (!a) return
     const first = !sceneDef(scene).activities.some((x) => useGame.getState().completedActivities.includes(x.id))
@@ -101,7 +102,7 @@ export function ActivityHost() {
     <>
       {closeup && Closeup ? (
         <>
-          <World>{createElement(Closeup)}</World>
+          <World mood={closeupMood(current)}>{createElement(Closeup)}</World>
           <CloseupHud />
         </>
       ) : stage === 'desk' ? (

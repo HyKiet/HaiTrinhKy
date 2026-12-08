@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { CARD_COUNT, SCENE_IDS } from '../../contracts/ids'
 import { PLEDGE_MAX, pledgeAllowed } from '../../content/pledge'
 import { BADGES, KEY_NUMBERS, rankOf } from '../../content/progression'
-import { APPRAISAL, ARCHIVE, TIMELINE_END, TIMELINE_MARKS, TIMELINE_START, TITLES } from '../../content/outro'
+import { APPRAISAL, ARCHIVE, DIARY_SPAN, TIMELINE_END, TIMELINE_MARKS, TIMELINE_START, TITLES } from '../../content/outro'
 import { STAKES, useCh1 } from '../../state/ch1Store'
 import { useCh3 } from '../../state/ch3Store'
 import { useDiorama } from '../../state/dioramaStore'
@@ -106,9 +106,9 @@ export function Summary({ def }: ActivityProps) {
             </span>
           </div>
           <div className="mt-5 flex items-center gap-3 font-serif">
-            <span className="text-4xl font-bold">1490</span>
-            <span className="flex-1 border-t-2 border-dashed border-muc/40 text-center text-xs text-muc/60">⛵ 4 thế hệ · 536 năm</span>
-            <span className="text-4xl font-bold">2026</span>
+            <span className="text-2xl font-bold">{DIARY_SPAN.from}</span>
+            <span className="flex-1 border-t-2 border-dashed border-muc/40 text-center text-base text-muc/60">⛵ {DIARY_SPAN.label}</span>
+            <span className="text-4xl font-bold">{DIARY_SPAN.to}</span>
           </div>
           <dl className="mt-5 grid grid-cols-4 gap-3 text-center text-sm">
             <div>

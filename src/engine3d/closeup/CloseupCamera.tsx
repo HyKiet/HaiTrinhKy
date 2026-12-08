@@ -27,13 +27,15 @@ interface Props {
   azimuthRange?: number
   minDistance?: number
   maxDistance?: number
+  /** Góc nghiêng tính từ phương thẳng đứng (radian); nhỏ hơn = nhìn dốc hơn (mặt cắt 2B cần nhìn sâu vào trong nhà) */
+  polar?: number
 }
 
-/** Góc nghiêng tính từ phương thẳng đứng: 3/4 nhìn chéo xuống (GDD 7) */
+/** Góc nghiêng mặc định tính từ phương thẳng đứng: 3/4 nhìn chéo xuống (GDD 7) */
 const POLAR = 0.95
 const POLAR_RANGE = 0.18
 
-export function CloseupCamera({ home, focus = null, azimuthRange = 0.9, minDistance = 20, maxDistance = 170 }: Props) {
+export function CloseupCamera({ home, focus = null, azimuthRange = 0.9, minDistance = 20, maxDistance = 170, polar = POLAR }: Props) {
   const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((s) => s.camera)
   const anim = useRef<{ target: THREE.Vector3; dist: number; t: number } | null>(null)
@@ -44,7 +46,7 @@ export function CloseupCamera({ home, focus = null, azimuthRange = 0.9, minDista
   // Lúc vào: đặt máy quay cao và xa hơn nhiều rồi lướt xuống
   useEffect(() => {
     const t = new THREE.Vector3(...home.target)
-    camera.position.copy(new THREE.Vector3().setFromSphericalCoords(home.dist * 2.3, POLAR - 0.45, home.azimuth).add(t))
+    camera.position.copy(new THREE.Vector3().setFromSphericalCoords(home.dist * 2.3, Math.max(0.1, polar - 0.45), home.azimuth).add(t))
     camera.lookAt(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ một lần khi cảnh gắn vào
   }, [])
@@ -67,7 +69,7 @@ export function CloseupCamera({ home, focus = null, azimuthRange = 0.9, minDista
       c.target.lerp(a.target, k)
       const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(c.target))
       sph.radius = THREE.MathUtils.lerp(sph.radius, a.dist, k)
-      sph.phi = THREE.MathUtils.lerp(sph.phi, POLAR, k)
+      sph.phi = THREE.MathUtils.lerp(sph.phi, polar, k)
       camera.position.setFromSpherical(sph).add(c.target)
       if ((c.target.distanceTo(a.target) < 0.05 && Math.abs(sph.radius - a.dist) < 0.1) || a.t > 6) anim.current = null
     }
@@ -87,8 +89,8 @@ export function CloseupCamera({ home, focus = null, azimuthRange = 0.9, minDista
       target={home.target as [number, number, number]}
       minDistance={minDistance}
       maxDistance={maxDistance}
-      minPolarAngle={POLAR - POLAR_RANGE}
-      maxPolarAngle={POLAR + POLAR_RANGE}
+      minPolarAngle={polar - POLAR_RANGE}
+      maxPolarAngle={polar + POLAR_RANGE}
       minAzimuthAngle={home.azimuth - azimuthRange}
       maxAzimuthAngle={home.azimuth + azimuthRange}
       mouseButtons={{ LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }}

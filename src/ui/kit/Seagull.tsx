@@ -8,11 +8,14 @@ export function Seagull({
   hints,
   canAssist,
   onAssist,
+  besidePanel,
 }: {
   level: HintLevel
   hints: [string, string]
   canAssist?: boolean
   onAssist?: () => void
+  /** Bảng hoạt động neo cạnh phải (cận cảnh 3/4): hiện bên trái bảng, không che bảng */
+  besidePanel?: boolean
 }) {
   const show = level > 0 || canAssist
   return (
@@ -22,7 +25,7 @@ export function Seagull({
           initial={{ opacity: 0, x: 40 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 40 }}
-          className="paper absolute right-4 bottom-28 z-40 flex max-w-sm items-start gap-3 rounded-2xl p-4 text-muc shadow-2xl"
+          className={`paper absolute bottom-28 z-40 flex max-w-sm items-start gap-3 rounded-2xl p-4 text-muc shadow-2xl ${besidePanel ? 'right-4 md:right-[29rem]' : 'right-4'}`}
           role="status"
         >
           <span aria-hidden className="text-3xl">

@@ -15,6 +15,12 @@ export const TIMELINE_MARKS = [
 export const TIMELINE_START = 1490
 export const TIMELINE_END = 2026
 
+/**
+ * Khoảng thời gian của cuốn Sổ in trên Thẻ Căn Cước. GDD 1 (bản 03/12): nhật ký 4 thế hệ "từ thế kỷ XVII đến năm
+ * 2026". Thanh trượt vẫn bắt đầu từ 1490 vì GDD 3 và 4 "Màn kết" còn ghi 1490–2026.
+ */
+export const DIARY_SPAN = { from: 'Thế kỷ XVII', to: '2026', label: '4 thế hệ' }
+
 /** Danh hiệu cá nhân hóa trên Thẻ Căn Cước (GDD 4 "Màn kết") */
 export const TITLES = {
   forum: 'Chiến Thần Luật Biển',
@@ -32,7 +38,7 @@ export const ARCHIVE = [
   { title: 'Đại Nam Nhất Thống Toàn Đồ', year: 'Khoảng 1838', kind: 'Bản đồ' },
   { title: 'Trạm khí tượng Hoàng Sa (mã 48860)', year: '1938', kind: 'Hồ sơ' },
   { title: 'Sắc lệnh 143/NV', year: '1956', kind: 'Văn bản pháp lý' },
-  { title: 'Sắc lệnh 174/NV · Nghị định 420-BNV-HĐP/26', year: '1961 · 1973', kind: 'Văn bản pháp lý' },
+  { title: 'Sắc lệnh 174/NV · Nghị định 420-BNV/HCĐP/26', year: '1961 · 1973', kind: 'Văn bản pháp lý' },
   { title: 'Công ước Liên Hợp Quốc về Luật Biển (UNCLOS)', year: '1982', kind: 'Điều ước quốc tế' },
 ]
 

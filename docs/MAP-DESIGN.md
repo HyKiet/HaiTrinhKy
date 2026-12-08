@@ -21,9 +21,9 @@ Vị trí đảo trên sa bàn là **bố cục cách điệu cho dễ chơi**, 
 | --- | --- | --- | --- | --- |
 | `MapCh1` | Sa bàn | Chương 1A, 1C | Bờ biển Quảng Ngãi, Cù Lao Ré, quần đảo Hoàng Sa (nhóm Lưỡi Liềm, nhóm An Vĩnh, Linh Côn, Tri Tôn), khung phụ Vạn Lý Trường Sa | Xong bản khối thô |
 | `MapHoangSa1836` | Cận cảnh 3/4 | Chương 1B | Đảo Hoàng Sa năm 1836: bãi đổ bộ, trại Đội Hoàng Sa, miếu, bia, bình phong, 10 chỗ hạ cọc, ghe bầu thả neo (xem mục riêng bên dưới) | Xong bản chơi được |
-| `MapDaoHoangSa` | Cận cảnh 3/4 | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm |
+| `MapDaoHoangSa` | Cận cảnh 3/4 | Chương 2 | Phóng to đảo Hoàng Sa (Pattle): chỗ đặt hải đăng, nhà trạm 48860, bia, cầu tàu. Viền nhóm Lưỡi Liềm mờ phía xa | Chưa làm. Cận cảnh 2B tạm mượn địa hình `MapHoangSa1836` (bỏ đồ năm 1836) |
 | `MapToanDo` | Sa bàn | Chương 3, Chương 4, Màn kết | Toàn cảnh: dải bờ biển Việt Nam phía tây, Hoàng Sa phía bắc, Trường Sa phía nam, không cần khung phụ. Chương 3 phủ lớp ranh giới tỉnh, Chương 4 phủ lớp vùng biển | Chưa làm |
-| `MapTruongSaLon` | Cận cảnh 3/4 | Chương 4D | Phóng to đảo Trường Sa Lớn: chỗ đặt vườn rau, tuabin gió, cây bàng vuông. Nhà giàn DK1 ở mép thềm lục địa | Chưa làm |
+| `MapTruongSaLon` | Cận cảnh 3/4 | Chương 3B, 4D | Phóng to đảo Trường Sa Lớn: bãi đất trống giữa đảo đặt bệ bia 1956 (3B); chỗ đặt vườn rau, tuabin gió, cây bàng vuông. Nhà giàn DK1 ở mép thềm lục địa (4D) | Chưa làm. Cận cảnh 3B, 4D tạm mượn địa hình `MapHoangSa1836` (bỏ đồ năm 1836) |
 | `PhongLuuTru` | Cận cảnh 3/4 | Mở đầu, Màn kết | Phòng lưu trữ: bàn nghiên cứu, 3 tủ kính, kệ hồ sơ. Sa bàn đặt trên bàn | Chưa làm (khối thô, chị Linh làm bản thật) |
 
 ## Map Chương 1
@@ -48,9 +48,9 @@ Vị trí đảo trên sa bàn là **bố cục cách điệu cho dễ chơi**, 
 | --- | --- | --- |
 | Đất liền | x từ -4 đến khoảng -3,1 | Nền, không chơi |
 | Cù Lao Ré | (-2,3; -0,6) | Điểm xuất phát chặng 1, ghé tiếp tế |
-| Nhóm Lưỡi Liềm | vòng quanh (1,0; 0,3), mở về phía bắc | Chặng 2 "làm việc", 1B dựng miếu, bia, 10 cọc ở đảo Hoàng Sa |
+| Nhóm Lưỡi Liềm | vòng quanh (1,0; 0,3), mở về phía bắc | Chặng 2 "làm việc", 1B dựng miếu, bia, 10 cọc ở đảo Hoàng Sa; 1C đo viền rạn Lưỡi Liềm (GDD 03/12, điểm đo chỉ ở khúc vành ngập nước) |
 | Nhóm An Vĩnh | quanh (2,45; 2,55) | Trang trí, mở rộng sau |
-| Khung phụ Trường Sa | góc đông nam, x > 1,6 và y < -1,6 | 1C đo viền rạn `Ran_TruongSa` |
+| Khung phụ Trường Sa | góc đông nam, x > 1,6 và y < -1,6 | Nền. Trước GDD 03/12, 1C đo viền rạn `Ran_TruongSa` ở đây; nay 1C chuyển sang nhóm Lưỡi Liềm |
 | Đường đi biển | `Mark_Route_1` → `Mark_Route_5` | 1A lái thuyền, đường đỏ nét đứt |
 
 ## Quy ước tên trong map

@@ -11,6 +11,7 @@ import { SCENE_IDS, type SceneId } from './contracts/ids'
 import { GalleryPage } from './dev/GalleryPage'
 import { useCh1 } from './state/ch1Store'
 import { useCh3 } from './state/ch3Store'
+import { useCh4 } from './state/ch4Store'
 import { useDialogue } from './state/dialogueStore'
 import { useDiorama } from './state/dioramaStore'
 import { useCloseup } from './state/closeupStore'
@@ -45,7 +46,7 @@ if (import.meta.env.DEV && (params.has('notitle') || scene || activity || params
 // ?nodiary (bản dev): bỏ qua trang nhật ký mở màn, để chụp ảnh / thử nhanh
 if (params.has('nodiary') && import.meta.env.DEV) useGame.setState({ diarySeen: [...SCENE_IDS] })
 // Bản dev: script thử tự động đọc và điều khiển trạng thái game
-if (import.meta.env.DEV) Object.assign(window, { __htk: { game: useGame, closeup: useCloseup, dialogue: useDialogue, profile: useProfile, ch1: useCh1, ch3: useCh3, diorama: useDiorama, session: SESSION, queue } })
+if (import.meta.env.DEV) Object.assign(window, { __htk: { game: useGame, closeup: useCloseup, dialogue: useDialogue, profile: useProfile, ch1: useCh1, ch3: useCh3, ch4: useCh4, diorama: useDiorama, session: SESSION, queue } })
 
 // Trang xem thử kho 3D phụ: ?gallery
 const gallery = params.has('gallery')

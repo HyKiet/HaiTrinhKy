@@ -65,7 +65,7 @@ export function ClickSpot({ position, label, icon, onClick, accent, radius = 1.6
               e.stopPropagation()
               onClick()
             }}
-            className={`paper pointer-events-auto flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-muc shadow-lg transition ${
+            className={`paper pointer-events-auto flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-base font-semibold whitespace-nowrap text-muc shadow-lg transition ${
               hover ? 'scale-110' : ''
             } ${accent ? 'border-[#ffd36b] ring-2 ring-[#ffd36b]/50' : 'border-trien/50'}`}
           >

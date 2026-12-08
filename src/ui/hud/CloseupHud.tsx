@@ -50,8 +50,9 @@ function NotePage() {
 export function CloseupHud() {
   const { toast, tasks, hintSeen, note } = useCloseup()
   const dismissHint = useCloseup((s) => s.dismissHint)
-  // Thông báo tự ẩn sau 6 giây: ghi nhớ id đã ẩn, thông báo mới (id khác) lại hiện
-  const [hiddenId, setHiddenId] = useState<number | null>(null)
+  // Thông báo tự ẩn sau 6 giây: ghi nhớ id đã ẩn, thông báo mới (id khác) lại hiện. Thông báo có sẵn từ cảnh cận cảnh
+  // trước (ví dụ "Đủ cây quanh miếu" của 1B) thì coi như đã ẩn, không hiện lại khi vào cảnh sau (2B).
+  const [hiddenId, setHiddenId] = useState<number | null>(() => useCloseup.getState().toast?.id ?? null)
   const visibleToast = toast && toast.id !== hiddenId ? toast : null
 
   useEffect(() => {

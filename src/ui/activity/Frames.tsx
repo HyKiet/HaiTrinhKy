@@ -1,6 +1,7 @@
 // Khung giao diện dùng chung cho mọi hoạt động (GDD 7 "Giao diện 2D": giấy dó, mực tàu, dấu triện đỏ).
 // - DeskFrame: bàn làm việc 2D (stage desk), học từ Papers, Please.
-// - SheetFrame: bảng trượt ở đáy màn hình, sa bàn 3D vẫn nhìn thấy phía trên (stage sandtable, cutscene).
+// - SheetFrame: bảng trượt ở đáy màn hình, sa bàn 3D vẫn nhìn thấy phía trên (stage sandtable, cutscene); `dock="right"`
+//   neo bảng vào cạnh phải cho khoảnh khắc cận cảnh 3/4 (công trình ở nửa trái, khung thoại ở dưới vẫn trống).
 // Cả hai hiện lời dẫn (ActivityDef.line) qua chân dung NPC của màn (ui/dialogue, ADR-0002) và hải âu gợi ý /
 // Auto-resolve (GDD 5). Màn đã dẫn truyện bằng khung thoại (content/narration.ts) thì lời dẫn nằm ở khung thoại, bảng
 // chỉ còn thao tác; bảng trượt xuống nhường chỗ khi nhân vật đang nói.
@@ -72,6 +73,7 @@ export function SheetFrame({
   resetKey,
   wide,
   hideLine,
+  dock = 'bottom',
 }: {
   def: ActivityDef
   children: ReactNode
@@ -81,24 +83,29 @@ export function SheetFrame({
   wide?: boolean
   /** Không hiện lời dẫn mở đầu (hoạt động đã có lời NPC riêng cho từng bước) */
   hideLine?: boolean
+  /** bottom: đáy màn hình (mặc định); right: cạnh phải, dưới dòng nhiệm vụ (cận cảnh 3/4) */
+  dock?: 'bottom' | 'right'
 }) {
   const { level, canAssist } = useAssist(def, { paused, resetKey })
   const talking = useDialogue(dialogueOpen)
+  const right = dock === 'right'
   return (
     <>
       <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        animate={talking ? { opacity: 0, y: 60 } : { opacity: 1, y: 0 }}
+        initial={right ? { opacity: 0, x: 40 } : { opacity: 0, y: 30 }}
+        animate={talking ? (right ? { opacity: 0, x: 60 } : { opacity: 0, y: 60 }) : { opacity: 1, x: 0, y: 0 }}
         aria-hidden={talking}
-        className={`paper paper-grain absolute bottom-3 left-1/2 z-20 max-h-[46vh] -translate-x-1/2 overflow-y-auto rounded-2xl p-4 text-muc shadow-2xl ${
-          wide ? 'w-[min(96vw,58rem)]' : 'w-[min(94vw,40rem)]'
+        className={`paper paper-grain absolute z-20 overflow-y-auto rounded-2xl p-4 text-muc shadow-2xl ${
+          right
+            ? 'top-20 right-4 max-h-[calc(100vh-6rem)] w-[min(94vw,26rem)]'
+            : `bottom-3 left-1/2 max-h-[46vh] -translate-x-1/2 ${wide ? 'w-[min(96vw,58rem)]' : 'w-[min(94vw,40rem)]'}`
         } ${talking ? 'pointer-events-none' : ''}`}
       >
         <Kicker def={def} />
         {!hideLine && !isNarrated(def.id) && <OpeningLine def={def} />}
         {children}
       </motion.section>
-      <Seagull level={level} hints={def.hints} canAssist={canAssist && !!onAssist} onAssist={onAssist} />
+      <Seagull level={level} hints={def.hints} canAssist={canAssist && !!onAssist} onAssist={onAssist} besidePanel={right} />
     </>
   )
 }

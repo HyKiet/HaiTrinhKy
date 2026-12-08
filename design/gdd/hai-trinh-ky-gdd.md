@@ -1,6 +1,6 @@
 <!-- BẢN SAO CHỈ ĐỌC của GDD trên Google Docs (nguồn gốc, sửa ở đó rồi chép lại):
 https://docs.google.com/document/d/1vlQpxdS6R6hMRhXQtIT3lxrFAxH_4zaD2Mz0OzeGMnU
-Chép ngày 30/11/2026 (lần 2), revision AHj4eMSzARijajkdhQ8XqYQvy4gxDlwrWZD4... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
+Chép ngày 07/12/2026 (lần 3, thêm mục 13 và các chỗ sửa sử liệu ngày 03/12), revision AHj4eMTlPNe9cN2kPFOdwI7tJTUW... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
 và đoạn lặp (ví dụ chú thích nghị định 1933/1938 ở 2A, danh sách 5 mốc pháp lý ở 4B): sửa trên Google Docs trước,
 không sửa ở đây. Ảnh concept mục 12 nằm trên Google Docs, chưa chép vào repo. -->
 
@@ -10,7 +10,7 @@ Cập nhật ngày 30/11/2026
 
 ## 1. Tổng quan
 
-Hải Trình Ký là một game giáo dục 3D + 2D Hybrid chơi trực tiếp trên trình duyệt máy tính, thời lượng khoảng 33 phút. Người chơi vào vai một Thực tập sinh số hóa Gen Z vô tình đánh thức Sổ Hải Trình — cuốn nhật ký truyền đời của chính gia tộc mình qua 4 thế hệ từ năm 1490 đến 2026. Qua từng trang sổ, người chơi lần lượt hóa thân vào ký ức của cha ông để tự tay tạo lập, gìn giữ các bằng chứng chủ quyền Hoàng Sa – Trường Sa và dùng lại chính những tư liệu đó để đấu trí bảo vệ lẽ phải ở các giai đoạn sau.
+Hải Trình Ký là một game giáo dục 3D + 2D Hybrid chơi trực tiếp trên trình duyệt máy tính, thời lượng khoảng 33 phút. Người chơi vào vai một Thực tập sinh số hóa Gen Z vô tình đánh thức Sổ Hải Trình — cuốn nhật ký truyền đời của chính gia tộc mình 4 thế hệ từ thế kỷ XVII đến năm 2026. Qua từng trang sổ, người chơi lần lượt hóa thân vào ký ức của cha ông để tự tay tạo lập, gìn giữ các bằng chứng chủ quyền Hoàng Sa – Trường Sa và dùng lại chính những tư liệu đó để đấu trí bảo vệ lẽ phải ở các giai đoạn sau.
 
 | **Mục** | **Nội dung** |
 | --- | --- |
@@ -85,13 +85,13 @@ Mỗi màn gồm 3–4 hoạt động ngắn, mỗi hoạt động dưới 3 ph�
 
 ### Chương 1: Thủy thủ Đội Hoàng Sa (1490–1838, 7 phút)
 
-**Vai:** thủy thủ học việc dưới quyền Cai thuyền (nhân vật hư cấu). **Mục tiêu:** hoàn thành chuyến đi biển 3 chặng, dựng đủ 10 cọc mốc ở Hoàng Sa và đo xong đường viền rạn Trường Sa trước khi mùa bão tới. Lưu ý rằng chuyến đi này là hư cấu, được tổng hợp từ thông lệ đi biển gồm 70 suất lính trong 6 tháng ghi trong Phủ Biên Tạp Lục — điều này cũng được chú thích rõ trên Thẻ Di Sản.
+**Vai:** thủy thủ học việc dưới quyền Cai thuyền (nhân vật hư cấu). **Mục tiêu:** hoàn thành chuyến đi biển 3 chặng, dựng đủ 10 cọc mốc ở Hoàng Sa và đo xong đường viền rạn Hoàng Sa trước khi mùa bão tới. Lưu ý rằng chuyến đi này là hư cấu, được tổng hợp từ thông lệ đi biển gồm 70 suất lính trong 6 tháng ghi trong Phủ Biên Tạp Lục — điều này cũng được chú thích rõ trên Thẻ Di Sản.
 
 | **Hoạt động** | **Thời lượng** | **Người chơi làm** | **Phản hồi** |
 | --- | --- | --- | --- |
 | A. Hải trình | 2,5 phút | Giao diện 2D ghép mảnh bản đồ cổ để đặt đúng "Bãi Cát Vàng" (Hồng Đức 1490, Thiên Nam Tứ Chí Lộ Đồ Thư 1686). 3D lái thuyền gỗ qua 3 chặng, thả dây dò độ sâu né rạn san hô và phân loại 2 trang ghi chép phương Tây (tàu Amphitrite 1701–1702, sự kiện cắm cờ 1816). | Đặt sai mảnh bản đồ thì đường gợi ý lệch đi ngay. Thanh lương thực – nước ngọt giảm dần nên cần ghé đảo tiếp tế (hết lương vẫn không bị thua) |
 | B. Dựng mốc Hoàng Sa | 2,5 phút | Sa bàn cận cảnh 3/4 trên cồn cát Hoàng Sa (1836): camera zoom sát mép sóng đang dâng, chân dung NPC Cai thuyền 2D hướng dẫn qua khung thoại giấy dó; người chơi nhận chỉ dụ năm 1833, đặt miếu, dựng bia đá, trồng cây (1835), ghép chữ khắc cọc gỗ (Chánh đội trưởng Phạm Hữu Nhật, 1836) và nhấp chuột đóng đủ 10 cọc mốc trực tiếp lên cồn cát trước khi thủy triều dâng. | Đủ cây và cọc mốc: tàu buôn nhận ra đảo từ xa và tránh rạn an toàn. Nếu bỏ trồng cây: tàu mắc cạn, người chơi làm bù ngay tại chỗ |
-| C. Đo rạn Trường Sa | 1 phút | 3D dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Trường Sa cùng đoàn Trương Phúc Mẫn (1834). | Chấm càng chính xác thì càng nhận nhiều EXP |
+| C. Đo rạn Hoàng Sa | 1 phút | 3D dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Hoàng Sa cùng đoàn Trương Phúc Sĩ (1834). | Chấm càng chính xác thì càng nhận nhiều EXP |
 | Kết chương | 1 phút | Ghép hoàn chỉnh Đại Nam Nhất Thống Toàn Đồ (1838) với hai nhãn Hoàng Sa và Vạn Lý Trường Sa | Số 10 và 1838 sáng lên trên Sổ |
 
 Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc C trước. **Phần thưởng:** mở Thẻ 1–4, nhận huy hiệu Người Vẽ Hải Đồ và Trang 1 sáng lên.
@@ -105,7 +105,7 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 | A. Dựng trạm và khảo sát | 1,5 phút | 3D dựng trạm & kiến trúc Đông Dương trên đảo Pattle: ghép hai mảnh giấy ủy nhiệm (Hiệp ước Patenôtre 1884, Công ước Pháp – Thanh 1887); dùng kính lúp soi mẫu vật của tàu De Lanessan (1925, 1927); ghim các mốc sáp nhập 1933 và 1938 rồi đặt hải đăng, bia chủ quyền và trạm 48860.<br>**(Nghị định năm 1933 sáp nhập quần đảo Trường Sa vào tỉnh Bà Rịa**; **Nghị định năm 1938 sáp nhập quần đảo Hoàng Sa vào tỉnh Thừa Thiên)**<br>**(Nghị định năm 1933 sáp nhập quần đảo Trường Sa vào tỉnh Bà Rịa**; **Nghị định năm 1938 sáp nhập quần đảo Hoàng Sa vào tỉnh Thừa Thiên** | Mỗi mốc ghim đúng sẽ giúp công trình tương ứng mọc lên trên sa bàn |
 | B. Đêm bão (cao trào) | 3 phút | Sa bàn cận cảnh & mặt cắt (Cutaway) 3/4 đêm bão: camera zoom sát đảo Pattle giữa sấm chớp, mái nhà trạm 48860 tự động nhấc lên/mờ đi để lộ không gian làm việc bên trong; dưới sự dẫn dắt của chân dung NPC Kỹ thuật viên 2D biểu cảm khẩn trương, người chơi bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng và phát đủ 3 bản tin cảnh báo cứu tàu ngoài khơi trước khi hết giờ. | Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn vừa rồi. Ở Chế độ Thư thả, máy phát sẽ tự quay |
 | C. Hộp hồ sơ | 2,5 phút | 2D Bàn làm việc: xếp hiện vật vào hộp chống nước lưới 6 ô vuông (1939–1945); sửa 4 linh kiện của trạm (1946–1947); dùng chính 4 chứng cứ giữ được để đấu trí bác 4 tin đồn sai tại Hội nghị San Francisco (1951). | Chứng cứ bạn giữ được ở bước sắp hộp sẽ quyết định những gì có trong tay ở bước phản bác |
-| Kết chương | Khoảng 30 giây | Xem cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco trước 51 quốc gia, rồi đóng dấu bàn giao hộp hồ sơ (Geneva 1954) | Số 48860 sáng lên trên Sổ |
+| Kết chương | Khoảng 30 giây | Xem cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco Trước đại diện 51 nước dự hội nghị (07/9/1951), rồi đóng dấu bàn giao hộp hồ sơ cho chính quyền Quốc gia Việt Nam (sau Hiệp định Geneva 1954; từ 10/1955 là Việt Nam Cộng hòa) | Số 48860 sáng lên trên Sổ |
 
 **Phần thưởng:** mở Thẻ 5–10, nhận huy hiệu Kỹ Sư Hải Đăng và Trang 2 sáng lên.
 
@@ -117,7 +117,7 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 | --- | --- | --- | --- |
 | A. Đêm trước chuyến tàu (1956) | 2,5 phút | 2D Bàn làm việc tốc độ cao phong cách Papers, Please: phân loại công văn trên băng chuyền (Sắc lệnh 143/NV 1956). Đối chiếu Toàn đồ 1838, dùng kính lúp soi phát hiện công văn giả sai tên tỉnh/số hiệu. Ở nhịp 2, băng chuyền chạy nhanh gấp đôi, dấu khô phải nạp mực vừa phải lọc bỏ giấy giả. | Nếu để giấy giả lọt qua, bước dựng bia ở hoạt động B sẽ báo lỗi |
 | B. Dựng bia 1956 | 1,5 phút | Sa bàn cận cảnh 3/4 dựng bia 1956: camera zoom sát đảo Trường Sa trên sa bàn, người chơi kéo thả bia chủ quyền và con dấu xác nhận lên bệ đá (nếu để lọt giấy giả ở hoạt động A, chân dung NPC Chuyên viên Văn khố 2D sẽ hiện khung thoại cảnh báo lỗi ngay tại hiện trường để sửa lại). | Nếu hồ sơ thiếu hoặc sai, game sẽ báo lỗi để bạn sửa lại giấy tờ rồi dựng tiếp ngay tại chỗ |
-| C. Hồ sơ 1961 và 1973 | 1,5 phút | Phân loại nhanh hơn qua hai mốc: Sắc lệnh 174/NV (1961) và Nghị định 420-BNV-HĐP/26 (1973). Hiệu ứng tự động ghép chồng khít bản đồ 1961 và 1973 lên bản đồ 1838. | Các bản đồ 1961 và 1973 tự động ghép khít lên bản đồ 1838 |
+| C. Hồ sơ 1961 và 1973 | 1,5 phút | Phân loại nhanh hơn qua hai mốc: Sắc lệnh 174/NV (1961) vàNghị định 420-BNV/HCĐP/26 (06/9/1973). Hiệu ứng tự động ghép chồng khít bản đồ 1961 và 1973 lên bản đồ 1838. | Các bản đồ 1961 và 1973 tự động ghép khít lên bản đồ 1838 |
 | Tháng 4/1975 | 30 giây | Xem đoạn phim ngắn: 5 đảo lần lượt sáng đèn và cắm cờ | Đoạn phim ngắn (chỉ xem, không thao tác) |
 | Tưởng niệm 1974 | 30 giây, tùy chọn | Không gian tĩnh tưởng nhớ 74 sĩ quan, binh sĩ hy sinh ngày 19/01/1974 | Phần xem thông tin, không tính điểm và luôn có nút bỏ qua |
 
@@ -129,9 +129,9 @@ Sau khi xong hoạt động A, người chơi được tự chọn làm B hoặc
 
 | **Hoạt động** | **Thời lượng** | **Người chơi làm** | **Phản hồi** |
 | --- | --- | --- | --- |
-| A. Bản tin 1982–1994 | 1 phút | Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và Trường Sa, phê chuẩn UNCLOS 1994; kèm Trang Tưởng niệm Gạc Ma 1988 (tùy chọn) | Phần xem thông tin, không tính điểm |
-| B. Hải đồ pháp lý | 2 phút | Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý và thềm lục địa, rồi gắn 5 mốc pháp lý lên hải đồ. Khi gặp giông lốc bất ngờ, tạm dừng đo để dẫn tàu cá vào âu trú bão<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016), (5) Đệ trình ranh giới thềm lục địa mở rộng ngoài 200 hải lý ở khu vực giữa Biển Đông lên Ủy ban CLCS Liên Hợp Quốc (07/2024)**<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016), (5) Đệ trình ranh giới thềm lục địa mở rộng CLCS (07/2024)** | Mỗi vùng đặt đúng sẽ được tô màu trực tiếp trên sa bàn |
-| D. Đảo xanh và số hóa 2026 | 2 phút | Sa bàn cận cảnh 3/4 đảo Trường Sa & nhà giàn DK1 (2026): camera zoom sát cụm đảo rực nắng, chân dung NPC Khảo sát viên trẻ 2D dẫn chuyện; người chơi nhấp đặt vườn rau, tuabin gió, trồng bàng vuông phủ xanh đảo cùng đoàn kiều bào, sau đó mở khung kính lúp 3D xoay quét laser mô hình vỏ tàu ĐNa 90152 và xem 7 sắc bằng thủy quân triều Nguyễn. | Mảng xanh trên đảo lan dần ra trên sa bàn |
+| A. Bản tin 1982–1994 | 1 phút | Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và huyện đảo Trường Sa (1982), phê chuẩn UNCLOS 1994; kèm Trang Tưởng niệm Gạc Ma 1988 (tùy chọn) | Phần xem thông tin, không tính điểm |
+| B. Hải đồ pháp lý | 2 phút | Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý và thềm lục địa, rồi gắn 5 mốc pháp lý lên hải đồ. Khi gặp giông lốc bất ngờ, tạm dừng đo để dẫn tàu cá vào âu trú bão<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016), (5) Đệ trình ranh giới thềm lục địa mở rộng ngoài 200 hải lý ở khu vực giữa Biển Đông lên Ủy ban CLCS Liên Hợp Quốc (07/2024)**<br>**(1) UNCLOS (ký 1982, phê chuẩn 1994), (2) DOC (2002), (3) Luật Biển Việt Nam (2012), (4) Phán quyết PCA (2016, không phán xử chủ quyền), (5) Đệ trình ranh giới thềm lục địa mở rộng CLCS (07/2024)** | Mỗi vùng đặt đúng sẽ được tô màu trực tiếp trên sa bàn |
+| D. Đảo xanh và số hóa 2026 | 2 phút | Sa bàn cận cảnh 3/4 đảo Trường Sa (đặc khu Trường Sa, tỉnh Khánh Hòa) & nhà giàn DK1 (2026): camera zoom sát cụm đảo rực nắng, chân dung NPC Khảo sát viên trẻ 2D dẫn chuyện; người chơi nhấp đặt vườn rau, tuabin gió, trồng bàng vuông phủ xanh đảo cùng đoàn kiều bào, sau đó mở khung kính lúp 3D xoay quét laser mô hình vỏ tàu ĐNa 90152 và xem 7 sắc bằng thủy quân triều Nguyễn. | Mảng xanh trên đảo lan dần ra trên sa bàn |
 | C. Diễn đàn Luật Biển (cao trào, luôn cuối) | 2,5 phút | 2D Đấu trí thẻ bài 5 vòng tại Diễn đàn Luật Biển: tham gia 5 vòng đối đáp với các thẻ lập luận viết theo phong cách fact-check ngắn gọn, sắc bén; mỗi vòng có 30 giây chọn 1 trong 3 thẻ (gắn nhãn "Căn cứ lịch sử" hoặc "Căn cứ pháp lý"). Hiển thị chân dung NPC 2D của Khảo sát viên trẻ đối đầu hai bên khung thoại với Đại diện phản biện (rung khung thoại và chuyển biểu cảm lúng túng khi phản bác trúng). | Mỗi lần chọn thẻ phản bác đúng sẽ làm sáng rực 1 vùng biển hợp pháp tương ứng trên sa bàn 3D. Sai: hiện giải thích ngắn rồi cho chọn lại. Đứng yên quá 10 giây: game hiện gợi ý. |
 
 Người chơi được tự do chọn làm hoạt động B hoặc D trước. **5 luận điệu cần bác bỏ:** hai quần đảo là đất vô chủ ở thế kỷ XIX; "quyền lịch sử" bao trùm Biển Đông; Việt Nam không thực thi quản lý liên tục; nên dùng sức mạnh để giải quyết tranh chấp; vùng biển Việt Nam chỉ nằm sát bờ. **Phần thưởng:** mở Thẻ 14–18, nhận huy hiệu Người Xanh Hóa và Trang 4 sáng lên.
@@ -141,12 +141,12 @@ Người chơi được tự do chọn làm hoạt động B hoặc D trước. 
 Lời thoại và nội dung thẻ bài trong game tuân thủ quy tắc tự nhiên, sắc sảo, giàu hình ảnh, phản ánh đúng tư duy của lứa tuổi 16–22, tránh hoàn toàn lối viết khô khan kiểu sách giáo khoa hay khẩu hiệu hành chính. Giới hạn độ dài tối đa là 40 từ cho mỗi lượt thoại.
 
 - **Lời dẫn nhật ký gia tộc (Màn mở đầu):** "Nét mực triều Nguyễn đã mờ, nhưng mốc sóng thì chưa bao giờ lặng. Hãy giở trang sổ này và tự tay viết tiếp hải trình của cha ông."
-- **Thẻ đối đáp fact-check (Diễn đàn Luật Biển):** "Lịch sử không nói bằng lời đồn. Công văn 1938 và Châu bản triều Nguyễn chứng minh chúng tôi quản lý liên tục khi quần đảo chưa từng là đất vô chủ."
+- **Thẻ đối đáp fact-check (Diễn đàn Luật Biển):** "Châu bản triều Nguyễn và văn bản hành chính năm 1938 chứng minh Việt Nam xác lập chủ quyền từ khi hai quần đảo còn là đất vô chủ và quản lý liên tục, không đứt quãng."
 - **Thông báo lỗi thực tế (Dựng bia 1956):** "Bia đá không thể tự đứng vững trên một hồ sơ giả mạo. Hãy quay lại bàn thẩm định và xác minh đúng số hiệu sắc lệnh!"
 
 ### Màn kết: Vòng tròn khép lại (3 phút)
 
-Người chơi quay trở lại Phòng Lưu trữ. Lúc này, sa bàn đã ghép đủ 4 lớp bản đồ nối tiếp nhau từ năm 1490 đến 2026 và cả ba con số biểu tượng đều cùng phát sáng.
+Người chơi quay trở lại Phòng Lưu trữ. Lúc này, sa bàn đã ghép đủ 4 lớp bản đồ nối tiếp nhau từ thế kỷ XVII đến năm 2026 và cả ba con số biểu tượng đều cùng phát sáng.
 
 - **Thanh trượt thời gian:** kéo qua lại để thấy rõ quá trình thực thi và quản lý chủ quyền liên tục qua cả 4 thời kỳ.
 - **Tổng kết & Thẻ Căn Cước Hải Trình:** hiển thị số cọc mốc đã dựng (x/10), số thẻ đã mở (x/18), tổng điểm EXP, trao huy hiệu Người Ghi Hải Trình và cấp Thẻ Căn Cước Hải Trình (Digital Boarding Pass) hiển thị xếp hạng S/A/B/C, danh hiệu cá nhân hóa theo lối chơi (như Bậc Thầy Văn Khố, Chiến Thần Luật Biển) kèm mã QR dẫn tới Kho Tư Liệu Thật để dễ chia sẻ.
@@ -448,3 +448,80 @@ Bộ ảnh minh họa giao diện thực tế (tỷ lệ 16:9 Desktop Web) thể
 - **Concept 1 — Chương 1: Thủy thủ Đội Hoàng Sa (1836):** Sa bàn cận cảnh 3/4 cồn cát Hoàng Sa với miếu, bia đá, 10 cọc gỗ khắc chữ, Sổ Hải Trình bên trái và chân dung NPC Cai thuyền 2D dẫn nhiệm vụ. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong1_DoiHoangSa.png.
 - **Concept 2 — Chương 2: Đêm bão ở Trạm Khí tượng 48860 (1884–1954):** Sa bàn đảo Pattle trong giông bão với hải đăng quét sáng, hiệu ứng mặt cắt mái nhà trạm 48860 lộ không gian máy phát điện bên trong, Thẻ Di Sản lấp lánh và chân dung NPC Kỹ thuật viên 2D. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong2_Tram48860.png.
 - **Concept 3 — Chương 4: Khảo sát viên trẻ & Số hóa di sản (1975–2026):** Sa bàn quần đảo Trường Sa rực nắng với mảng xanh bàng vuông, vườn rau, tuabin gió, nhà giàn DK1, mô hình quét laser 3D vỏ tàu ĐNa 90152 và chân dung NPC Khảo sát viên trẻ 2D. Xem ảnh gốc tại HaiTrinhKy_Concept_Chuong4_DaoXanh2026.png.
+
+## 13. Đề xuất cơ chế bổ sung (chờ nhóm duyệt, 03/12/2026)
+
+Sáu cơ chế dưới đây học từ các serious game đã thành công, cộng thêm bộ quy tắc dễ chơi. Các mục 1–11 chưa thay đổi cho tới khi nhóm và artist duyệt. Mọi câu chữ lịch sử mới đều ghi TODO(su), chờ người duyệt sử liệu chốt.
+
+### Nguyên tắc
+
+- Dùng lại hệ thống đã có: khung thoại chân dung NPC, cận cảnh 3/4, máy đấu trí thẻ bài, Sổ Hải Trình.
+- Không làm game khó hơn: mỗi cơ chế chỉ thêm tối đa một thao tác bấm chuột, hoặc không thêm thao tác nào.
+- Tổng thời lượng giữ quanh 33 phút; phần tăng thêm phải được rút bù ở chỗ khác (xem cuối mục).
+
+### Sáu cơ chế đề xuất
+
+#### 1. Gọi tên thủ đoạn
+
+- Học từ: Bad News (Đại học Cambridge, 2018).
+- Áp dụng ở: 4C Diễn đàn Luật Biển và phần bác tin đồn ở 2C.
+- Người chơi làm: ngoài chọn thẻ phản bác, người chơi nhận ra thủ đoạn của luận điệu sai, ví dụ cắt xén ngữ cảnh, đánh tráo khái niệm, dùng sức mạnh thay lý lẽ, bịa nguồn (TODO(su): chốt danh sách thủ đoạn).
+- Giữ cho dễ: vòng 1–2 game tự gắn nhãn thủ đoạn để người chơi chỉ cần đọc; vòng 3–5 người chơi chọn 1 trong 2 nhãn; chọn sai thì hiện giải thích 1 câu rồi đi tiếp.
+- Giá trị cho khóa luận: dạy kỹ năng nhận diện tin sai dùng lại được (lý thuyết tiêm chủng tâm lý). Post-test có thể thêm 2 câu về luận điệu mới chưa gặp trong game để đo khả năng chuyển giao.
+
+#### 2. Kiểm chứng sau mỗi chương
+
+- Học từ: Attentat 1942 (Charles Games, làm cùng nhà sử học Đại học Charles).
+- Người chơi làm: cuối mỗi chương trả lời 1 câu "Có thật hay hư cấu?", ví dụ "Cai thuyền là người có thật?" → Hư cấu, tổng hợp từ Phủ Biên Tạp Lục.
+- Giữ cho dễ: 1 câu mỗi chương, chỉ có 2 nút.
+- Giá trị cho khóa luận: thể hiện trụ cột Trung thực và trang trọng; trả lời trước câu hỏi "game hư cấu có làm sai lệch nhận thức không". Thay cho Góc Giám Định Sử Học đang đứng đầu danh sách cắt ở mục 11. Thêm màn ghi công tên người duyệt sử liệu.
+
+#### 3. Thư gửi đời sau
+
+- Học từ: Valiant Hearts, This War of Mine (kể lịch sử qua con người).
+- Người chơi làm: cuối mỗi chương, cha ông để lại 2 dòng viết tay bên lề Sổ Hải Trình gửi con cháu, nhắc đúng việc người chơi vừa làm (TODO(su)). Lời cam kết 140 ký tự ở Màn kết trở thành thư trả lời của người chơi.
+- Giữ cho dễ: chỉ đọc, không thao tác.
+- Giá trị cho khóa luận: tạo mạch cảm xúc gia tộc, hỗ trợ thang đo niềm tự hào và thái độ.
+
+#### 4. Bằng chứng do chính bạn làm ra
+
+- Học từ: Valiant Hearts (hiện vật gắn với hành trình của nhân vật).
+- Người chơi thấy: ở 2C và 4C, thẻ ghi đúng những gì người chơi đã làm, ví dụ "10 cọc bạn dựng năm 1836", "3 bản tin bạn phát đêm bão".
+- Giữ cho dễ: không thêm thao tác; chữ trên thẻ tự đổi theo dữ liệu đã lưu.
+- Giá trị cho khóa luận: biến trụ cột Tự tay làm ra bằng chứng thành cảm giác sở hữu thật.
+
+#### 5. Hiện vật cầm tay
+
+- Học từ: Valiant Hearts (thẻ tư liệu mở ra từ đồ vật).
+- Người chơi làm: với 4 thẻ chính (mỗi chương 1 thẻ), bấm vào chỗ sáng trên hiện vật như chữ khắc trên cọc hay số hiệu trên con dấu, rồi thẻ mới lật ra.
+- Giữ cho dễ: không xoay vật 3D, chỉ một cú bấm.
+- Chi phí: cần artist làm 4 hiện vật cận cảnh; ưu tiên thấp nhất.
+
+#### 6. Gói cho giáo viên (ngoài game)
+
+- Học từ: Mission US (đài THIRTEEN, Mỹ).
+- Nội dung: mỗi chương 1 trang gồm mục tiêu, 3 câu hỏi thảo luận và liên hệ chương trình Lịch sử THPT; kèm ma trận mục tiêu học → hoạt động → câu pre/post-test → sự kiện log.
+- Giá trị cho khóa luận: chứng minh mục tiêu, hoạt động và cách đo khớp nhau (constructive alignment). Chỉ cần viết tài liệu, không cần code.
+
+### Quy tắc dễ chơi (đề xuất thêm vào mục 6)
+
+- Mỗi hoạt động chỉ giới thiệu một thao tác mới, do NPC nói trong 1 câu rồi người chơi làm thử ngay; không có màn hướng dẫn riêng.
+- Mỗi lần chọn có tối đa 3 lựa chọn.
+- Chơi trọn game chỉ bằng chuột trái; bàn phím là cách phụ.
+- Luôn thấy việc tiếp theo nhờ dòng nhắc nhiệm vụ ghim ở góc trên, áp dụng cho cả 4 chương.
+- Đo độ dễ: mục tiêu SUS từ 68 trở lên. Trước buổi thực nghiệm cho 3–5 người ít chơi game thử; chỗ nào họ đứng yên quá 20 giây (đã có trong log) thì sửa.
+
+### Thứ tự ưu tiên và thời lượng
+
+- Làm sớm vì ảnh hưởng tới bộ câu hỏi test: cơ chế 1 và 6.
+- Rẻ, làm khi dựng từng chương: cơ chế 3 và 4.
+- Làm nếu kịp: cơ chế 2 và 5.
+- Đủ 6 cơ chế làm game dài thêm khoảng 3 phút. Nhóm cần chốt phần rút bù, ví dụ 4A Bản tin từ 1 phút xuống 30 giây hoặc rút ngắn cutscene kết Chương 2.
+
+### Khung lý thuyết gợi ý cho khóa luận
+
+- Thuyết tự quyết (Self-Determination Theory): tự chủ (tự chọn thứ tự hoạt động), năng lực (không thua, nhìn thấu thủ đoạn), gắn kết (mạch gia tộc, thư gửi đời sau).
+- Chu trình học trải nghiệm Kolb: vòng làm → thấy hậu quả → nghe giải thích → làm lại.
+- Lý thuyết tiêm chủng tâm lý (Roozenbeek và van der Linden): cơ sở cho cơ chế 1.
+- Constructive alignment (Biggs): cơ sở cho ma trận ở cơ chế 6.
+- Cần kiểm tra lại trích dẫn trước khi đưa vào khóa luận.
