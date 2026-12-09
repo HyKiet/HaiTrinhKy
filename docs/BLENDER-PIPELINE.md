@@ -51,6 +51,27 @@ Xuất bằng dòng lệnh, không mở Blender:
 blender art/blender/DaoMau.blend --background --python tools/blender/hai_trinh_ky_export.py -- --out art/models
 ```
 
+## Texture nền đất kiểu sơn dầu (bản thay thế)
+
+Mặc định nền đất giờ dùng vân giấy dó / màu nước sinh bằng code (`docs/ART-MATERIALS.md`). Phần dưới giữ cách dựng
+bản nét cọ sơn dầu để so sánh: đổi lại bằng cách truyền texture `OIL_TEXTURES` vào `paintTerrainMaterial`.
+
+Nền đất đảo (mesh `DiaHinh` của map) giữ màu đỉnh từ script dựng map; game nhân thêm hai texture "nét cọ" và bật
+mặt phẳng từng tam giác (low-poly). Code: `src/engine3d/terrain/paintedTerrain.ts` (núm chỉnh `PAINT`), gắn vào cảnh
+qua `src/scenes3d/PaintedIsland.tsx`.
+
+Dựng lại texture nét cọ:
+
+1. Tải ảnh CC0 bản 1k (diffuse, jpg) từ [Poly Haven](https://polyhaven.com) vào `art/library/polyhaven/`
+   (thư mục này không lên git): hiện dùng `coast_sand_01_diff_1k.jpg`, `sparse_grass_diff_1k.jpg`.
+2. Chạy:
+   ```
+   blender --background --factory-startup --python tools/blender/textures/paint_terrain_textures.py
+   ```
+   Script lọc ảnh chụp thành mảng màu (Kuwahara), thêm vệt cọ dẹt có hướng, chuẩn hóa trung bình 0,5 và ghi
+   `public/textures/terrain/*.webp` (1024 px, lặp liền). Vệt dày và ngắn hơn: sửa `STROKE_WIDTH`, `STROKE_LENGTH`.
+3. Ghi nguồn ảnh mới vào `art/CREDITS.md`.
+
 ## Kiểm tra trước khi giao
 
 - Kéo file `.glb` vào [gltf.report](https://gltf.report) để xem model đúng màu, đúng hướng, dung lượng hợp lý.

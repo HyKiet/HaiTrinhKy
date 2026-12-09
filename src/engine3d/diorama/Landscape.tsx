@@ -8,58 +8,120 @@ import { useDiorama } from '../../state/dioramaStore'
 import { htmlLayer } from '../htmlLayer'
 import { buildTerrain } from './terrain'
 
-const COLORS = { sand: '#e8cc94', grass: '#789e54', rock: '#a39a8c', coral: '#eda88f', leaf: '#4a8545', trunk: '#735233' }
+/** Màu sa bàn (bảng màu Sa bàn giấy dó, docs/ART-MATERIALS.md). Vân giấy, loang màu nước thêm ở DoPaperScene. */
+const COLORS = { sand: '#f5ecd8', grass: '#93ad6e', rock: '#a39a8c', coral: '#e0a48c', trunk: '#735233' }
+/** Màu tán theo loài: 0 cây đất liền, 1 phong ba (xanh bạc), 2 bàng vuông (xanh rêu đậm) */
+const LEAF = ['#5f8a50', '#7a9a7e', '#4f795b'].map((c) => new THREE.Color(c))
+/** San hô: cam đất, hồng san hô trầm, vàng nghệ */
+const CORAL = ['#c47a4e', '#c9877f', '#d9a441'].map((c) => new THREE.Color(c))
 
 export function Terrain() {
   const t = useMemo(() => buildTerrain(), [])
   const crowns = useRef<THREE.InstancedMesh>(null)
   const trunks = useRef<THREE.InstancedMesh>(null)
+  const corals = useRef<THREE.InstancedMesh>(null)
 
   useEffect(() => {
     const m = new THREE.Matrix4()
-    t.trees.forEach(([x, y, z, s], i) => {
-      m.compose(new THREE.Vector3(x, y + 0.03 * s, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s))
+    const q = new THREE.Quaternion()
+    t.trees.forEach(([x, y, z, s, kind], i) => {
+      // bàng vuông tán xòe rộng, dẹt; phong ba tán tròn gọn
+      const flat = kind === 2 ? new THREE.Vector3(s * 1.25, s * 0.7, s * 1.25) : new THREE.Vector3(s, s * 0.85, s)
+      q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, i * 1.7)
+      m.compose(new THREE.Vector3(x, y + 0.028 * s, z), q, flat)
       crowns.current?.setMatrixAt(i, m)
-      m.compose(new THREE.Vector3(x, y + 0.008 * s, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s))
+      crowns.current?.setColorAt(i, LEAF[kind])
+      m.compose(new THREE.Vector3(x, y + 0.008 * s, z), q, new THREE.Vector3(s, s, s))
       trunks.current?.setMatrixAt(i, m)
     })
-    if (crowns.current) crowns.current.instanceMatrix.needsUpdate = true
-    if (trunks.current) trunks.current.instanceMatrix.needsUpdate = true
+    t.corals.forEach(([x, y, z, s, c], i) => {
+      q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, i * 2.3)
+      m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s * 0.6, s))
+      corals.current?.setMatrixAt(i, m)
+      corals.current?.setColorAt(i, CORAL[c])
+    })
+    for (const r of [crowns, trunks, corals]) {
+      if (!r.current) continue
+      r.current.instanceMatrix.needsUpdate = true
+      if (r.current.instanceColor) r.current.instanceColor.needsUpdate = true
+      r.current.computeBoundingSphere()
+    }
   }, [t])
 
   return (
     <group>
       <mesh geometry={t.sand} castShadow receiveShadow>
-        <meshStandardMaterial color={COLORS.sand} flatShading roughness={0.95} />
+        <meshStandardMaterial name="Mat_Cat" color={COLORS.sand} flatShading roughness={0.95} />
       </mesh>
       <mesh geometry={t.grass} castShadow receiveShadow>
-        <meshStandardMaterial color={COLORS.grass} flatShading roughness={0.9} />
+        <meshStandardMaterial name="Mat_Co" color={COLORS.grass} flatShading roughness={0.92} />
       </mesh>
       <mesh geometry={t.rock} castShadow receiveShadow>
-        <meshStandardMaterial color={COLORS.rock} flatShading roughness={0.9} />
+        <meshStandardMaterial name="Mat_Da" color={COLORS.rock} flatShading roughness={0.92} />
       </mesh>
       <mesh geometry={t.coral} receiveShadow>
-        <meshStandardMaterial color={COLORS.coral} flatShading roughness={0.8} />
+        <meshStandardMaterial name="Mat_RanSanHo" color={COLORS.coral} flatShading roughness={0.9} />
       </mesh>
+      <instancedMesh ref={corals} args={[undefined, undefined, t.corals.length]} receiveShadow>
+        <dodecahedronGeometry args={[0.018, 0]} />
+        <meshStandardMaterial name="Mat_RanSanHo" flatShading roughness={0.9} />
+      </instancedMesh>
       <instancedMesh ref={crowns} args={[undefined, undefined, t.trees.length]} castShadow>
-        <coneGeometry args={[0.022, 0.05, 5]} />
-        <meshStandardMaterial color={COLORS.leaf} flatShading roughness={0.9} />
+        <icosahedronGeometry args={[0.022, 0]} />
+        <meshStandardMaterial name="Mat_LaCay" flatShading roughness={0.92} />
       </instancedMesh>
       <instancedMesh ref={trunks} args={[undefined, undefined, t.trees.length]}>
         <cylinderGeometry args={[0.003, 0.004, 0.016, 4]} />
-        <meshStandardMaterial color={COLORS.trunk} flatShading />
+        <meshStandardMaterial name="Mat_ThanCay" color={COLORS.trunk} flatShading />
       </instancedMesh>
     </group>
   )
 }
 
-/** Khung đế sa bàn: gỗ cổ, viền đồng, chân đế; mặt bàn tối của Phòng Lưu trữ bên dưới */
+/** Độ sâu khối nước cắt lớp lộ ra quanh mép sa bàn (đơn vị sa bàn) */
+const SECTION_DEPTH = 0.16
+/** Mặt trên khung gỗ (thấp hơn mặt nước để lộ mặt cắt khối nước) */
+export const FRAME_TOP = SEA_Y - SECTION_DEPTH
+/** Các lớp nước từ mặt xuống đáy: ngọc nhạt → xanh cổ vịt → navy trầm */
+const SECTION_LAYERS = ['#7fd0c4', '#4fa6ad', '#2e7c93', '#1b5675']
+
+/**
+ * Mặt cắt khối nước quanh 4 mép sa bàn, như mô hình trưng bày đổ nhựa trong: 4 lớp màu chồng lên nhau, lớp trên sáng.
+ * Đặt cùng nhóm với mặt biển (dâng lên cùng sa bàn ở Màn mở đầu).
+ */
+export function SeaSection() {
+  const t = 0.012
+  const h = SECTION_DEPTH / SECTION_LAYERS.length
+  const sides: [number, number, number, number][] = [
+    [0, -(HALF + t / 2), BOARD + t * 2, t],
+    [0, HALF + t / 2, BOARD + t * 2, t],
+    [-(HALF + t / 2), 0, t, BOARD],
+    [HALF + t / 2, 0, t, BOARD],
+  ]
+  return (
+    <group>
+      {SECTION_LAYERS.map((c, k) => (
+        <group key={c}>
+          {sides.map(([x, z, w, d], i) => (
+            <mesh key={i} position={[x, SEA_Y + 0.004 - h * (k + 0.5), z]}>
+              <boxGeometry args={[w, h * 0.97, d]} />
+              <meshStandardMaterial name="Mat_NuocCat" color={c} roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  )
+}
+
+/** Khung đế sa bàn: gỗ nâu trầm vân vẽ tay, nẹp đồng lì; mặt bàn tối của Phòng Lưu trữ bên dưới */
 export function Frame() {
   const border = 0.38
   const outer = BOARD + border * 2
   const h = 0.5
-  const wood = <meshStandardMaterial color="#5a3b22" roughness={0.75} />
-  const brass = <meshStandardMaterial color="#b08d57" metalness={0.85} roughness={0.32} />
+  const top = FRAME_TOP
+  const wood = <meshStandardMaterial name="Mat_GoKhung" color="#5c4033" roughness={0.9} />
+  const brass = <meshStandardMaterial name="Mat_NepDong" color="#b08d57" roughness={0.9} />
   const sides: [number, number, number, number][] = [
     [0, -(HALF + border / 2), outer, border],
     [0, HALF + border / 2, outer, border],
@@ -75,13 +137,13 @@ export function Frame() {
       </mesh>
       {sides.map(([x, z, w, d], i) => (
         <group key={i}>
-          <mesh position={[x, SEA_Y - h / 2 + 0.06, z]} castShadow receiveShadow>
+          <mesh position={[x, top - h / 2, z]} castShadow receiveShadow>
             <boxGeometry args={[w, h, d]} />
             {wood}
           </mesh>
-          {/* Nẹp đồng trên mép khung */}
-          <mesh position={[x, SEA_Y + 0.065, z]}>
-            <boxGeometry args={[i < 2 ? w : 0.05, 0.012, i < 2 ? 0.05 : d]} />
+          {/* Nẹp đồng mảnh trên mép ngoài của khung */}
+          <mesh position={[x + Math.sign(x) * border * 0.45, top + 0.006, z + Math.sign(z) * border * 0.45]}>
+            <boxGeometry args={[i < 2 ? outer : 0.03, 0.012, i < 2 ? 0.03 : outer]} />
             {brass}
           </mesh>
         </group>
@@ -90,18 +152,18 @@ export function Frame() {
       {[
         [-1, -1],
         [1, -1],
-        [-1, 1],
         [1, 1],
+        [-1, 1],
       ].map(([sx, sz]) => (
-        <mesh key={`${sx}${sz}`} position={[sx * (HALF + border / 2), SEA_Y + 0.02, sz * (HALF + border / 2)]} castShadow>
-          <boxGeometry args={[border + 0.04, 0.1, border + 0.04]} />
+        <mesh key={`${sx}${sz}`} position={[sx * (HALF + border / 2), top + 0.02, sz * (HALF + border / 2)]} castShadow>
+          <boxGeometry args={[border + 0.04, 0.05, border + 0.04]} />
           {brass}
         </mesh>
       ))}
       {/* Mặt bàn gỗ của Phòng Lưu trữ */}
-      <mesh position={[0, SEA_Y - h + 0.04, 0]} receiveShadow>
+      <mesh position={[0, top - h + 0.04, 0]} receiveShadow>
         <boxGeometry args={[40, 0.1, 30]} />
-        <meshStandardMaterial color="#2b1d12" roughness={0.9} />
+        <meshStandardMaterial name="Mat_GoBan" color="#2b1d12" roughness={0.9} />
       </mesh>
     </group>
   )

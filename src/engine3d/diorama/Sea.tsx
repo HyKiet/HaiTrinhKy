@@ -1,7 +1,9 @@
 // Mặt biển stylized của sa bàn (GDD 7; học từ Townscaper, A Short Hike):
 // - Màu phân tầng theo độ sâu: xanh ngọc nông ở bãi cạn và rạn san hô, xanh thẫm ngoài khơi
 // - Viền bọt sóng trắng quanh từng cồn cát, đảo, bờ đất liền, có gợn chạy vào bờ
-// - Gợn sóng nhẹ và ánh nắng lấp lánh
+// - Gợn sóng nhẹ, mặt sóng gãy khúc low-poly (pháp tuyến phẳng từng tam giác), lấp lánh nắng dịu
+// - Bọt sóng kiểu giấy cắt nhiều lớp: 3 vòng mép cứng, có bóng đổ nhẹ, thở ra thở vào theo nhịp sóng
+// - Vân giấy dó và vết loang màu nước (texture dùng chung engine3d/materials/doPaperMaterials.ts)
 // - Dải vùng biển (nội thủy → thềm lục địa) sáng lên khi thả phao (4B) hoặc thắng một vòng Diễn đàn (4C)
 // Một lệnh vẽ, không texture ngoài: trường khoảng cách dựng sẵn trong terrain.ts.
 import { useFrame } from '@react-three/fiber'
@@ -10,6 +12,7 @@ import * as THREE from 'three'
 import { BOARD, HALF, SEA_Y } from '../../content/archipelago'
 import { useDiorama } from '../../state/dioramaStore'
 import { useSettings } from '../../state/settingsStore'
+import { paperTexture } from '../materials/doPaperMaterials'
 import { FIELD_RANGE, buildDepthField } from './terrain'
 import type { Mood } from './moods'
 import { ZONE_EDGES } from './zones'
@@ -53,9 +56,19 @@ const fragment = /* glsl */ `
   uniform float uHalf;
   uniform float uBoard;
   uniform vec3 uRanges;
+  uniform sampler2D uPaper;
+  uniform float uPaperScale;
+  uniform float uPaperGrain;
+  uniform float uFoamPulse;
   varying vec3 vWorld;
   varying float vWave;
   #include <fog_pars_fragment>
+
+  // Một lớp giấy cắt: 1 trong vùng d < at, mép khử răng cưa theo fwidth
+  float layer(float d, float at) {
+    float w = fwidth(d) * 0.75 + 1e-5;
+    return 1.0 - smoothstep(at - w, at + w, d);
+  }
 
   void main() {
     vec2 uv = (vWorld.xz + uHalf) / uBoard;
@@ -70,23 +83,45 @@ const fragment = /* glsl */ `
     col = mix(col, uDeep, smoothstep(0.35, 1.0, depth));
     col = mix(col, uShallow * 1.08, (1.0 - smoothstep(0.0, 0.16, dReef)) * 0.85);
 
-    // Lấp lánh nắng: pháp tuyến gợn nhỏ, phản chiếu theo hướng nhìn của máy quay (Blinn-Phong)
+    // Vân giấy dó: sớ giấy (R), loang màu nước (G) ở hai tỉ lệ
+    vec3 paper = texture2D(uPaper, vWorld.xz * uPaperScale).rgb;
+    float washBig = texture2D(uPaper, vWorld.xz * uPaperScale * 0.21 + 0.37).g - 0.5;
+    col *= 1.0 + (paper.r - 0.5) * 2.0 * uPaperGrain + washBig * 0.22;
+    col = mix(col, col * vec3(1.06, 1.05, 0.96), smoothstep(0.05, 0.3, washBig) * 0.5);
+
+    // Mặt sóng gãy khúc kiểu low-poly: sáng tối theo pháp tuyến phẳng của từng tam giác lưới sóng
+    vec3 facet = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    if (facet.y < 0.0) facet = -facet;
+    vec3 L = normalize(uSun);
+    col *= 0.93 + 0.12 * max(dot(facet, L), 0.0);
+    // Lấp lánh nắng dịu (Blinn-Phong trên gợn mịn), như chấm màu bột trắng, không chói kiểu kim loại
     vec3 n = normalize(vec3(
       (sin(vWorld.x * 11.0 + uTime * 1.7) + sin(vWorld.z * 7.0 - uTime * 1.3)) * 0.05 * uChop,
       1.0,
       (cos(vWorld.z * 13.0 + uTime * 1.5) + cos(vWorld.x * 6.0 + uTime)) * 0.05 * uChop));
     vec3 V = normalize(cameraPosition - vWorld);
-    vec3 H = normalize(normalize(uSun) + V);
+    vec3 H = normalize(L + V);
     float spec = pow(max(dot(n, H), 0.0), 180.0);
-    col += uSunColor * spec * 0.55;
-    col += vWave * 0.6;
+    col += uSunColor * spec * 0.3;
+    col += vWave * 0.5;
 
-    // Viền bọt sóng: một vệt bám bờ và các gợn chạy vào bờ
-    float shore = 0.024 + 0.008 * sin(uTime * 1.7 + vWorld.x * 9.0 + vWorld.z * 7.0);
-    float foam = 1.0 - smoothstep(shore * 0.55, shore, dLand);
-    float ripple = smoothstep(0.82, 1.0, sin(dLand * 70.0 - uTime * 2.4)) * (1.0 - smoothstep(0.03, 0.11, dLand));
-    float reefFoam = (1.0 - smoothstep(0.0, 0.02, dReef)) * (0.5 + 0.5 * sin(uTime * 2.0 + vWorld.x * 20.0));
-    col = mix(col, uFoam, clamp(foam + ripple * 0.55 + reefFoam * 0.35, 0.0, 1.0));
+    // Bọt sóng giấy cắt: 3 lớp viền quanh bờ, mép hơi méo như kéo cắt tay, thở theo nhịp sóng
+    float wob = (texture2D(uPaper, vWorld.xz * uPaperScale * 0.6).g - 0.5) * 0.012;
+    float d = dLand + wob;
+    float breathe = sin(uTime * 1.25);
+    float r1 = 0.012 + 0.003 * breathe;
+    float r2 = 0.032 + 0.006 * sin(uTime * 1.25 - 0.9);
+    float r3 = 0.058 + 0.008 * sin(uTime * 1.25 - 1.8);
+    float l1 = layer(d, r1);
+    float ring2 = layer(d, r2) - layer(d, r2 - 0.007);
+    float ring3 = layer(d, r3) - layer(d, r3 - 0.004);
+    // bóng đổ của lớp giấy: dải tối mảnh ngay ngoài mỗi lớp
+    float shade = (layer(d, r1 + 0.005) - l1) + (layer(d, r2 + 0.004) - layer(d, r2)) * 0.7;
+    col *= 1.0 - shade * 0.18 * uFoamPulse;
+    float reefD = dReef + wob * 0.6;
+    float reefRing = layer(reefD, 0.012 + 0.003 * breathe) - layer(reefD, 0.004);
+    float foam = max(max(l1, ring2 * 0.95), max(ring3 * 0.7, reefRing * 0.75)) * uFoamPulse;
+    col = mix(col, uFoam * (0.96 + paper.r * 0.08), clamp(foam, 0.0, 1.0));
 
     // Dải vùng biển: tô màu các dải đã mở, viền sáng ở ranh giới, dải đang chờ thì nhấp nháy
     if (uZoneShow > 0.0 && dLand > 0.0001) {
@@ -107,6 +142,14 @@ const fragment = /* glsl */ `
     #include <fog_fragment>
   }
 `
+
+/** Núm chỉnh mặt biển sa bàn (docs/ART-MATERIALS.md) */
+const SEA_LOOK = {
+  /** Số ô vân giấy trên một đơn vị sa bàn */
+  paperScale: 1.1,
+  /** Độ đậm sớ giấy trên mặt nước (0 = trơn) */
+  paperGrain: 0.07,
+}
 
 export function Sea({ mood }: { mood: Mood }) {
   const quality = useSettings((s) => s.quality)
@@ -138,6 +181,10 @@ export function Sea({ mood }: { mood: Mood }) {
             uHalf: { value: HALF },
             uBoard: { value: BOARD },
             uRanges: { value: new THREE.Vector3(FIELD_RANGE.land, FIELD_RANGE.coast, FIELD_RANGE.reef) },
+            uPaper: { value: paperTexture('paper') },
+            uPaperScale: { value: SEA_LOOK.paperScale },
+            uPaperGrain: { value: SEA_LOOK.paperGrain },
+            uFoamPulse: { value: 1 },
           },
         ]),
       }),

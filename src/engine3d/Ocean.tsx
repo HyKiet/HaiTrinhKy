@@ -1,9 +1,11 @@
 // Biển góc nhìn thứ nhất: nước trong ở thềm san hô (thấy cát và san hô bên dưới), xanh thẫm ngoài khơi,
-// bọt sóng trắng chạy dọc bờ và gờ rạn, lấp lánh nắng. Độ sâu lấy từ lưới độ cao của map.
+// bọt sóng kiểu giấy cắt nhiều lớp chạy dọc bờ và gờ rạn, lấp lánh nắng dịu, vân giấy dó và vết loang màu nước.
+// Độ sâu lấy từ lưới độ cao của map.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { HEIGHT_RANGE, type Heightmap } from './heightmap'
+import { paperTexture } from './materials/doPaperMaterials'
 
 const vertex = /* glsl */ `
   varying vec3 vWorldPos;
@@ -29,15 +31,12 @@ const fragment = /* glsl */ `
   uniform sampler2D uHeight;
   uniform vec4 uBounds;
   uniform vec2 uRange;
+  uniform sampler2D uPaper;
+  uniform float uPaperScale;
+  uniform float uPaperGrain;
   varying vec3 vWorldPos;
   #include <fog_pars_fragment>
 
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float noise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-  }
   // Độ dốc mặt sóng (tổng vài sóng sin) để tính pháp tuyến từng điểm ảnh
   vec2 waveGrad(vec2 p) {
     vec2 g = vec2(0.0);
@@ -47,6 +46,11 @@ const fragment = /* glsl */ `
     g += d3 * 1.3 * 0.015 * cos(dot(p, d3) * 1.3 + uTime * 2.3);
     g += d4 * 2.7 * 0.006 * cos(dot(p, d4) * 2.7 + uTime * 3.1);
     return g * uChop;
+  }
+  // Một lớp giấy cắt: 1 khi d < at, mép khử răng cưa
+  float layer(float d, float at) {
+    float w = fwidth(d) * 0.75 + 1e-4;
+    return 1.0 - smoothstep(at - w, at + w, d);
   }
   float terrain(vec2 xz) {
     vec2 uv = vec2((xz.x - uBounds.x) / uBounds.z, (-xz.y - uBounds.y) / uBounds.w);
@@ -67,17 +71,31 @@ const fragment = /* glsl */ `
     float alpha = mix(0.94, 0.28, shallow);
     alpha = max(alpha, fres);
 
-    // Bọt sóng: dọc mép nước và trên gờ rạn nông, chạy lăn tăn theo thời gian
-    float n1 = noise(vWorldPos.xz * 0.9 + uTime * 0.25);
-    float edge = 1.0 - smoothstep(0.0, 0.32 + n1 * 0.18, depth);
-    float pulse = 0.55 + 0.45 * sin(uTime * 1.6 - depth * 9.0 + n1 * 3.0);
-    float foam = edge * pulse * smoothstep(0.35, 0.65, noise(vWorldPos.xz * 2.3 - uTime * 0.4) + edge * 0.4);
-    col = mix(col, uFoam, foam * 0.85);
-    alpha = max(alpha, foam * 0.9);
+    // Vân giấy dó, vết loang màu nước ở tỉ lệ lớn
+    vec3 paper = texture2D(uPaper, vWorldPos.xz * uPaperScale).rgb;
+    float washBig = texture2D(uPaper, vWorldPos.xz * uPaperScale * 0.18 + 0.37).g - 0.5;
+    col *= 1.0 + (paper.r - 0.5) * 2.0 * uPaperGrain + washBig * 0.2;
+
+    // Bọt sóng giấy cắt: 3 lớp theo độ sâu, mép méo như cắt tay, thở theo nhịp sóng; lớp sau có bóng đổ mảnh
+    float wob = (texture2D(uPaper, vWorldPos.xz * uPaperScale * 0.35).g - 0.5) * 0.16;
+    float dd = depth + wob;
+    float r1 = 0.1 + 0.05 * sin(uTime * 1.2);
+    float r2 = 0.42 + 0.08 * sin(uTime * 1.2 - 0.9);
+    float r3 = 0.85 + 0.1 * sin(uTime * 1.2 - 1.8);
+    float l1 = layer(dd, r1);
+    float ring2 = layer(dd, r2) - layer(dd, r2 - 0.09);
+    float ring3 = layer(dd, r3) - layer(dd, r3 - 0.06);
+    float shade = (layer(dd, r1 + 0.07) - l1) + (layer(dd, r2 + 0.06) - layer(dd, r2)) * 0.7;
+    col *= 1.0 - shade * 0.2;
+    alpha = max(alpha, shade * 0.4);
+    float foam = max(l1, max(ring2 * 0.95, ring3 * 0.65)) * step(0.001, depth + 0.05);
+    col = mix(col, uFoam * (0.95 + paper.r * 0.1), foam);
+    alpha = max(alpha, foam * 0.95);
 
     // Lấp lánh nắng
     vec3 h = normalize(uSunDir + v);
-    float spec = pow(max(dot(n, h), 0.0), 220.0) * uGlint;
+    // lấp lánh dịu như chấm màu bột trắng (không chói kiểu kim loại)
+    float spec = smoothstep(0.4, 0.9, pow(max(dot(n, h), 0.0), 120.0)) * uGlint * 0.35;
     col += spec;
     alpha = max(alpha, min(1.0, spec));
 
@@ -101,7 +119,16 @@ export interface OceanLook {
   foam: string
 }
 
-export const DAY_SEA: OceanLook = { shallow: '#7fded2', deep: '#145a7e', sky: '#bfe3f2', chop: 1, glint: 2.2, foam: '#ffffff' }
+/** Biển sáng nắng Chương 1: ngọc bích nhạt trên rạn cạn → xanh cổ vịt trầm ngoài khơi (docs/ART-MATERIALS.md) */
+export const DAY_SEA: OceanLook = { shallow: '#68c7bc', deep: '#1b5675', sky: '#cde4ee', chop: 1, glint: 2.2, foam: '#f7f3e8' }
+
+/** Núm chỉnh vân giấy trên mặt biển cận cảnh */
+const OCEAN_PAPER = {
+  /** Số ô vân giấy trên một mét */
+  scale: 0.12,
+  /** Độ đậm sớ giấy (0 = trơn) */
+  grain: 0.06,
+}
 
 /**
  * `level`: mực nước so với mặc định (m). Đổi thì mặt nước dâng / rút từ từ (nước dâng ở 1B, GDD 4).
@@ -141,6 +168,9 @@ export function Ocean({
           uHeight: { value: heightmap.toTexture() },
           uBounds: { value: heightmap.bounds() },
           uRange: { value: HEIGHT_RANGE },
+          uPaper: { value: paperTexture('paper') },
+          uPaperScale: { value: OCEAN_PAPER.scale },
+          uPaperGrain: { value: OCEAN_PAPER.grain },
         },
       ]),
     })

@@ -153,15 +153,16 @@ def path_dist(x, y):
 
 # --- Màu địa hình ------------------------------------------------------------------------------------
 
-SAND_DRY = hexc("#f1e6c6")  # cát san hô trắng ngà của Hoàng Sa
-SAND_WET = hexc("#d9c69c")
+SAND_DRY = hexc("#f5ecd8")  # cát san hô trắng ngà pha vàng nắng nhạt (bảng màu Sa bàn giấy dó)
+SAND_WET = hexc("#e4d1b0")
 SEA_SHALLOW = hexc("#efe4c4")
-SEA_TURQ = hexc("#8fd6c8")
+SEA_TURQ = hexc("#68c7bc")  # xanh ngọc bích nhạt trên rạn cạn
 SEA_MID = hexc("#3e9fb1")
-SEA_DEEP = hexc("#1f5e84")
-CORAL = hexc("#c99a86")
-GRASS_A = hexc("#86b35a")
-GRASS_B = hexc("#5f9447")
+SEA_DEEP = hexc("#1b5675")  # xanh cổ vịt trầm ngoài khơi
+# Rạn san hô dưới nước cạn: cam đất, hồng san hô trầm, vàng nghệ (1A, 1C thả dây dò)
+CORALS = (hexc("#c47a4e"), hexc("#c9877f"), hexc("#d9a441"))
+GRASS_A = hexc("#93ad6e")  # cỏ dịu màu nước, không xanh chói
+GRASS_B = hexc("#6b8d55")
 PATH = hexc("#e3d3aa")
 
 
@@ -175,7 +176,9 @@ def color_at(x, y, h):
         c = lerp(c, SEA_MID, smooth(1.0, 3.5, d))
         c = lerp(c, SEA_DEEP, smooth(3.5, 8, d))
         coral = smooth(0.55, 0.7, fbm(x * 0.12, y * 0.12, 41)) * math.exp(-(((s - 28) / 9) ** 2))
-        return lerp(c, CORAL, 0.55 * coral)
+        pick = fbm(x * 0.05 + 7.0, y * 0.05 - 3.0, 43)
+        tint = CORALS[0] if pick < 0.45 else CORALS[1] if pick < 0.58 else CORALS[2]
+        return lerp(c, tint, 0.6 * coral)
     t = -s
     grass_mask = smooth(3, 8, t) * (0.6 + 0.4 * smooth(0.3, 0.5, fbm(x * 0.07, y * 0.07, 31)))
     c = lerp(SAND_DRY, lerp(GRASS_A, GRASS_B, fbm(x * 0.2, y * 0.2, 33)), grass_mask)
@@ -271,24 +274,24 @@ def place_vegetation(col):
         spawn(col, "model:CayBangVuong", x, y, rng.uniform(0, 6.28), r=0.6, scale=rng.uniform(0.85, 1.15))
     for x, y in scatter(rng, 38, lambda x, y: -9 < shore_dist(x, y) < -2.5 and not in_clearing(x, y), 4.5, taken):
         spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.5, scale=rng.uniform(0.8, 1.25))
-    palms = ["tree_palmTall", "tree_palmDetailedTall", "tree_palmBend", "tree_palm"]
-    for x, y in scatter(rng, 18, lambda x, y: -16 < shore_dist(x, y) < -3 and not in_clearing(x, y, 1), 6, taken):
-        spawn(col, lib + rng.choice(palms), x, y, rng.uniform(0, 6.28), h=rng.uniform(8, 11), r=0.35)
-    bushes = ["plant_bushLarge", "plant_bush", "plant_bushDetailed", "plant_bushLargeTriangle"]
+    # Sử liệu (GDD 14): đảo Hoàng Sa là đảo san hô, chỉ có phong ba, bàng vuông, muống biển. Không trồng dừa,
+    # không đặt tảng đá lớn. Phong ba mọc thành cây lớn ở rìa trong và thành bụi thấp chen giữa trảng.
+    for x, y in scatter(rng, 18, lambda x, y: -12 < shore_dist(x, y) < -3 and not in_clearing(x, y, 4), 6, taken):
+        spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.5, scale=rng.uniform(0.9, 1.2))
     for x, y in scatter(rng, 70, lambda x, y: shore_dist(x, y) < -4 and not in_clearing(x, y), 2.5, taken):
-        spawn(col, lib + rng.choice(bushes), x, y, rng.uniform(0, 6.28), h=rng.uniform(0.9, 1.8))
+        spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.4, scale=rng.uniform(0.4, 0.65))
     grass = ["grass_large", "grass_leafsLarge", "grass"]
-    for x, y in scatter(rng, 140, lambda x, y: shore_dist(x, y) < -2 and path_dist(x, y) > 1.2, 1.4, taken):
+    # 80 bụi cỏ (mỗi bụi ~190 tam giác): giữ cả cảnh 1B dưới 100.000 tam giác (GDD 8)
+    for x, y in scatter(rng, 80, lambda x, y: shore_dist(x, y) < -2 and path_dist(x, y) > 1.2, 1.4, taken):
         spawn(col, lib + rng.choice(grass), x, y, rng.uniform(0, 6.28), h=rng.uniform(0.45, 0.85))
     # Muống biển: dây bò trên cát, hoa tím, phủ mép bãi cát các đảo Hoàng Sa, Trường Sa
     vines = ["flower_purpleA", "flower_purpleB", "flower_purpleC", "plant_flatShort", "plant_flatShort"]
     for x, y in scatter(rng, 110, lambda x, y: -6 < shore_dist(x, y) < -0.8 and path_dist(x, y) > 1.5, 1.1, taken):
         spawn(col, lib + rng.choice(vines), x, y, rng.uniform(0, 6.28), h=rng.uniform(0.25, 0.45))
+    # Đá san hô vụn nhỏ dọc mép nước (không phải đá granite)
     rocks = ["rock_smallA", "rock_smallB", "rock_smallC", "rock_smallFlatA", "rock_smallFlatB", "stone_smallFlatA", "stone_smallFlatC"]
     for x, y in scatter(rng, 45, lambda x, y: -1.5 < shore_dist(x, y) < 12 and path_dist(x, y) > 3, 2.5, taken):
         spawn(col, lib + rng.choice(rocks), x, y, rng.uniform(0, 6.28), h=rng.uniform(0.25, 0.7))
-    for x, y in scatter(rng, 9, lambda x, y: -1 < shore_dist(x, y) < 5 and path_dist(x, y) > 4, 10, taken):
-        spawn(col, lib + rng.choice(["rock_largeA", "rock_largeB", "rock_largeD"]), x, y, rng.uniform(0, 6.28), h=rng.uniform(1.0, 1.8), r=1.1)
 
 
 def place_sites(col, marks):
@@ -310,8 +313,11 @@ def place_sites(col, marks):
         spawn(col, "model:ChumNuoc", cx + dx, cy + dy, i, r=0.45, sink=0.03)
     spawn(col, "lib:kenney_nature-kit/campfire_stones", cx + 1.5, cy - 4.5, 0, h=0.5, r=0.7)
     spawn(col, "lib:kenney_nature-kit/log_stack", cx + 5.5, cy + 2.5, 1.2, h=0.8, r=0.9)
-    for i, (dx, dy, name) in enumerate([(-4.8, -2.5, "barrel"), (-5.6, -1.6, "barrel"), (-4.6, -1.0, "crate"), (-5.4, -3.3, "crate")]):
-        spawn(col, f"lib:kenney_pirate-kit/{name}", cx + dx, cy + dy, i * 0.8, h=0.85, r=0.45)
+    # Đồ tiếp tế: chum sành đựng nước và thùng gỗ (không dùng thùng phuy đai kim loại, GDD 14 lưu ý sử liệu)
+    for i, (dx, dy) in enumerate([(-4.8, -2.5), (-5.6, -1.6)]):
+        spawn(col, "model:ChumNuoc", cx + dx, cy + dy, i * 0.8, r=0.45, sink=0.03)
+    for i, (dx, dy) in enumerate([(-4.6, -1.0), (-5.4, -3.3)]):
+        spawn(col, "lib:kenney_pirate-kit/crate", cx + dx, cy + dy, i * 0.8, h=0.85, r=0.45)
     k.empty(marks, "Mark_Trai", cx, cy - 2, height(cx, cy - 2) + 1.2, role="camp", label="Trại Đội Hoàng Sa")
 
     # Bãi đổ bộ: thuyền thúng kéo lên cát, ghe bầu thả neo trên thềm san hô

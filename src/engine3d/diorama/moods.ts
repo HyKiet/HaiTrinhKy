@@ -33,10 +33,12 @@ const MOODS = {
   archive,
   ch1: {
     background: '#1a120c',
-    ambient: { color: '#ffe3b8', intensity: 0.45 },
-    hemi: { sky: '#ffe2a8', ground: '#5b4126', intensity: 0.55 },
-    sun: { color: '#ffd391', intensity: 2.6, position: [-6, 5, -3] },
-    sea: { shallow: '#7fe0c8', mid: '#2fa3a8', deep: '#1c5f86' },
+    // Nắng sớm mai ấm, xiên thấp cho bóng mềm rõ khối trên mặt cát; trời xanh nhạt, cát ấm phản xạ lên
+    ambient: { color: '#ffe8c8', intensity: 0.35 },
+    hemi: { sky: '#cde4ee', ground: '#e6d5b8', intensity: 0.7 },
+    sun: { color: '#fff1d6', intensity: 2.6, position: [-6, 5, -3] },
+    // Xanh ngọc bích nhạt trên rạn cạn → xanh cổ vịt trầm ngoài khơi
+    sea: { shallow: '#68c7bc', mid: '#2f8f9c', deep: '#1b5675' },
     chop: 1,
   },
   ch2: {

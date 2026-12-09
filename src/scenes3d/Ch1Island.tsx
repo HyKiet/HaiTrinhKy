@@ -6,6 +6,8 @@
 //   4. Khắc chữ lên cọc ở trại, rồi đóng 10 cọc dọc bờ đông trước khi nước dâng (mặt nước dâng dần thấy được)
 //   5. Lên ghe bầu: tàu buôn ngoài khơi nhận ra đảo và tránh rạn; thiếu cây thì tàu lao vào rạn (GDD 1B)
 // Các bảng 2D (khắc chữ, đóng cọc, hậu quả, rời đảo) nằm trong chapters/ch1/IslandPanels.tsx.
+// Bản thử ?camera=tpp (GDD 14, ADR-0004): máy quay lướt xuống sau lưng nhân vật ở bãi đổ bộ, người chơi đi bộ tới
+// từng vòng sáng (engine3d/thirdPerson). Cùng các vòng sáng, cùng ch1Store và bảng 2D; chỉ khác cách quay và đi lại.
 import { useFrame, useLoader } from '@react-three/fiber'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -13,7 +15,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { NOTES, TREES } from '../content/ch1Island'
 import { CocGo } from '../models/CocGo'
 import { GheBau } from '../models/GheBau'
-import { MapHoangSa1836 } from '../models/MapHoangSa1836'
+import { PaintedIsland } from './PaintedIsland'
 import { MapHoangSa1836Marks as MARKS } from '../models/MapHoangSa1836.marks'
 import { MapHoangSa1836Spawns as SPAWNS } from '../models/MapHoangSa1836.spawns'
 import { CloseupCamera, type CloseupPose } from '../engine3d/closeup/CloseupCamera'
@@ -25,6 +27,8 @@ import { Ocean } from '../engine3d/Ocean'
 import { SUN_DIR } from '../engine3d/sky'
 import type { Spawn } from '../engine3d/spawn'
 import { Spawns } from '../engine3d/Spawns'
+import { thirdPersonEnabled } from '../systems/cameraMode'
+import { ThirdPerson } from '../engine3d/thirdPerson/ThirdPerson'
 import { STAKES, ch1AllDone, ch1CoreDone, useCh1, type Structure } from '../state/ch1Store'
 import { useCloseup } from '../state/closeupStore'
 
@@ -43,6 +47,8 @@ const HOME: CloseupPose & { azimuth: number } = { target: [18, 1, 8], dist: 105,
 const DRY = -0.15
 /** Nước dâng tối đa trước khi rút (m): đủ liếm chân cọc ở bờ đông */
 const TIDE_RISE = 0.9
+/** Bản thử góc thứ ba (?camera=tpp); đọc một lần khi tải trang */
+const TPP = thirdPersonEnabled()
 
 // Chánh đội trưởng đứng trước trại, phía bãi đổ bộ
 const CAPTAIN = (() => {
@@ -61,6 +67,16 @@ const TREE_SPOTS = (() => {
     const a = Math.PI * 0.25 + (i / TREES) * Math.PI * 2
     return { n: i + 1, x: m[0] + Math.cos(a) * 9, z: m[2] + Math.sin(a) * 9 }
   })
+})()
+
+/** Chỗ đứng lúc vào cảnh ở bản thử góc thứ ba: từ bãi đổ bộ đi vào 6 m về phía trại, để tảng đá ở mép bãi không che */
+const TPP_START = (() => {
+  const sp = marks.Mark_Spawn.position
+  const dx = CAPTAIN.x - sp[0]
+  const dz = CAPTAIN.z - sp[2]
+  const len = Math.hypot(dx, dz) || 1
+  const k = Math.min(6, len * 0.5) / len
+  return [sp[0] + dx * k, sp[2] + dz * k] as const
 })()
 
 /** Miếu, bình phong, bia đá: không dựng sẵn, chỉ nảy lên khi người chơi đặt (GDD 1B) */
@@ -276,14 +292,27 @@ export function Ch1Island() {
 
   return (
     <>
-      <MapHoangSa1836 />
+      {TPP ? (
+        <ThirdPerson
+          heightmap={heightmap}
+          start={TPP_START}
+          faceToward={[CAPTAIN.x, CAPTAIN.z]}
+          intro={HOME}
+          busy={busy}
+          overview={shipMode ? { target: [75, 0, 10], dist: 150 } : null}
+        >
+          <PaintedIsland />
+        </ThirdPerson>
+      ) : (
+        <PaintedIsland />
+      )}
       <Spawns spawns={ISLAND_SPAWNS} exclude={isStructure} />
       <PlacedStructure id="mieu" show={placed.includes('mieu')} />
       <PlacedStructure id="bia" show={placed.includes('bia')} />
       {stakeSpawns.length > 0 && <Spawns spawns={stakeSpawns} />}
       {treeSpawns.length > 0 && <Spawns spawns={treeSpawns} />}
       <DrivingStake />
-      <Npc position={[CAPTAIN.x, captainY, CAPTAIN.z]} rotationY={CAPTAIN.ry} lookAtPlayer={false} />
+      <Npc position={[CAPTAIN.x, captainY, CAPTAIN.z]} rotationY={CAPTAIN.ry} lookAtPlayer={TPP} />
       <Ocean heightmap={heightmap} sunDir={SUN_DIR} level={s.tide * TIDE_RISE} />
       {shipMode && <MerchantShip key={shipMode} mode={shipMode} heightmap={heightmap} />}
 
@@ -358,7 +387,7 @@ export function Ch1Island() {
           hideLabel={busy}
         />
       )}
-      <CloseupCamera home={HOME} focus={focus} />
+      {!TPP && <CloseupCamera home={HOME} focus={focus} />}
     </>
   )
 }

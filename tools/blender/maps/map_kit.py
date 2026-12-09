@@ -15,9 +15,9 @@ import bpy
 
 WATER_Z = 0.1
 
-# Bảng màu "Sa bàn giấy dó", dùng chung với game: src/three/palette.json (mã hex sRGB).
+# Bảng màu "Sa bàn giấy dó", dùng chung với game: src/engine3d/palette.json (mã hex sRGB).
 # Đổi màu ở file JSON đó là đổi cả map dựng bằng Blender lẫn model kho trong game.
-_PALETTE_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "..", "src", "three", "palette.json")
+_PALETTE_FILE = os.path.join(os.path.dirname(__file__), "..", "..", "..", "src", "engine3d", "palette.json")
 with open(_PALETTE_FILE, encoding="utf-8") as f:
     PALETTE = {k: tuple(int(v[i : i + 2], 16) / 255 for i in (1, 3, 5)) for k, v in json.load(f).items()}
 
