@@ -2,11 +2,13 @@
 // viền khi rê chuột). Hai phần, bấm phần nào cũng làm cùng một việc:
 // - Vòng sáng trên mặt đất (3D): rê chuột thì sáng và to lên, con trỏ thành bàn tay
 // - Nhãn giấy nổi phía trên (HTML): đọc được việc cần làm, bấm được, dùng được bằng Tab + Enter
+// Ở bản thử góc thứ ba (GDD 14, ADR-0004) bấm thì nhân vật đi tới rồi mới làm (spotRegistry), nhãn chỉ hiện khi rê chuột.
 import { Html, useCursor } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as THREE from 'three'
 import { htmlLayer } from '../htmlLayer'
+import { spotRegistry, type SpotEntry } from './spotRegistry'
 
 interface Props {
   /** Chân vòng sáng (mặt đất) */
@@ -29,6 +31,17 @@ export function ClickSpot({ position, label, icon, onClick, accent, radius = 1.6
   const ring = useRef<THREE.Mesh>(null)
   const [hover, setHover] = useState(false)
   useCursor(hover)
+  const entry = useRef<SpotEntry>({ position, label, icon, radius, run: onClick })
+  useEffect(() => {
+    Object.assign(entry.current, { position, label, icon, radius, run: onClick })
+  })
+  useEffect(() => {
+    const e = entry.current
+    spotRegistry.add(e)
+    return () => spotRegistry.remove(e)
+  }, [])
+  const walking = useSyncExternalStore(spotRegistry.subscribe, spotRegistry.hasWalker)
+  const press = () => spotRegistry.press(entry.current)
   useFrame(({ clock }, dt) => {
     const r = ring.current
     if (!r) return
@@ -38,7 +51,7 @@ export function ClickSpot({ position, label, icon, onClick, accent, radius = 1.6
   const click = (e: ThreeEvent<MouseEvent>) => {
     if (e.delta > 6) return
     e.stopPropagation()
-    onClick()
+    press()
   }
   const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
@@ -55,7 +68,7 @@ export function ClickSpot({ position, label, icon, onClick, accent, radius = 1.6
         <circleGeometry args={[radius * 0.7, 24]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
-      {!hideLabel && (
+      {!hideLabel && (!walking || hover) && (
         <Html position={[0, lift, 0]} center zIndexRange={[20, 0]} portal={htmlLayer}>
           <button
             onPointerDown={(e) => e.stopPropagation()}
@@ -63,7 +76,7 @@ export function ClickSpot({ position, label, icon, onClick, accent, radius = 1.6
             onPointerLeave={() => setHover(false)}
             onClick={(e) => {
               e.stopPropagation()
-              onClick()
+              press()
             }}
             className={`paper pointer-events-auto flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-base font-semibold whitespace-nowrap text-muc shadow-lg transition ${
               hover ? 'scale-110' : ''

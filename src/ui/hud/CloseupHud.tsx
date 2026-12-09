@@ -4,6 +4,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { useCloseup } from '../../state/closeupStore'
 import { sfx } from '../../systems/sfx'
+import { thirdPersonEnabled } from '../../systems/cameraMode'
+
+/** Bản thử góc thứ ba (?camera=tpp, GDD 14): bảng hướng dẫn đổi theo cách đi lại */
+const TPP = thirdPersonEnabled()
 
 /** ?cinematic: ẩn hướng dẫn (chụp ảnh, quay video giới thiệu). */
 const cinematic = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cinematic')
@@ -98,8 +102,17 @@ export function CloseupHud() {
         <div className="paper absolute top-36 left-4 z-20 w-[min(92vw,24rem)] rounded-xl px-5 py-4 text-muc shadow-2xl">
           <p className="font-serif text-lg font-semibold">Cận cảnh hiện trường</p>
           <ul className="mt-2 space-y-1 text-[15px]">
-            <li>Nhấp vào vòng sáng hoặc nhãn giấy để làm việc.</li>
-            <li>Kéo chuột phải (hoặc Q / E) để xoay quanh, cuộn chuột (hoặc + / −) để phóng to.</li>
+            {TPP ? (
+              <>
+                <li>Nhấp mặt đất để đi tới; nhấp vòng sáng thì nhân vật tự đi tới và làm.</li>
+                <li>W A S D để đi, E để làm việc ở chỗ gần nhất. Kéo chuột phải để xoay, cuộn chuột để gần / xa.</li>
+              </>
+            ) : (
+              <>
+                <li>Nhấp vào vòng sáng hoặc nhãn giấy để làm việc.</li>
+                <li>Kéo chuột phải (hoặc Q / E) để xoay quanh, cuộn chuột (hoặc + / −) để phóng to.</li>
+              </>
+            )}
             <li>Chuột trái hoặc Space để sang lượt thoại.</li>
           </ul>
           <button onClick={dismissHint} className="mt-3 rounded-full bg-trien px-4 py-1.5 text-sm font-semibold text-giay">

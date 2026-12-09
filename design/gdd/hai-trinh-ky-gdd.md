@@ -1,6 +1,7 @@
 <!-- BẢN SAO CHỈ ĐỌC của GDD trên Google Docs (nguồn gốc, sửa ở đó rồi chép lại):
 https://docs.google.com/document/d/1vlQpxdS6R6hMRhXQtIT3lxrFAxH_4zaD2Mz0OzeGMnU
-Chép ngày 07/12/2026 (lần 3, thêm mục 13 và các chỗ sửa sử liệu ngày 03/12), revision AHj4eMTlPNe9cN2kPFOdwI7tJTUW... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
+Chép ngày 07/12/2026 (lần 3, thêm mục 13 và các chỗ sửa sử liệu ngày 03/12), revision AHj4eMTlPNe9cN2kPFOdwI7tJTUW...
+Lần 4 ngày 08/12/2026: thêm mục 14 (đề xuất camera hai tầng và nhân vật 3D), revision AIABs5_Q2lO2aZViHk2P... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
 và đoạn lặp (ví dụ chú thích nghị định 1933/1938 ở 2A, danh sách 5 mốc pháp lý ở 4B): sửa trên Google Docs trước,
 không sửa ở đây. Ảnh concept mục 12 nằm trên Google Docs, chưa chép vào repo. -->
 
@@ -525,3 +526,41 @@ Sáu cơ chế dưới đây học từ các serious game đã thành công, c�
 - Lý thuyết tiêm chủng tâm lý (Roozenbeek và van der Linden): cơ sở cho cơ chế 1.
 - Constructive alignment (Biggs): cơ sở cho ma trận ở cơ chế 6.
 - Cần kiểm tra lại trích dẫn trước khi đưa vào khóa luận.
+
+## 14. Đề xuất camera hai tầng và nhân vật 3D (chờ nhóm duyệt, 08/12/2026)
+
+Artist đề xuất dựng nhân vật bằng 3D, biểu cảm 2D giữ vai trò bổ trợ. Nhóm đề xuất kèm theo cách quay hai tầng dưới đây. Các mục 1–11 giữ nguyên cho tới khi nhóm và artist duyệt. Ảnh tham khảo (6 ảnh do nhóm tạo ngày 08/12/2026) lưu trong repo tại design/art/reference/, kèm danh sách lỗi sử liệu cần tránh.
+
+### Hai tầng camera
+
+- **Tầng 1, góc 3/4 từ trên cao:** sa bàn, 1A Hải trình, 1C Đo rạn, 4B Hải đồ pháp lý. Khi ghép hải đồ, lái thuyền dò độ sâu và né rạn san hô, góc nhìn cao giúp người chơi làm chủ không gian và hiểu giá trị địa lý của hải trình. Giữ cách chơi hiện tại, nâng phong cách theo ảnh tham khảo.
+- **Tầng 2, góc thứ ba sau lưng nhân vật:** 4 cao trào 1B, 2B, 3B, 4D. Khi thuyền cập cồn cát Hoàng Sa, camera trượt mượt xuống sau lưng nhân vật. Người chơi đi tới từng vị trí để đóng cọc, trồng cây, dựng bia, nên mỗi việc thành một trải nghiệm tại hiện trường thay vì bấm nút trên bản đồ.
+- **Giữ nguyên:** khung thoại chân dung NPC 2D, các mini-game bàn làm việc 2D (2C, 3A, 3C, 4C) và Sổ Hải Trình.
+
+### Điều khiển ở góc thứ ba
+
+- Nhấp chuột vào mặt đất để đi tới; nhấp vào vật phát sáng thì nhân vật tự đi tới và làm. W A S D để đi, E hoặc Space để tương tác là cách phụ.
+- Camera tự đi theo nhân vật; kéo chuột phải để xoay nhẹ. Không cần nhắm, không có thao tác nhảy hay chạy.
+- Khung nhiệm vụ giấy dó ở góc trên trái giữ một dòng nhắc; bộ đếm (ví dụ cọc mốc 4/10) chỉ hiện cho việc đang làm, để không dồn nhiều nhiệm vụ cùng lúc.
+
+### Phạm vi và tài nguyên
+
+- **Nhân vật:** một thân người gốc low-poly có xương, thay trang phục theo vai (thủy binh, Cai thuyền, kỹ thuật viên, chuyên viên, khảo sát viên, kiều bào). Khoảng 3.000–5.000 tam giác mỗi nhân vật, dùng chung một ảnh bảng màu.
+- **Hoạt ảnh:** đứng, đi, đóng cọc, trồng cây, cầm vật, chèo thuyền. Mượn thư viện hoạt ảnh có sẵn (ví dụ Mixamo) rồi chỉnh lại.
+- **Hiệu năng:** mỗi cảnh cận cảnh tối đa 4–6 NPC, ánh sáng nướng sẵn; vẫn giữ mục tiêu 30 FPS trên Intel UHD và dưới 100.000 đa giác ở mục 8.
+- **Mục sẽ sửa nếu duyệt:** mục 1 (Phong cách), 3 (Khoảnh khắc cận cảnh), 6 (Điều khiển), 7 (Thế giới 3D), 10 (dòng Nhân vật, bỏ ghi chú "không gắn xương rigging") và 11 (lịch giao asset của artist).
+
+### Lưu ý sử liệu cho ảnh tham khảo
+
+- Máy kinh vĩ ba chân là dụng cụ hiện đại. Năm 1836 dùng dây dò quả chì, la bàn và cọc tiêu.
+- Đảo Hoàng Sa là đảo san hô, cát trắng, cây phong ba, bàng vuông, muống biển. Không có tảng đá granite lớn hay rừng dừa dày.
+- Lá cờ hình thoi đỏ vàng xanh và tháp canh đá ở cửa Tư Dung không có căn cứ; cần thay theo tư liệu (TODO(su)).
+- Tháp gỗ dựng giữa biển trong cảnh hải trình không có thật.
+- Bình tưới và xô kim loại trông hiện đại; thay bằng gàu, chum, thùng gỗ.
+- Cách thể hiện mộc bài, bia và cọc mốc năm 1836 cần người duyệt sử liệu xác nhận (TODO(su)).
+
+### Bước tiếp theo
+
+- Viết ADR-0004 trong repo cho quyết định camera hai tầng.
+- Dựng bản thử 1B ở góc thứ ba với nhân vật tạm, đo FPS ở chất lượng Thấp.
+- Trình bày tại buổi demo chốt phong cách ngày 10/12/2026 cùng ảnh tham khảo đã sửa lỗi sử liệu.
