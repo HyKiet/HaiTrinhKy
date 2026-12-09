@@ -14,11 +14,15 @@ import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
 import { useSettings } from '../../state/settingsStore'
 import { sfx } from '../../systems/sfx'
+import { DoPaperScene } from '../materials/DoPaperScene'
 import { useOrbitKeys } from '../orbitKeys'
-import { Frame, Labels, Terrain } from './Landscape'
+import { FRAME_TOP, Frame, Labels, SeaSection, Terrain } from './Landscape'
 import { moodFor, type Mood } from './moods'
 import { Sea } from './Sea'
 import { STRUCTURES, Structures } from './structures'
+
+/** Số ô texture giấy dó trên một đơn vị sa bàn so với trên một mét ở cận cảnh (lớn hơn = vân mịn hơn) */
+const SANDTABLE_PAPER_SCALE = 3
 
 const Perf = lazy(() => import('r3f-perf').then((m) => ({ default: m.Perf })))
 const debug = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')
@@ -315,11 +319,11 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
     const open = ease(THREE.MathUtils.clamp((s.t - RISE.rumble) / RISE.open, 0, 1))
     // Bản lề ở mép ngoài: mép giữa sụp xuống trước, hai nửa vừa lật vừa trượt ra hai bên
     if (left.current) {
-      left.current.position.set(-4.6 - open * 1.4 + jitter(1), SEA_Y + 0.12 - open * 0.35, jitter(2))
+      left.current.position.set(-4.6 - open * 1.4 + jitter(1), FRAME_TOP + 0.06 - open * 0.35, jitter(2))
       left.current.rotation.z = -open * 1.15
     }
     if (right.current) {
-      right.current.position.set(4.6 + open * 1.4 + jitter(3), SEA_Y + 0.12 - open * 0.35, jitter(4))
+      right.current.position.set(4.6 + open * 1.4 + jitter(3), FRAME_TOP + 0.06 - open * 0.35, jitter(4))
       right.current.rotation.z = open * 1.15
     }
     // Khe sáng: lan dài trong lúc rung, mở rộng khi bàn tách, mờ dần khi sa bàn đã lên
@@ -337,19 +341,19 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
       {!gone && (
         <>
           {/* Hai nửa mặt bàn, gáy ở mép ngoài */}
-          <group ref={left} position={[-4.6, SEA_Y + 0.12, 0]}>
+          <group ref={left} position={[-4.6, FRAME_TOP + 0.06, 0]}>
             <mesh position={[2.3, 0, 0]}>
               <boxGeometry args={[4.6, 0.12, 9.2]} />
               <meshStandardMaterial color="#3b2717" roughness={0.8} />
             </mesh>
           </group>
-          <group ref={right} position={[4.6, SEA_Y + 0.12, 0]}>
+          <group ref={right} position={[4.6, FRAME_TOP + 0.06, 0]}>
             <mesh position={[-2.3, 0, 0]}>
               <boxGeometry args={[4.6, 0.12, 9.2]} />
               <meshStandardMaterial color="#3b2717" roughness={0.8} />
             </mesh>
           </group>
-          <mesh ref={seam} position={[0, SEA_Y + 0.185, 0]} scale={[0.02, 1, 0.001]}>
+          <mesh ref={seam} position={[0, FRAME_TOP + 0.125, 0]} scale={[0.02, 1, 0.001]}>
             <boxGeometry args={[1, 0.01, 9.2]} />
             <meshBasicMaterial color="#ffe3a0" transparent toneMapped={false} depthWrite={false} />
           </mesh>
@@ -366,7 +370,8 @@ function Effects({ mood }: { mood: Mood }) {
   if (quality === 'low') return null
   return (
     <EffectComposer multisampling={quality === 'high' ? 4 : 0}>
-      <Bloom intensity={mood.storm ? 1.1 : 0.5} luminanceThreshold={0.82} mipmapBlur />
+      {/* Ngưỡng cao: chỉ vòng sáng, phao, đèn (vật liệu toneMapped=false) mới lóa; bề mặt giấy dó lì không lóa */}
+      <Bloom intensity={mood.storm ? 1.1 : 0.45} luminanceThreshold={0.9} mipmapBlur />
       {/* Tilt-shift: mờ nhẹ hai rìa trên – dưới, cảm giác mô hình thu nhỏ (Dorfromantik, Townscaper) */}
       <TiltShift2 blur={0.16} taper={0.55} start={[0, 0.5]} end={[1, 0.5]} />
       <Vignette darkness={0.55} offset={0.25} />
@@ -392,6 +397,8 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
 
   return (
     <Canvas
+      // ?debug: mở renderer cho script đo số tam giác (production/qa)
+      onCreated={debug ? ({ gl }) => Object.assign(window, { __htkGl: gl }) : undefined}
       shadows={quality === 'low' ? false : 'soft'}
       dpr={quality === 'low' ? 1 : [1, 1.75]}
       camera={{ position: [7.5, 8.5, 9], fov: 30 }}
@@ -402,6 +409,7 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
       <Frame />
       <Rise active={riseOnce} onDone={onRisen}>
         <Sea mood={mood} />
+        <SeaSection />
         <Terrain />
         <Suspense fallback={null}>
           <Structures />
@@ -411,6 +419,8 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
       </Rise>
       {mood.storm && <Storm />}
       {mood.storm && lighthouse && <LighthouseBeam />}
+      {/* Vân giấy dó, màu nước cho mọi vật trên sa bàn; 1 đơn vị sa bàn ≈ 3 m texture cận cảnh */}
+      <DoPaperScene worldScale={SANDTABLE_PAPER_SCALE} />
       <CameraRig focus={focus} swoop={riseOnce} />
       <Effects mood={mood} />
       {debug && (

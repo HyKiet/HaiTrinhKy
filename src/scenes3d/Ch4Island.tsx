@@ -22,7 +22,7 @@ import { Ocean } from '../engine3d/Ocean'
 import { SUN_DIR } from '../engine3d/sky'
 import type { Spawn } from '../engine3d/spawn'
 import { Spawns } from '../engine3d/Spawns'
-import { MapHoangSa1836 } from '../models/MapHoangSa1836'
+import { PaintedIsland } from './PaintedIsland'
 import { useCh4 } from '../state/ch4Store'
 import { useCloseup } from '../state/closeupStore'
 import { BORROWED_HEIGHT_URL, wildSpawns, type Clearing } from './borrowedIsland'
@@ -485,7 +485,7 @@ export function Ch4Island() {
 
   return (
     <>
-      <MapHoangSa1836 />
+      <PaintedIsland />
       <Spawns spawns={ALWAYS} />
       {green.length > 0 && <Spawns spawns={green} />}
       <Ocean heightmap={heightmap} sunDir={SUN_DIR} />

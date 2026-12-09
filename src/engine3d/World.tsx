@@ -9,6 +9,7 @@ import { ToneMappingMode } from 'postprocessing'
 import { Suspense, lazy, useMemo, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { useSettings } from '../state/settingsStore'
+import { DoPaperScene } from './materials/DoPaperScene'
 import { FOG_COLOR, SUN_DIR } from './sky'
 import { STORM_SKY, StormWeather } from './StormWeather'
 
@@ -17,7 +18,8 @@ export type WorldMood = 'day' | 'storm'
 
 /** Ánh sáng theo không khí */
 const LOOK = {
-  day: { sun: { color: '#fff1d8', intensity: 2.6 }, hemi: ['#d6ecff', '#e9dcb4', 1.1], fog: [FOG_COLOR, 80, 900], cloud: { color: '#ffffff', glow: '#dfeaf0', y: 110 } },
+  // Nắng sớm mai ấm (#FFF1D6), trời xanh nhạt phản xạ cát ấm (bảng màu Sa bàn giấy dó, docs/ART-MATERIALS.md)
+  day: { sun: { color: '#fff1d6', intensity: 2.6 }, hemi: ['#cde4ee', '#e6d5b8', 1.1], fog: [FOG_COLOR, 80, 900], cloud: { color: '#ffffff', glow: '#dfeaf0', y: 110 } },
   storm: { sun: { color: '#9db3de', intensity: 0.5 }, hemi: ['#5470a3', '#10151f', 0.75], fog: ['#101a2b', 30, 320], cloud: { color: '#2b3547', glow: '#151c28', y: 55 } },
 } as const
 
@@ -108,6 +110,8 @@ export function World({ children, mood = 'day' }: { children?: ReactNode; mood?:
   const look = LOOK[mood]
   return (
     <Canvas
+      // ?debug: mở renderer cho script đo số tam giác (production/qa)
+      onCreated={debug ? ({ gl }) => Object.assign(window, { __htkGl: gl }) : undefined}
       shadows={quality === 'low' ? false : 'percentage'}
       dpr={quality === 'low' ? 0.75 : [1, 1.5]}
       camera={{ fov: 35, near: 0.5, far: 4000 }}
@@ -123,6 +127,8 @@ export function World({ children, mood = 'day' }: { children?: ReactNode; mood?:
       <Clouds mood={mood} />
       {mood === 'storm' && <StormWeather />}
       <Suspense fallback={null}>{children}</Suspense>
+      {/* Mọi vật trong cảnh: lì như giấy dó, vân màu nước (engine3d/materials) */}
+      <DoPaperScene />
       <Effects />
       {debug && (
         <Suspense fallback={null}>

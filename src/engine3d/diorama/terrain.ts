@@ -47,9 +47,17 @@ export interface TerrainGeometries {
   grass: THREE.BufferGeometry
   rock: THREE.BufferGeometry
   coral: THREE.BufferGeometry
-  /** Vị trí cây (x, y, z, tỉ lệ) */
-  trees: [number, number, number, number][]
+  /** Vị trí cây (x, y, z, tỉ lệ, loài: 0 cây đất liền, 1 phong ba, 2 bàng vuông) */
+  trees: [number, number, number, number, TreeKind][]
+  /** Cụm san hô nhô sát mặt nước trên vành rạn (x, y, z, tỉ lệ, màu 0–2) */
+  corals: [number, number, number, number, number][]
 }
+
+/** Loài cây trên sa bàn. Đảo san hô Hoàng Sa, Trường Sa chỉ có phong ba và bàng vuông (GDD 14, lưu ý sử liệu). */
+export type TreeKind = 0 | 1 | 2
+
+/** Đảo san hô (Hoàng Sa, Trường Sa): không có núi đá granite */
+const isCoralIsland = (def: IslandDef) => def.group === 'hoang-sa' || def.group === 'truong-sa'
 
 /** Đỉnh các tầng địa hình (trên mặt nước SEA_Y) */
 export const TIER = { sand: SEA_Y + 0.05, grass: SEA_Y + 0.1, rock: SEA_Y + 0.17, coral: SEA_Y + 0.012 }
@@ -60,6 +68,7 @@ export function buildTerrain(): TerrainGeometries {
   const rock: THREE.BufferGeometry[] = []
   const coral: THREE.BufferGeometry[] = []
   const trees: TerrainGeometries['trees'] = []
+  const corals: TerrainGeometries['corals'] = []
 
   for (const def of ISLANDS) {
     const rand = seeded(def.id)
@@ -68,18 +77,26 @@ export function buildTerrain(): TerrainGeometries {
       const outer = new THREE.Shape(blob(def, 1, 14, rand))
       outer.holes.push(new THREE.Path(blob(def, 0.72, 14, rand).reverse()))
       coral.push(slab(outer, SEA_Y - 0.06, 0.06 + 0.012))
+      // Cụm san hô cam đất, hồng trầm, vàng nghệ rải dọc vành rạn (1A dò đá ngầm, 1C đo rạn)
+      const n = Math.round(def.r * 110)
+      for (let i = 0; i < n; i++) {
+        const a = rand() * Math.PI * 2
+        const d = def.r * (0.74 + rand() * 0.24)
+        corals.push([def.x + Math.cos(a) * d, SEA_Y + 0.004 + rand() * 0.008, def.z + Math.sin(a) * d, 0.6 + rand() * 0.8, Math.floor(rand() * 3)])
+      }
       continue
     }
     const sides = def.r > 0.15 ? 11 : 8
     sand.push(slab(new THREE.Shape(blob(def, 1, sides, rand)), SEA_Y - 0.08, 0.08 + 0.05))
     if (def.kind === 'cay') continue
     grass.push(slab(new THREE.Shape(blob(def, 0.66, sides, rand)), TIER.sand, 0.05))
-    if (def.r >= 0.17) rock.push(slab(new THREE.Shape(blob({ ...def, x: def.x - def.r * 0.15, z: def.z + def.r * 0.1 }, 0.3, 6, rand)), TIER.grass, 0.07))
+    if (def.r >= 0.17 && !isCoralIsland(def)) rock.push(slab(new THREE.Shape(blob({ ...def, x: def.x - def.r * 0.15, z: def.z + def.r * 0.1 }, 0.3, 6, rand)), TIER.grass, 0.07))
     const n = Math.round(def.r * 40)
     for (let i = 0; i < n; i++) {
       const a = rand() * Math.PI * 2
       const d = Math.sqrt(rand()) * def.r * 0.5
-      trees.push([def.x + Math.cos(a) * d, TIER.grass, def.z + Math.sin(a) * d, 0.6 + rand() * 0.6])
+      const kind: TreeKind = isCoralIsland(def) ? (rand() < 0.6 ? 1 : 2) : 0
+      trees.push([def.x + Math.cos(a) * d, TIER.grass, def.z + Math.sin(a) * d, 0.6 + rand() * 0.6, kind])
     }
   }
 
@@ -102,7 +119,7 @@ export function buildTerrain(): TerrainGeometries {
     const z = -HALF + 0.2 + rand() * 7.2
     const coastX = coastXAt(z)
     const x = -HALF + 0.1 + rand() * Math.max(0.1, coastX + HALF - 0.35)
-    trees.push([x, TIER.sand + 0.06, z, 0.7 + rand() * 0.7])
+    trees.push([x, TIER.sand + 0.06, z, 0.7 + rand() * 0.7, 0])
   }
 
   return {
@@ -111,6 +128,7 @@ export function buildTerrain(): TerrainGeometries {
     rock: flat(mergeGeometries(rock.map((g) => (g.index ? g.toNonIndexed() : g)))!),
     coral: flat(mergeGeometries(coral)!),
     trees,
+    corals,
   }
 }
 

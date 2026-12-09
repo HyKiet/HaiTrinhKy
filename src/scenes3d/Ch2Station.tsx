@@ -24,7 +24,7 @@ import { Ocean, type OceanLook } from '../engine3d/Ocean'
 import { SUN_DIR } from '../engine3d/sky'
 import { Spawns } from '../engine3d/Spawns'
 import { GheBau } from '../models/GheBau'
-import { MapHoangSa1836 } from '../models/MapHoangSa1836'
+import { PaintedIsland } from './PaintedIsland'
 import { useCh2 } from '../state/ch2Store'
 import { useCloseup } from '../state/closeupStore'
 import { BORROWED_HEIGHT_URL, wildSpawns } from './borrowedIsland'
@@ -712,7 +712,7 @@ export function Ch2Station() {
 
   return (
     <>
-      <MapHoangSa1836 />
+      <PaintedIsland />
       <Spawns spawns={ISLAND_SPAWNS} />
       <Ocean heightmap={heightmap} sunDir={SUN_DIR} look={STORM_SEA} />
       <group position={[STATION.x, base, STATION.z]}>
