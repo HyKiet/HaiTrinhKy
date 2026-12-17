@@ -1,7 +1,8 @@
 <!-- BẢN SAO CHỈ ĐỌC của GDD trên Google Docs (nguồn gốc, sửa ở đó rồi chép lại):
 https://docs.google.com/document/d/1vlQpxdS6R6hMRhXQtIT3lxrFAxH_4zaD2Mz0OzeGMnU
 Chép ngày 07/12/2026 (lần 3, thêm mục 13 và các chỗ sửa sử liệu ngày 03/12), revision AHj4eMTlPNe9cN2kPFOdwI7tJTUW...
-Lần 4 ngày 08/12/2026: thêm mục 14 (đề xuất camera hai tầng và nhân vật 3D), revision AIABs5_Q2lO2aZViHk2P... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
+Lần 4 ngày 08/12/2026: thêm mục 14 (đề xuất camera hai tầng và nhân vật 3D), revision AIABs5_Q2lO2aZViHk2P...
+Lần 5 ngày 17/12/2026: thêm mục 15 (nâng cấp 3D, nhân vật người chơi, sửa mốc 1490), revision AIABs58Bh_DqqfC2Ik2a... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
 và đoạn lặp (ví dụ chú thích nghị định 1933/1938 ở 2A, danh sách 5 mốc pháp lý ở 4B): sửa trên Google Docs trước,
 không sửa ở đây. Ảnh concept mục 12 nằm trên Google Docs, chưa chép vào repo. -->
 
@@ -564,3 +565,43 @@ Artist đề xuất dựng nhân vật bằng 3D, biểu cảm 2D giữ vai trò
 - Viết ADR-0004 trong repo cho quyết định camera hai tầng.
 - Dựng bản thử 1B ở góc thứ ba với nhân vật tạm, đo FPS ở chất lượng Thấp.
 - Trình bày tại buổi demo chốt phong cách ngày 10/12/2026 cùng ảnh tham khảo đã sửa lỗi sử liệu.
+
+## 15. Đề xuất nâng cấp 3D, nhân vật người chơi và sửa mốc thời gian (đã duyệt, 17/12/2026)
+
+Nhóm và artist thống nhất các hướng dưới đây ngày 17/12/2026. Mục này bổ sung và điều chỉnh mục 14. Các mục 1–11 giữ nguyên cho tới khi nhóm duyệt.
+
+### Sửa mốc khởi đầu (sử liệu)
+
+- Năm 1490 là năm của bộ bản đồ Hồng Đức, khi đó chưa có Bãi Cát Vàng. Bãi Cát Vàng xuất hiện lần đầu trong Toản tập Thiên Nam Tứ Chí Lộ Đồ Thư của Đỗ Bá (khoảng 1686), sau được chép vào tập Hồng Đức bản đồ. Đội Hoàng Sa ra đời ở thế kỷ XVII. Đây là góp ý của artist, nhóm đã đối chiếu nguồn.
+- Đề xuất đổi mốc bắt đầu từ 1490 sang thế kỷ XVII ở: bảng cấu trúc mục 3 (Chương 1 và Màn kết), tiêu đề Chương 1 ở mục 4 (1490–1838) và thanh trượt thời gian của Màn kết (1490–2026). Thẻ Di Sản 1 giữ nguyên vì đã ghi đúng cả 1490 và 1686.
+- Cách ghi mốc mới (ví dụ "thế kỷ XVII – 2026" hay bắt đầu từ 1686) chờ người duyệt sử liệu chốt (TODO(su)).
+
+### Nhân vật người chơi
+
+- Người chơi chọn 1 trong 3 nhân vật 3D do artist làm, thay cho 4 avatar hiện có ở Màn mở đầu. Chân dung 2D trong khung thoại vẽ theo đúng 3 nhân vật này.
+- Ba nhân vật dùng chung một bộ xương người tiêu chuẩn với NPC (tương thích Mixamo) và xuất định dạng GLB, để mọi nhân vật dùng chung một bộ hoạt ảnh.
+
+### Di chuyển có dẫn đường (thay phần "Điều khiển ở góc thứ ba" của mục 14)
+
+- Người chơi không đi lại tự do và không dùng W A S D. NPC hoặc Sổ Hải Trình giao việc, rồi một điểm sáng hiện ở nơi cần tới.
+- Người chơi nhấp vào điểm sáng, nhân vật tự đi theo lối định sẵn tới nơi, camera bám sau lưng. Tới nơi thì hiện thao tác của việc đó.
+- Áp dụng cho các cảnh đặt chân 1B, 2B, 3B, 4D. Các cảnh khác giữ góc 3/4 như mục 14. Cách này giữ khung 33 phút và cách ghi log hiện có.
+
+### NPC, cảnh vật và nguồn asset
+
+- NPC, cảnh vật và mặt nước do 3 thành viên lập trình làm, dựa trên asset miễn phí, ưu tiên giấy phép CC0 (Quaternius, Kenney, Poly Haven) và Mixamo cho hoạt ảnh. Poly Pizza và Sketchfab chỉ dùng model có giấy phép rõ; model CC-BY phải ghi tên tác giả.
+- Blender dùng để chỉnh asset (tỉ lệ, hình dáng cho đúng thời kỳ, bảng màu chung, giảm đa giác, nướng ánh sáng) rồi xuất GLB. three.js lo ghép cảnh, mặt nước, camera và tương tác.
+- Asset mang phong cách phương Tây hoặc cướp biển phải sửa hoặc bỏ. Trang phục NPC thời Nguyễn và đồ vật riêng như ghe bầu, miếu, bia cần người duyệt sử liệu xem (TODO(su)).
+- Mọi asset được ghi vào một bảng nguồn và giấy phép, đưa vào phụ lục khóa luận.
+
+### Máy chạy và hiệu năng
+
+- Game chạy trên máy của nhóm (Core i9-12900H, RTX 3060 Laptop, màn hình 2560×1600), không phát hành công khai. Chrome phải được đặt dùng card RTX trong cài đặt đồ họa của Windows.
+- Thêm mức đồ họa "Cao" cho máy này: cho phép thêm hiệu ứng ánh sáng, bóng đổ và texture lớn hơn, mục tiêu 60 FPS. Mức "Thấp" giữ nguyên làm phương án dự phòng.
+- Nếu duyệt, sửa giới hạn hiệu năng ở mục 8 và mục 14: mục tiêu 30 FPS trên Intel UHD không còn là mức chính.
+
+### Bước tiếp theo
+
+- Làm hoàn chỉnh một cảnh mẫu là đảo 1B: Cai thuyền, Chánh đội trưởng, nhân vật người chơi tạm, di chuyển có dẫn đường, nâng chất cảnh vật và mặt nước.
+- Nhóm và artist xem cảnh mẫu rồi mới làm 2B, 3B, 4D.
+- Chốt phiên bản game trước buổi thực nghiệm, không thay đổi game trong lúc thu số liệu.
