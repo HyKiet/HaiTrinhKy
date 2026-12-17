@@ -44,11 +44,11 @@ export const legLine = (text: string): DialogueLine => ({ speaker: 'caiThuyen', 
 /** Nói khi vừa mở trang Sổ của màn, trước lời dẫn của hoạt động đầu tiên */
 export const SCENE_ENTRY: Partial<Record<SceneId, DialogueLine[]>> = {
   intro: [
-    { speaker: 'intern', expr: 'worried', text: 'Ơ… tối om rồi? Máy quét đang chạy dở mà. Khoan, cây đèn pin để đâu nhỉ?' },
+    { speaker: 'intern', expr: 'worried', text: 'Ơ, mất điện à? Máy quét còn đang chạy dở mà. Đèn pin… đèn pin để đâu rồi nhỉ?' },
   ],
   ch1: [
-    { speaker: 'intern', expr: 'worried', text: 'Chữ trong sổ nhòe đi… Mùi muối, tiếng sóng vỗ mạn. Mình đang đứng trên một con thuyền gỗ?' },
-    { speaker: 'caiThuyen', expr: 'calm', text: 'Thủy thủ học việc mới đấy hả? Đứng ngẩn ra làm gì, lại đây.' },
+    { speaker: 'intern', expr: 'worried', text: 'Chữ nhòe hết rồi. Mùi gió mặn, tiếng sóng vỗ mạn… Khoan đã, mình đang đứng trên thuyền gỗ thật à?' },
+    { speaker: 'caiThuyen', expr: 'calm', text: 'Đứa học việc mới tới đó hả? Đứng ngó chi nữa, lại đây chú biểu.' },
   ],
   ch2: [
     { speaker: 'intern', expr: 'worried', text: 'Trang sổ lật sang một nét chữ khác, đều như máy chữ. Tiếng gió rít qua khe cửa sắt… Mình đang ở trên đảo Hoàng Sa?' },
@@ -66,13 +66,13 @@ export const SCENE_ENTRY: Partial<Record<SceneId, DialogueLine[]>> = {
 
 /** Nói trước lời dẫn của hoạt động (phản ứng của người chơi khi cảnh vừa đổi) */
 export const BEFORE_OPENING: Partial<Record<ActivityId, DialogueLine[]>> = {
-  'intro.sandtable': [{ speaker: 'intern', expr: 'worried', text: 'Gì thế này… cả một vùng biển đang dâng lên giữa phòng lưu trữ?' }],
+  'intro.sandtable': [{ speaker: 'intern', expr: 'worried', text: 'Trời đất… cả một vùng biển đang trồi lên giữa phòng lưu trữ à?' }],
 }
 
 /** Nói sau lời dẫn của hoạt động: chỉ cách làm, để bảng hoạt động chỉ còn thao tác */
 export const AFTER_OPENING: Partial<Record<ActivityId, DialogueLine[]>> = {
-  'intro.flashlight': [{ speaker: 'intern', expr: 'calm', text: 'Rê đèn chậm thôi, dừng trên mặt kính một nhịp cho con số kịp hiện.' }],
-  'ch1.reef': [{ speaker: 'caiThuyen', expr: 'calm', text: 'Rê chuột dọc vành san hô, chỗ nào sáng vòng vàng thì nhấp để thả dây. Chấm trượt cũng không sao, chấm chuẩn thì bản đồ đẹp hơn.' }],
+  'intro.flashlight': [{ speaker: 'intern', expr: 'calm', text: 'Từ từ thôi. Rọi đèn vào mặt kính rồi giữ yên một lúc, con số mới kịp hiện ra.' }],
+  'ch1.reef': [{ speaker: 'caiThuyen', expr: 'calm', text: 'Con rê chuột dọc vành san hô. Chỗ nào sáng vòng vàng thì nhấp chuột thả dây. Lệch chút cũng không sao, trúng thì bản đồ càng chuẩn.' }],
   'ch2.station': [{ speaker: 'kyThuatVien', expr: 'calm', text: 'Kéo từng tờ giấy vào đúng mốc năm trên bảng ghim. Ghim đúng tờ nào, công trình của tờ đó mọc lên trên sa bàn.' }],
   'ch2.storm': [
     { speaker: 'kyThuatVien', expr: 'worried', text: 'Bấm Quay máy khi kim nằm trong vùng xanh để giữ điện. Đọc tin của từng tàu, tra bảng mã cấp gió và hướng gió, rồi bấm đúng mã để phát.' },
@@ -105,38 +105,38 @@ export function activityBeat(def: Pick<ActivityDef, 'id' | 'line'>, firstOfScene
 export const BEATS = {
   /** Soi đèn pin: tìm thấy từng con số (theo mã tủ kính trong content/intro.ts) */
   flashlightFound: {
-    coc: { speaker: 'intern', expr: 'calm', text: 'Mười. Mười cọc gỗ khắc chữ trên đảo Hoàng Sa, năm 1836. Ai lại đi cắm cọc giữa biển nhỉ?' },
-    tram: { speaker: 'intern', expr: 'calm', text: '48860. Biển tên một trạm khí tượng, mà lại nằm trên tận đảo Hoàng Sa.' },
-    'ban-do': { speaker: 'intern', expr: 'calm', text: '1838. Năm tấm Đại Nam Nhất Thống Toàn Đồ được hoàn thành.' },
+    coc: { speaker: 'intern', expr: 'calm', text: 'Số mười. Mười cọc gỗ khắc chữ, cắm trên đảo Hoàng Sa năm 1836. Người ta ra tận giữa biển để cắm cọc thật à?' },
+    tram: { speaker: 'intern', expr: 'calm', text: '48860. Biển tên của một trạm khí tượng, mà trạm lại nằm tận ngoài đảo Hoàng Sa cơ đấy.' },
+    'ban-do': { speaker: 'intern', expr: 'calm', text: 'À, năm 1838. Tấm Đại Nam Nhất Thống Toàn Đồ được hoàn thành vào đúng năm này.' },
   } as Record<string, DialogueLine>,
   flashlightDone: [
-    { speaker: 'intern', expr: 'proud', text: 'Đủ ba con số rồi. Chiếc la bàn đồng trên bàn nghiên cứu có ba khe, chắc là để dành cho chúng.' },
+    { speaker: 'intern', expr: 'proud', text: 'Đủ ba số rồi! Cái la bàn đồng kia có đúng ba khe, chắc là dành cho mấy số này.' },
   ] as DialogueLine[],
   sandtableDone: [
-    { speaker: 'intern', expr: 'proud', text: 'Hoàng Sa ở phía bắc, Trường Sa trải rộng phía nam. Còn ba ô "?" trên bìa sổ vẫn đang khóa…' },
-    { speaker: 'narrator', text: 'Trang đầu tiên của Sổ Hải Trình khẽ lật. Nét mực của một người thủy thủ hiện dần lên.' },
+    { speaker: 'intern', expr: 'proud', text: 'Xong! Hoàng Sa ở phía bắc, Trường Sa trải dài phía nam. Mà ba ô dấu hỏi trên bìa sổ vẫn còn khóa.' },
+    { speaker: 'narrator', text: 'Trang đầu của Sổ Hải Trình khẽ lật. Trên giấy dần hiện ra nét chữ của một người thủy thủ ngày xưa.' },
   ] as DialogueLine[],
   /** 1A: ghép xong hải đồ, chuẩn bị ra khơi */
-  mapDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Phải, Bãi Cát Vàng nằm ngoài khơi, xa bờ nhất. Nhớ lấy. Giờ thì nhổ neo.' }] as DialogueLine[],
+  mapDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Thấy chưa? Bãi Cát Vàng nằm tít ngoài khơi, xa bờ nhất. Nhớ cho kỹ vô. Bây đâu, nhổ neo!' }] as DialogueLine[],
   recordsIntro: [
-    { speaker: 'caiThuyen', expr: 'calm', text: 'Tới Bãi Cát Vàng rồi. Trong rương của ta có hai trang ghi chép của người phương Tây. Xếp xem trang nào viết trước.' },
+    { speaker: 'caiThuyen', expr: 'calm', text: 'Tới Bãi Cát Vàng rồi. Trong rương chú có hai trang ghi chép của người phương Tây. Con xếp coi, trang nào viết trước.' },
   ] as DialogueLine[],
-  recordsDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Đúng thứ tự rồi. Cất vào rương, trên đảo còn bao việc đang chờ.' }] as DialogueLine[],
+  recordsDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Đúng rồi. Cất vô rương đi con, trên đảo còn nhiều việc lắm.' }] as DialogueLine[],
   /** Bảng tự chọn thứ tự hoạt động (GDD 3: Chương 1 cho chọn B hoặc C trước) */
   pick: {
     ch1: [
-      { speaker: 'caiThuyen', expr: 'calm', text: 'Hai việc đang chờ ở Hoàng Sa: dựng mốc trên đảo, hoặc theo đoàn đo rạn. Ngươi chọn việc nào trước?' },
+      { speaker: 'caiThuyen', expr: 'calm', text: 'Giờ có hai việc: lên đảo cắm mốc, hay theo đoàn đi đo rạn. Con tính làm cái nào trước?' },
     ],
     ch4: [
       { speaker: 'khaoSatVien', expr: 'calm', text: 'Hai việc đang chờ: ra khơi đo hải đồ pháp lý, hoặc lên đảo phủ xanh cùng kiều bào. Bạn muốn làm việc nào trước?' },
     ],
   } as Partial<Record<SceneId, DialogueLine[]>>,
-  reefDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Đường viền rạn khép lại rồi. Tấm bản đồ sau này sẽ có thêm một nét chuẩn.' }] as DialogueLine[],
+  reefDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Khép kín vòng rạn rồi! Bản đồ sau này có thêm một nét chuẩn, nhờ tay con đó.' }] as DialogueLine[],
   /** 1B: xong mọi việc trên đảo */
-  islandDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Cọc đã cắm, cây đã bén đất. Ra ghe bầu thôi, nước sắp lên rồi.' }] as DialogueLine[],
+  islandDone: [{ speaker: 'caiThuyen', expr: 'proud', text: 'Cọc cắm xong, cây cũng bén đất rồi. Ra ghe bầu thôi bây, nước sắp lên tới nơi!' }] as DialogueLine[],
   map1838Done: [
-    { speaker: 'caiThuyen', expr: 'proud', text: 'Hoàng Sa, Vạn Lý Trường Sa. Hai cái tên ngoài biển giờ đã nằm trên tấm bản đồ của cả nước.' },
-    { speaker: 'intern', expr: 'proud', text: 'Trên bìa sổ, số 10 và 1838 đang sáng dần lên. Trang đầu tiên sắp được viết tiếp.' },
+    { speaker: 'caiThuyen', expr: 'proud', text: 'Hoàng Sa. Vạn Lý Trường Sa. Hai cái tên ngoài biển, giờ nằm trên bản đồ cả nước rồi đó.' },
+    { speaker: 'intern', expr: 'proud', text: 'Ơ, số 10 với số 1838 trên bìa sổ đang sáng lên kìa! Trang đầu tiên sắp được viết tiếp rồi.' },
   ] as DialogueLine[],
 
   // ---------- Chương 2 ----------

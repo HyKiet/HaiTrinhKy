@@ -47,9 +47,9 @@ export const NOTES: Record<string, IslandNote> = {
  * Cai thuyền nói thay vì gán lời cho nhân vật lịch sử Phạm Hữu Nhật. TODO(su): duyệt lại người nói.
  */
 export const ORDER_LINES = [
-  'Ra đây không phải để ngắm biển. Đội ta vâng mệnh vua: đo đạc, vẽ bản đồ, cắm mốc.',
-  'Mười cọc gỗ này phải nói được ba điều: năm nào, ai cắm, vì sao cắm. Thiếu một điều, sóng gió trăm năm sẽ xóa sạch.',
-  'Khắc xong thì đóng dọc bờ đông. Rồi trồng cây quanh miếu, để thuyền bè nhìn từ xa còn nhận ra đảo.',
+  'Ra tới đây đâu phải để ngắm biển, con. Đội mình phụng mệnh vua: đo đạc, vẽ bản đồ, cắm mốc.',
+  'Mười cái cọc này phải nói được ba điều: năm nào, ai cắm, cắm để làm chi. Thiếu một điều thôi, trăm năm sóng gió là mất dấu hết.',
+  'Khắc xong thì đem đóng dọc bờ đông. Rồi trồng cây quanh miếu, để ghe thuyền ngoài xa còn nhận ra đảo.',
 ]
 
 export const ORDER_SPEAKER = 'caiThuyen' as const

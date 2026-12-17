@@ -54,7 +54,7 @@ export const SAFE_DEPTH = 5
 export const LEGS: Leg[] = [
   {
     title: 'Chặng 1 · Rời Cù Lao Ré',
-    line: 'Gió nồm đẩy buồm căng. Ba luồng nước trước mũi thuyền, nhìn bằng mắt thì giống hệt nhau.',
+    line: 'Gió nồm lên rồi, buồm căng rồi. Trước mũi thuyền có ba luồng nước, nhìn bằng mắt thì giống y như nhau.',
     channels: [
       { label: 'Luồng bắc', depth: 3 },
       { label: 'Luồng giữa', depth: 14 },
@@ -64,7 +64,7 @@ export const LEGS: Leg[] = [
   },
   {
     title: 'Chặng 2 · Giữa biển khơi',
-    line: 'Ngày thứ hai. Nước ngọt vơi đi trông thấy. Phía trước có rạn ngầm, phía sau có một cồn cát ghé được.',
+    line: 'Ngày thứ hai rồi. Nước ngọt vơi thấy rõ. Đằng trước có rạn ngầm, đằng sau có cồn cát ghé vô được.',
     channels: [
       { label: 'Luồng bắc', depth: 11 },
       { label: 'Luồng giữa', depth: 4 },
@@ -75,7 +75,7 @@ export const LEGS: Leg[] = [
   },
   {
     title: 'Chặng 3 · Vào Bãi Cát Vàng',
-    line: 'Đêm thứ ba, nước đổi màu ngọc. Bãi Cát Vàng ở ngay trước mặt, và san hô cũng vậy.',
+    line: 'Đêm thứ ba, nước ngả màu ngọc. Bãi Cát Vàng ngay trước mặt rồi, mà san hô cũng ngay đó. Coi chừng nghen!',
     channels: [
       { label: 'Luồng bắc', depth: 2 },
       { label: 'Luồng giữa', depth: 3 },

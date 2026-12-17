@@ -48,7 +48,7 @@ export const MUSIC_DUCK = 0.45
 export const VOICES: Record<SpeakerId, VoiceDef> = {
   narrator: {
     voiced: true,
-    voiceId: '',
+    voiceId: 'W0jiH8QzcSAtHUaeQXDa',
     design:
       'A warm, mature Vietnamese male narrator in his fifties with a standard Northern (Hanoi) accent. Deep, calm and slightly husky, like an old archivist reading from a cherished logbook by lamplight. Unhurried pace, gentle pauses, reverent but never theatrical. Clear studio recording.',
     stability: 0.5,
@@ -66,7 +66,7 @@ export const VOICES: Record<SpeakerId, VoiceDef> = {
   },
   caiThuyen: {
     voiced: true,
-    voiceId: '',
+    voiceId: '0BYpq5glkiBv9G8C7hIu',
     design:
       'A weathered Vietnamese sailor and boat captain in his forties with a Central Vietnamese (Quang Ngai) accent. Rough, sun-dried, strong voice used to shouting over wind and waves, but warm and fatherly with apprentices. Speaks firmly and plainly, short sentences, a hint of dry humour. Clear studio recording, no sea noise.',
     stability: 0.5,

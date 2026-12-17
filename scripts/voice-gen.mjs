@@ -3,6 +3,7 @@
 //   node scripts/voice-gen.mjs --dry-run        chỉ đếm câu, ký tự, ước tính credit; không gọi API
 //   node scripts/voice-gen.mjs                  tạo file còn thiếu
 //   node scripts/voice-gen.mjs --only=caiThuyen chỉ một người nói
+//   node scripts/voice-gen.mjs "--match=chữ A|chữ B"  chỉ câu chứa một trong các đoạn chữ (nghe thử)
 //   node scripts/voice-gen.mjs --force          tạo lại cả file đã có (đổi model, đổi giọng)
 //   node scripts/voice-gen.mjs --no-tags        không chèn thẻ cảm xúc [worried]… vào chữ gửi đi
 //
@@ -19,6 +20,8 @@ const outDir = path.join(root, 'public', 'audio', 'voice')
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)
 const only = args.find((a) => a.startsWith('--only='))?.slice(7)
+// --match=chữA|chữB: chỉ tạo câu chứa một trong các đoạn chữ (nghe thử vài câu trước khi tạo trọn bộ)
+const match = args.find((a) => a.startsWith('--match='))?.slice(8).split('|').filter(Boolean)
 const dryRun = flag('dry-run')
 const force = flag('force')
 const useTags = !flag('no-tags')
@@ -46,7 +49,9 @@ const { VOICES, VOICE_MODEL, EXPRESSION_TAGS } = mods.voices
 const { voiceKey } = mods.key
 
 const all = voiceLines()
-const wanted = all.filter((l) => VOICES[l.speaker]?.voiced && (!only || l.speaker === only))
+const wanted = all.filter(
+  (l) => VOICES[l.speaker]?.voiced && (!only || l.speaker === only) && (!match || match.some((m) => l.text.includes(m))),
+)
 const ready = wanted.filter((l) => VOICES[l.speaker].voiceId.trim())
 const missingVoice = [...new Set(wanted.filter((l) => !VOICES[l.speaker].voiceId.trim()).map((l) => l.speaker))]
 
