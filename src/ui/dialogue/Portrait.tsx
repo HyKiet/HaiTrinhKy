@@ -188,8 +188,8 @@ function Headwear({ speaker, accent, stroke, look }: { speaker: SpeakerId; accen
   }
 }
 
-/** Bốn kiểu avatar thực tập sinh (content/characters.ts AVATARS) */
-function InternHair({ look, accent, stroke }: { look: AvatarLook; accent: string; stroke: Record<string, unknown> }) {
+/** Ba kiểu avatar thực tập sinh (content/characters.ts AVATARS) */
+function InternHair({ look, accent }: { look: AvatarLook; accent: string; stroke?: Record<string, unknown> }) {
   const hair = 'M39 58 Q38 35 60 35 Q82 35 81 58 Q76 46 66 44 Q58 50 48 46 Q42 50 39 58 Z'
   switch (look) {
     case 'short':
@@ -207,14 +207,6 @@ function InternHair({ look, accent, stroke }: { look: AvatarLook; accent: string
           <path d="M39 60 Q37 34 60 34 Q83 34 81 60 Q78 44 60 42 Q44 44 39 60 Z" fill={INK} />
           <path d="M70 30 Q86 20 92 36 Q86 34 80 40 Z" fill={INK} />
           <circle cx={74} cy={33} r={3} fill={accent} stroke={INK} strokeWidth={1.2} />
-        </>
-      )
-    case 'cap':
-      return (
-        <>
-          <path d="M40 58 Q40 44 46 42 L46 60 Z M80 58 Q80 44 74 42 L74 60 Z" fill={INK} />
-          <path d="M38 48 Q40 28 60 28 Q80 28 82 48 Z" fill={accent} {...stroke} />
-          <path d="M36 48 L22 52 Q30 54 46 50" fill={accent} {...stroke} />
         </>
       )
     case 'glasses':

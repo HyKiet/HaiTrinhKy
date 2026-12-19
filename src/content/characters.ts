@@ -2,28 +2,33 @@
 // Tranh thật: artist thả file vào public/portraits/<id>-<biểu cảm>.webp (≤ 1024 px, GDD 8), ví dụ caiThuyen-worried.webp.
 // Chưa có file thì ui/dialogue/Portrait.tsx vẽ chân dung tạm bằng SVG theo `accent`.
 // Màu nhấn lấy từ bảng màu theo chương (GDD 7).
-// Thực tập sinh có 4 avatar người chơi tự chọn ở màn vào game (GDD 4 "Màn mở đầu"); tranh thật đặt tên
-// intern-<avatar>-<biểu cảm>.webp, ví dụ intern-b-proud.webp.
+// Thực tập sinh có 3 nhân vật người chơi tự chọn ở màn vào game, 2 nam 1 nữ (GDD 4 "Màn mở đầu"; GDD 15
+// "Nhân vật người chơi"). Chỉ dùng cho vai năm 2026 (Màn mở đầu, Màn kết, chân dung khung thoại); vai lịch sử ở
+// từng chương giữ cố định cho đúng sử liệu. Tranh thật đặt tên intern-<avatar>-<biểu cảm>.webp, ví dụ intern-b-proud.webp.
 import type { CharacterDef, SpeakerId } from '../contracts/dialogue'
 
 /** Kiểu tóc / phụ kiện của chân dung tạm (ui/dialogue/Portrait.tsx) */
-export type AvatarLook = 'short' | 'tied' | 'cap' | 'glasses'
-export type AvatarId = 'a' | 'b' | 'c' | 'd'
+export type AvatarLook = 'short' | 'tied' | 'glasses'
+export type AvatarId = 'a' | 'b' | 'c'
 
 export interface AvatarDef {
   id: AvatarId
   label: string
+  /** Giới tính nhân vật (chọn giọng lồng tiếng, dáng người 3D) */
+  gender: 'nam' | 'nu'
   look: AvatarLook
   /** Màu áo */
   accent: string
 }
 
 export const AVATARS: AvatarDef[] = [
-  { id: 'a', label: 'Tóc ngắn, tai nghe', look: 'short', accent: '#c08a2e' },
-  { id: 'b', label: 'Tóc buộc cao', look: 'tied', accent: '#b23a2b' },
-  { id: 'c', label: 'Mũ lưỡi trai', look: 'cap', accent: '#2f6f8a' },
-  { id: 'd', label: 'Kính tròn', look: 'glasses', accent: '#5b6b3a' },
+  { id: 'a', label: 'Nam, tóc ngắn, tai nghe', gender: 'nam', look: 'short', accent: '#c08a2e' },
+  { id: 'b', label: 'Nữ, tóc buộc cao', gender: 'nu', look: 'tied', accent: '#b23a2b' },
+  { id: 'c', label: 'Nam, kính tròn', gender: 'nam', look: 'glasses', accent: '#2f6f8a' },
 ]
+
+/** Mã avatar có trong danh sách hiện hành (save cũ có thể còn 'd' từ lúc có 4 avatar) */
+export const isAvatarId = (id: unknown): id is AvatarId => AVATARS.some((a) => a.id === id)
 
 export const avatarDef = (id: AvatarId): AvatarDef => AVATARS.find((a) => a.id === id) ?? AVATARS[0]
 

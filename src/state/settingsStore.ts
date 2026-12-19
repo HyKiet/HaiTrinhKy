@@ -27,14 +27,24 @@ interface Settings {
   setTitleOpen: (open: boolean) => void
 }
 
-/** Card đồ họa tích hợp hoặc vẽ bằng CPU thì mặc định chất lượng thấp (GDD 8: 30 FPS trên Intel UHD). */
+/**
+ * Chất lượng mặc định theo tên card đồ họa WebGL báo về:
+ * card tích hợp hoặc vẽ bằng CPU → thấp (GDD 8: 30 FPS trên Intel UHD);
+ * card rời NVIDIA / AMD (máy trình diễn RTX 3060, GDD 15) → cao; còn lại → vừa.
+ */
+export function qualityForRenderer(name: string): Quality {
+  if (/intel|swiftshader|llvmpipe|software/i.test(name)) return 'low'
+  if (/nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|amd radeon rx/i.test(name)) return 'high'
+  return 'medium'
+}
+
 function defaultQuality(): Quality {
   if (typeof document === 'undefined') return 'medium'
   try {
     const gl = document.createElement('canvas').getContext('webgl')
     const ext = gl?.getExtension('WEBGL_debug_renderer_info')
     const name = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
-    return /intel|swiftshader|llvmpipe|software/i.test(name) ? 'low' : 'medium'
+    return qualityForRenderer(name)
   } catch {
     return 'medium'
   }
@@ -60,7 +70,12 @@ export const useSettings = create<Settings>()(
     }),
     {
       name: 'htk-settings',
-      version: 1,
+      // v2 (GDD 15): đoán lại chất lượng một lần vì đã có mức "cao" cho card rời
+      version: 2,
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Partial<Settings>
+        return version < 2 ? { ...s, quality: defaultQuality() } : s
+      },
       storage: createJSONStorage(browserStorage),
       partialize: ({ notebookOpen: _n, titleOpen: _t, ...rest }) => rest,
     },

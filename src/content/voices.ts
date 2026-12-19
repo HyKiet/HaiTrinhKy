@@ -3,7 +3,7 @@
 // gọi mạng, không cần khóa API, không gửi gì ra ngoài. Câu chưa có file thì khung thoại im lặng như cũ.
 // Hướng dẫn tạo giọng và chạy script: docs/VOICE-PIPELINE.md.
 //
-// Thực tập sinh là nhân vật của người chơi (4 avatar tự chọn, không rõ giới tính) nên mặc định KHÔNG lồng tiếng:
+// Thực tập sinh là nhân vật của người chơi (3 nhân vật tự chọn, 2 nam 1 nữ) nên mặc định KHÔNG lồng tiếng:
 // giọng cố định dễ lệch với avatar đã chọn. Muốn lồng thì đặt `voiced: true` và điền voiceId.
 import type { Expression, SpeakerId } from '../contracts/dialogue'
 

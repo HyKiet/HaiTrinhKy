@@ -229,10 +229,12 @@ describe('chân dung NPC 2D dẫn truyện (GDD 3 vòng lặp (4), GDD 7, GDD 10
 })
 
 describe('màn hình vào game: avatar thực tập sinh (GDD 4 "Màn mở đầu"; ADR-0003)', () => {
-  it('4 avatar, mã và kiểu không trùng nhau, màu áo dạng hex', () => {
-    expect(AVATARS).toHaveLength(4)
-    expect(new Set(AVATARS.map((a) => a.id)).size).toBe(4)
-    expect(new Set(AVATARS.map((a) => a.look)).size).toBe(4)
+  it('3 nhân vật (2 nam, 1 nữ; GDD 15), mã và kiểu không trùng nhau, màu áo dạng hex', () => {
+    expect(AVATARS).toHaveLength(3)
+    expect(AVATARS.filter((a) => a.gender === 'nam')).toHaveLength(2)
+    expect(AVATARS.filter((a) => a.gender === 'nu')).toHaveLength(1)
+    expect(new Set(AVATARS.map((a) => a.id)).size).toBe(3)
+    expect(new Set(AVATARS.map((a) => a.look)).size).toBe(3)
     for (const a of AVATARS) expect(a.accent).toMatch(/^#[0-9a-f]{6}$/i)
   })
 })

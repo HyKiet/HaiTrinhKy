@@ -3,7 +3,7 @@
 // Không ghi vào log: avatar không phục vụ phân tích và không phải thông tin định danh.
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { AVATARS, type AvatarId } from '../content/characters'
+import { AVATARS, isAvatarId, type AvatarId } from '../content/characters'
 import { SESSION } from '../systems/session'
 import { browserStorage } from './memoryStorage'
 
@@ -20,6 +20,15 @@ export const useProfile = create<ProfileState>()(
       setAvatar: (avatar) => set({ avatar }),
       reset: () => set({ avatar: AVATARS[0].id }),
     }),
-    { name: `${SESSION.saveKey}:profile`, version: 1, storage: createJSONStorage(browserStorage) },
+    {
+      name: `${SESSION.saveKey}:profile`,
+      // v2: 4 avatar → 3 (GDD 15); save cũ chọn avatar đã bỏ thì về avatar đầu
+      version: 2,
+      storage: createJSONStorage(browserStorage),
+      migrate: (old) => {
+        const avatar = (old as { avatar?: unknown } | null)?.avatar
+        return { avatar: isAvatarId(avatar) ? avatar : AVATARS[0].id } as ProfileState
+      },
+    },
   ),
 )

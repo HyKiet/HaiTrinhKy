@@ -15,6 +15,10 @@ export const WALK = {
   reach: 2.5,
   /** Coi như đã tới nơi khi còn cách đích (m) */
   arriveEps: 0.15,
+  /** Đi có dẫn đường tới vòng sáng xa: chạy nhanh hơn để mỗi chặng không quá chừng này giây (GDD 15) */
+  guidedMaxSeconds: 2.5,
+  /** Tốc độ chạy tối đa khi đi có dẫn đường (m/s) */
+  guidedMaxSpeed: 16,
 } as const
 
 export const CAMERA = {
@@ -34,11 +38,25 @@ export const CAMERA = {
   introSeconds: 2.6,
   /** Tốc độ máy quay tự xoay về sau lưng khi nhân vật tự đi tới chỗ bấm (1/s) */
   followRate: 1.6,
+  /** Máy quay né vật cản (cây, nhà): đứng trước vật chắn một đoạn (m), không gần đầu nhân vật hơn minClear (m) */
+  occludePad: 0.5,
+  minClear: 1.5,
+  /** Bao lâu dựng lại danh sách vật có thể che máy quay (s) */
+  occluderRefresh: 0.5,
+  /** Đang cầm dụng cụ (vồ, cuốc): máy quay lượn ra chéo trước mặt nhân vật một góc này (rad) so với sau lưng */
+  workYaw: 2.0,
+  /** Tốc độ lượn sang góc làm việc (1/s) */
+  workRate: 2.2,
 } as const
 
 export interface Pt {
   x: number
   z: number
+}
+
+/** Tốc độ đi tới một đích cách `dist` mét: bình thường là WALK.speed, xa thì chạy nhanh hơn để kịp trong guidedMaxSeconds */
+export function travelSpeed(dist: number): number {
+  return Math.min(WALK.guidedMaxSpeed, Math.max(WALK.speed, dist / WALK.guidedMaxSeconds))
 }
 
 /** Đi từ `from` về phía `to` tối đa `maxStep` mét. */

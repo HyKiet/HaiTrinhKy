@@ -9,7 +9,7 @@
 // Bản thử ?camera=tpp (GDD 14, ADR-0004): máy quay lướt xuống sau lưng nhân vật ở bãi đổ bộ, người chơi đi bộ tới
 // từng vòng sáng (engine3d/thirdPerson). Cùng các vòng sáng, cùng ch1Store và bảng 2D; chỉ khác cách quay và đi lại.
 import { useFrame, useLoader } from '@react-three/fiber'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useShallow } from 'zustand/react/shallow'
 import { NOTES, TREES } from '../content/ch1Island'
@@ -24,13 +24,16 @@ import { PopIn } from '../engine3d/diorama/PopIn'
 import { Heightmap } from '../engine3d/heightmap'
 import { Npc } from '../engine3d/Npc'
 import { Ocean } from '../engine3d/Ocean'
+import { ANIME_SEA } from '../engine3d/oceanLooks'
 import { SUN_DIR } from '../engine3d/sky'
 import type { Spawn } from '../engine3d/spawn'
 import { Spawns } from '../engine3d/Spawns'
-import { thirdPersonEnabled } from '../systems/cameraMode'
+import { thirdPersonFor } from '../systems/cameraMode'
 import { ThirdPerson } from '../engine3d/thirdPerson/ThirdPerson'
 import { STAKES, ch1AllDone, ch1CoreDone, useCh1, type Structure } from '../state/ch1Store'
 import { useCloseup } from '../state/closeupStore'
+import { sfx } from '../systems/sfx'
+import { SandPuff, TreePlot } from './ch1IslandFx'
 
 type Mark = { position: readonly number[]; rotationY: number; role?: string; label?: string; order?: number }
 const marks = MARKS as unknown as Record<string, Mark>
@@ -47,8 +50,8 @@ const HOME: CloseupPose & { azimuth: number } = { target: [18, 1, 8], dist: 105,
 const DRY = -0.15
 /** Nước dâng tối đa trước khi rút (m): đủ liếm chân cọc ở bờ đông */
 const TIDE_RISE = 0.9
-/** Bản thử góc thứ ba (?camera=tpp); đọc một lần khi tải trang */
-const TPP = thirdPersonEnabled()
+/** Cảnh mẫu 1B (GDD 15): mặc định góc thứ ba, đi tự do trong khuôn viên đảo (W A S D / nhấp mặt đất); ?camera=34 về máy quay 3/4 cũ */
+const TPP = thirdPersonFor('ch1.markers')
 
 // Chánh đội trưởng đứng trước trại, phía bãi đổ bộ
 const CAPTAIN = (() => {
@@ -60,14 +63,22 @@ const CAPTAIN = (() => {
   return { x: t[0] + (dx / len) * 4, z: t[2] + (dz / len) * 4, ry: Math.atan2(dx, dz) }
 })()
 
-// Chỗ trồng cây: vòng quanh miếu (GDD 1B: trồng cây để thuyền bè nhận ra đảo)
-const TREE_SPOTS = (() => {
-  const m = marks.Mark_Mieu?.position ?? [0, 0, 0]
-  return Array.from({ length: TREES }, (_, i) => {
-    const a = Math.PI * 0.25 + (i / TREES) * Math.PI * 2
-    return { n: i + 1, x: m[0] + Math.cos(a) * 9, z: m[2] + Math.sin(a) * 9 }
-  })
-})()
+/**
+ * Chỗ trồng cây quanh miếu (GDD 1B: trồng cây để thuyền bè nhận ra đảo). Rải lệch tay ở hai bên hông và phía sau
+ * miếu, chừa mặt tiền (+z, phía bình phong) và chỗ bia đá bên phải; tọa độ (dx, dz) tính từ chân miếu.
+ */
+const TREE_OFFSETS: readonly (readonly [number, number])[] = [
+  [-7.4, -1.6],
+  [-5.2, -7.8],
+  [2.6, -8.9],
+  [7.6, -4.6],
+  [-8.6, 4.2],
+  [8.4, 3.6],
+]
+// Vòng sáng cây và cọc nhỏ (0,5 / 0,35 m): ở góc thứ ba nhân vật đứng cách tâm bán kính + 0,6 m (walk.ts standPad),
+// vừa tầm lưỡi cuốc / đầu vồ (~1 m trước mặt).
+/** Mỗi nhát cuốc cách nhau (ms); trồng xong sau nhát cuối một chút */
+const DIG = { swings: 3, gap: 620, settle: 700 } as const
 
 /** Chỗ đứng lúc vào cảnh ở bản thử góc thứ ba: từ bãi đổ bộ đi vào 6 m về phía trại, để tảng đá ở mép bãi không che */
 const TPP_START = (() => {
@@ -86,6 +97,7 @@ const STRUCTURE_SPOT: Record<Structure, readonly number[]> = {
   mieu: STRUCTURE_SPAWNS.find((s) => s.src === 'model:MieuHoangSa')?.p ?? marks.Mark_Mieu.position,
   bia: STRUCTURE_SPAWNS.find((s) => s.src === 'model:BiaDa')?.p ?? marks.Mark_Bia.position,
 }
+const TREE_SPOTS = TREE_OFFSETS.map(([dx, dz], i) => ({ n: i + 1, x: STRUCTURE_SPOT.mieu[0] + dx, z: STRUCTURE_SPOT.mieu[2] + dz }))
 
 /** Đặt ngoài component: Spawns dựng lại instancing khi tham chiếu đổi */
 const ISLAND_SPAWNS = SPAWNS as unknown as Spawn[]
@@ -104,6 +116,9 @@ const noteOf = (id: string) => {
   return { title: e.title, source: e.source, text: e.text, recorded: useCh1.getState().recorded.includes(id), onRecord: () => useCh1.getState().record(id) }
 }
 
+/** Cọc chưa đóng nhô cao hơn lúc xong bấy nhiêu (m); mỗi nhát vồ lún xuống một phần */
+const STAKE_RAISE = 0.6
+
 /** Cọc đang được đóng: nhô cao lúc đầu, mỗi nhát vồ lún xuống một đoạn. */
 function DrivingStake() {
   const slot = useCh1((s) => s.hammerSlot)
@@ -111,12 +126,17 @@ function DrivingStake() {
   useFrame((_, dt) => {
     const g = ref.current
     if (!g || slot === null) return
-    const target = slotOf(slot).position[1] + (1 - useCh1.getState().hammerDepth) * 0.9
+    const target = slotOf(slot).position[1] + (1 - useCh1.getState().hammerDepth) * STAKE_RAISE
     g.position.y = THREE.MathUtils.damp(g.position.y, target, 18, dt)
   })
   if (slot === null) return null
   const s = slotOf(slot)
-  return <CocGo ref={ref} position={[s.position[0], s.position[1] + 0.9, s.position[2]]} rotation-y={s.rotationY} />
+  return (
+    <>
+      <CocGo ref={ref} position={[s.position[0], s.position[1] + STAKE_RAISE, s.position[2]]} rotation-y={s.rotationY} />
+      <SandPuff at={s.position} source="kick" />
+    </>
+  )
 }
 
 /** Miếu (kèm bình phong) hoặc bia đá nảy lên tại chỗ khi được đặt */
@@ -210,12 +230,21 @@ export function Ch1Island() {
       { label: 'Đóng cọc dọc bờ đông', done: planted.length === STAKES, progress: `${planted.length}/${STAKES}` },
       { label: 'Lên ghe bầu để về', done: false },
     ])
+    // Dòng nhiệm vụ chỉ nói MỘT việc kế tiếp (đỡ rối); các việc khác vẫn làm được theo thứ tự tùy ý
     setQuest(
       !ordered
         ? 'Gặp Chánh đội trưởng ở trại để nhận chỉ dụ'
-        : allDone
-          ? 'Xong việc rồi. Lên ghe bầu để trở về'
-          : 'Đặt miếu, dựng bia, trồng cây; khắc chữ rồi đóng 10 cọc trước khi nước dâng',
+        : !hasMieu
+          ? 'Đặt miếu ở vòng sáng giữa đảo'
+          : !hasBia
+            ? 'Dựng bia đá cạnh miếu'
+            : trees.length < TREES
+              ? `Trồng cây quanh miếu (${trees.length}/${TREES})`
+              : !inscribed
+                ? 'Về trại khắc chữ lên cọc mốc'
+                : planted.length < STAKES
+                  ? `Đóng cọc dọc bờ đông trước khi nước dâng (${planted.length}/${STAKES})`
+                  : 'Xong việc rồi. Lên ghe bầu để trở về',
     )
   }, [ordered, inscribed, planted, trees, hasMieu, hasBia, allDone])
   useEffect(
@@ -230,11 +259,31 @@ export function Ch1Island() {
     () => planted.map((n) => ({ src: 'model:CocGo', p: slotOf(n).position as number[], ry: slotOf(n).rotationY, s: 1, r: 0.25 })),
     [planted],
   )
-  const treeSpots = useMemo(() => TREE_SPOTS.map((t) => ({ ...t, y: heightmap.sample(t.x, t.z) })).filter((t) => t.y > DRY), [heightmap])
-  const treeSpawns: Spawn[] = useMemo(
-    () => treeSpots.filter((t) => trees.includes(t.n)).map((t) => ({ src: 'model:CayBangVuong', p: [t.x, t.y, t.z], ry: t.n, s: 2.4, r: 0.4 })),
-    [treeSpots, trees],
+  const treeSpots = useMemo(
+    () =>
+      TREE_SPOTS.map((t) => ({ ...t, y: heightmap.sample(t.x, t.z) }))
+        .filter((t) => t.y > DRY)
+        .slice(0, TREES),
+    [heightmap],
   )
+  // Đang bổ cuốc ở chỗ nào (chặn nhấp lặp); cây trồng trong lượt này thì mọc lên từ cây con
+  const [digging, setDigging] = useState<number | null>(null)
+  const diggingRef = useRef<number | null>(null)
+  const [fresh, setFresh] = useState<number[]>([])
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+  useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout)
+      useCloseup.getState().setTool(null)
+    },
+    [],
+  )
+  // Cầm vồ suốt lúc đóng cọc; mỗi nhát nện (kick ở bảng đóng cọc) Walker vung xuống
+  const hammering = s.hammerSlot !== null
+  useEffect(() => {
+    if (hammering) useCloseup.getState().setTool('vo')
+    else if (diggingRef.current === null) useCloseup.getState().setTool(null)
+  }, [hammering])
   const captainY = heightmap.sample(CAPTAIN.x, CAPTAIN.z)
 
   const act = useCallback((id: string) => {
@@ -251,9 +300,29 @@ export function Ch1Island() {
     if (id === 'trai') return ch1.inscribed ? ui.openNote(noteOf('trai')) : ch1.openOverlay('inscription')
     if (id.startsWith('coc:')) return ch1.startHammer(Number(id.slice(4)))
     if (id.startsWith('cay:')) {
-      ch1.plantTree(Number(id.slice(4)))
-      const left = TREES - useCh1.getState().trees.length
-      return ui.showToast(left ? `Cây đã bén đất. Còn ${left} chỗ trồng.` : 'Đủ cây quanh miếu. Thuyền bè sẽ nhận ra đảo từ xa.')
+      // Bổ cuốc 3 nhát xới đất, rồi mới đặt cây con xuống (GDD 1B)
+      const n = Number(id.slice(4))
+      if (diggingRef.current !== null || ch1.trees.includes(n)) return
+      diggingRef.current = n
+      setDigging(n)
+      ui.setTool('cuoc')
+      const later = (ms: number, f: () => void) => timers.current.push(setTimeout(f, ms))
+      for (let i = 0; i < DIG.swings; i++)
+        later(i * DIG.gap, () => {
+          useCloseup.getState().swing()
+          later(380, () => sfx('thud'))
+        })
+      later((DIG.swings - 1) * DIG.gap + DIG.settle, () => {
+        setFresh((f) => [...f, n])
+        useCh1.getState().plantTree(n)
+        sfx('pop')
+        diggingRef.current = null
+        setDigging(null)
+        useCloseup.getState().setTool(null)
+        const left = TREES - useCh1.getState().trees.length
+        useCloseup.getState().showToast(left ? `Cây đã bén đất. Còn ${left} chỗ trồng.` : 'Đủ cây quanh miếu. Thuyền bè sẽ nhận ra đảo từ xa.')
+      })
+      return
     }
     if (id === 'ghebau') {
       if (ch1.tryLeave() !== 'not-ready') return
@@ -285,7 +354,7 @@ export function Ch1Island() {
     return null
   }, [s.hammerSlot, shipMode, overlay, note, captainY])
 
-  const busy = !!overlay || !!note
+  const busy = !!overlay || !!note || digging !== null
   const spot = (m: Mark | undefined) => (m ? m.position : null)
   const trai = spot(marks.Mark_Trai)
   const ghe = spot(marks.Mark_GheBau)
@@ -310,10 +379,13 @@ export function Ch1Island() {
       <PlacedStructure id="mieu" show={placed.includes('mieu')} />
       <PlacedStructure id="bia" show={placed.includes('bia')} />
       {stakeSpawns.length > 0 && <Spawns spawns={stakeSpawns} />}
-      {treeSpawns.length > 0 && <Spawns spawns={treeSpawns} />}
+      {treeSpots.map((t) => (
+        <TreePlot key={t.n} at={[t.x, t.y, t.z]} n={t.n} digging={digging === t.n} planted={trees.includes(t.n)} fresh={fresh.includes(t.n)} />
+      ))}
       <DrivingStake />
-      <Npc position={[CAPTAIN.x, captainY, CAPTAIN.z]} rotationY={CAPTAIN.ry} lookAtPlayer={TPP} />
-      <Ocean heightmap={heightmap} sunDir={SUN_DIR} level={s.tide * TIDE_RISE} />
+      {/* Chánh đội trưởng: khăn chít đầu điều, đai vàng để nổi giữa đội */}
+      <Npc position={[CAPTAIN.x, captainY, CAPTAIN.z]} rotationY={CAPTAIN.ry} lookAtPlayer={TPP} look={{ coat: '#283a66', hat: 'khan', khan: '#b8352a', belt: '#d9a23a' }} />
+      <Ocean heightmap={heightmap} sunDir={SUN_DIR} level={s.tide * TIDE_RISE} look={ANIME_SEA} />
       {shipMode && <MerchantShip key={shipMode} mode={shipMode} heightmap={heightmap} />}
 
       {/* Chỗ nhấp được: việc đang chờ có viền vàng nhấp nháy (GDD 6) */}
@@ -343,8 +415,8 @@ export function Ch1Island() {
         })}
       {ordered &&
         treeSpots
-          .filter((t) => !trees.includes(t.n))
-          .map((t) => <ClickSpot key={t.n} position={[t.x, t.y, t.z]} icon="♣" label="Trồng cây" onClick={() => act(`cay:${t.n}`)} accent color="#8fdc7a" radius={1.4} hideLabel={busy} />)}
+          .filter((t) => !trees.includes(t.n) && digging !== t.n)
+          .map((t) => <ClickSpot key={t.n} position={[t.x, t.y, t.z]} icon="♣" label="Trồng cây" onClick={() => act(`cay:${t.n}`)} accent color="#8fdc7a" radius={0.5} hideLabel={busy} />)}
       {ordered && trai && (
         <ClickSpot
           position={[CAPTAIN.x, captainY, CAPTAIN.z]}
@@ -360,7 +432,7 @@ export function Ch1Island() {
       )}
       {inscribed &&
         slots
-          .filter((x) => !planted.includes(x.order!))
+          .filter((x) => !planted.includes(x.order!) && x.order !== s.hammerSlot)
           .map((x) => (
             <ClickSpot
               key={x.order}
@@ -369,7 +441,7 @@ export function Ch1Island() {
               label={`Cọc ${x.order}`}
               onClick={() => act(`coc:${x.order}`)}
               accent
-              radius={1.3}
+              radius={0.35}
               lift={2.6}
               hideLabel={busy}
             />

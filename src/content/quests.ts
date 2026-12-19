@@ -6,7 +6,7 @@ import type { ActivityId, SceneId } from '../contracts/ids'
 /** Dòng nhắc mặc định của hoạt động */
 export const ACTIVITY_QUEST: Partial<Record<ActivityId, string>> = {
   'intro.flashlight': 'Rê đèn pin lên ba tủ kính để tìm ba con số',
-  'intro.compass': 'Kéo ba mảnh đồng vào đúng khe trên la bàn',
+  'intro.compass': 'Đặt ba mảnh đồng vào đúng khe trên la bàn',
   'intro.sandtable': 'Xoay, phóng to sa bàn rồi bấm nhãn Hoàng Sa và Trường Sa',
   'ch1.reef': 'Chấm 6 điểm đo quanh vành rạn Hoàng Sa',
   'ch1.map1838': 'Đặt Hoàng Sa và Vạn Lý Trường Sa lên Toàn đồ 1838',

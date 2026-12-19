@@ -318,8 +318,8 @@ function ProfileStep({ experiment, onBack, onEnter }: { experiment: boolean; onB
     <motion.div initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}>
       <p className="font-serif text-sm text-muc/60">Hồ sơ thực tập sinh</p>
       <h2 className="font-serif text-xl font-semibold">{role}</h2>
-      <p className="mt-3 text-sm font-semibold">Chọn avatar</p>
-      <div className="mt-2 grid grid-cols-4 gap-2" role="radiogroup" aria-label="Avatar">
+      <p className="mt-3 text-sm font-semibold">Chọn nhân vật</p>
+      <div className="mt-2 grid grid-cols-3 gap-3" role="radiogroup" aria-label="Nhân vật">
         {AVATARS.map((a) => (
           <button
             key={a.id}

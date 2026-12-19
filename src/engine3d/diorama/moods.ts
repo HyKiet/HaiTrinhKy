@@ -25,7 +25,7 @@ const archive: Mood = {
   hemi: { sky: '#e8c48f', ground: '#2a1a10', intensity: 0.35 },
   sun: { color: '#ffd7a0', intensity: 1.6, position: [3, 9, 4] },
   lamp: { color: '#ffc77a', intensity: 30, position: [0, 6, 0] },
-  sea: { shallow: '#6fcfc0', mid: '#2f8fa0', deep: '#1d4f73' },
+  sea: { shallow: '#5fe0d2', mid: '#22a6d8', deep: '#1557b8' },
   chop: 0.8,
 }
 
@@ -38,7 +38,7 @@ const MOODS = {
     hemi: { sky: '#cde4ee', ground: '#e6d5b8', intensity: 0.7 },
     sun: { color: '#fff1d6', intensity: 2.6, position: [-6, 5, -3] },
     // Xanh ngọc bích nhạt trên rạn cạn → xanh cổ vịt trầm ngoài khơi
-    sea: { shallow: '#68c7bc', mid: '#2f8f9c', deep: '#1b5675' },
+    sea: { shallow: '#5fe0d2', mid: '#22a6d8', deep: '#1557b8' },
     chop: 1,
   },
   ch2: {
@@ -57,7 +57,7 @@ const MOODS = {
     hemi: { sky: '#d9c49a', ground: '#21170e', intensity: 0.3 },
     sun: { color: '#ffe0aa', intensity: 0.9, position: [2, 8, 5] },
     lamp: { color: '#ffd08a', intensity: 40, position: [1.5, 5, 1.5] },
-    sea: { shallow: '#78c4b1', mid: '#3a7f8c', deep: '#244864' },
+    sea: { shallow: '#6ad8c8', mid: '#2a9cc8', deep: '#1a4f9a' },
     chop: 0.7,
   },
   ch4: {
@@ -65,13 +65,13 @@ const MOODS = {
     ambient: { color: '#e6f6ff', intensity: 0.55 },
     hemi: { sky: '#bfe9ff', ground: '#4f6b4a', intensity: 0.7 },
     sun: { color: '#ffffff', intensity: 3, position: [1, 10, 2] },
-    sea: { shallow: '#6ff0d8', mid: '#1fb0c4', deep: '#0f6aa6' },
+    sea: { shallow: '#6ff0d8', mid: '#1fb4e0', deep: '#0f5fc0' },
     chop: 1,
   },
   outro: {
     ...archive,
     sun: { color: '#ffc58a', intensity: 2, position: [-5, 6, 4] },
-    sea: { shallow: '#7fe0c8', mid: '#2fa3a8', deep: '#1c5f86' },
+    sea: { shallow: '#7fe8d6', mid: '#2aaed8', deep: '#1a62b8' },
   },
 } satisfies Record<string, Mood>
 

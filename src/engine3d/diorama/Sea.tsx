@@ -78,9 +78,10 @@ const fragment = /* glsl */ `
     float dReef = f.b * uRanges.z;
 
     // Màu theo độ sâu: nông sát đảo và trên rạn, sâu dần ra khơi
+    // Kiểu anime: ba dải màu rõ (ngọc → lam → xanh thẫm), mép dải mềm vừa đủ, thêm chút chuyển sắc trong dải sâu
     float depth = smoothstep(0.0, 0.55, dLand);
-    vec3 col = mix(uShallow, uMid, smoothstep(0.0, 0.35, depth));
-    col = mix(col, uDeep, smoothstep(0.35, 1.0, depth));
+    vec3 col = mix(uShallow, uMid, smoothstep(0.17, 0.21, depth));
+    col = mix(col, uDeep, smoothstep(0.5, 0.56, depth) * 0.75 + smoothstep(0.56, 1.0, depth) * 0.25);
     col = mix(col, uShallow * 1.08, (1.0 - smoothstep(0.0, 0.16, dReef)) * 0.85);
 
     // Vân giấy dó: sớ giấy (R), loang màu nước (G) ở hai tỉ lệ
@@ -102,7 +103,13 @@ const fragment = /* glsl */ `
     vec3 V = normalize(cameraPosition - vWorld);
     vec3 H = normalize(L + V);
     float spec = pow(max(dot(n, H), 0.0), 180.0);
-    col += uSunColor * spec * 0.3;
+    col += uSunColor * smoothstep(0.35, 0.45, spec) * 0.55;
+    // Nét sóng trắng kiểu truyện tranh trên vùng nước sâu: vệt cong mảnh trôi chậm, thưa dần về phía bờ
+    vec2 sw = vWorld.xz * vec2(2.2, 5.5) + vec2(uTime * 0.05, uTime * 0.02);
+    float stroke = texture2D(uPaper, sw * 0.18).g;
+    float band = abs(fract(sw.y * 0.5 + stroke * 1.6) - 0.5);
+    float strokes = (1.0 - smoothstep(0.012, 0.03, band)) * step(0.66, stroke) * smoothstep(0.3, 0.6, depth);
+    col = mix(col, vec3(1.0), strokes * 0.55 * uFoamPulse);
     col += vWave * 0.5;
 
     // Bọt sóng giấy cắt: 3 lớp viền quanh bờ, mép hơi méo như kéo cắt tay, thở theo nhịp sóng

@@ -23,6 +23,9 @@ export interface Task {
   progress?: string
 }
 
+/** Dụng cụ nhân vật người chơi đang cầm: vồ gỗ (đóng cọc), cuốc (trồng cây) */
+export type Tool = 'vo' | 'cuoc'
+
 interface CloseupState {
   view: View
   /** Nhiệm vụ đang hiện trên HUD; null thì dùng nhiệm vụ mặc định của màn */
@@ -34,6 +37,10 @@ interface CloseupState {
   hintSeen: boolean
   /** Lúc rung máy quay gần nhất (đóng cọc), performance.now() */
   kickAt: number
+  /** Dụng cụ đang cầm (null: tay không) */
+  tool: Tool | null
+  /** Lúc bắt đầu nhát vung gần nhất (cuốc đất), performance.now(); nhát vồ dùng kickAt */
+  swingAt: number
   setView: (v: View) => void
   setQuest: (q: string | null) => void
   showToast: (text: string) => void
@@ -41,6 +48,8 @@ interface CloseupState {
   openNote: (n: Note | null) => void
   dismissHint: () => void
   kick: () => void
+  setTool: (t: Tool | null) => void
+  swing: () => void
 }
 
 export const useCloseup = create<CloseupState>()((set) => ({
@@ -51,6 +60,8 @@ export const useCloseup = create<CloseupState>()((set) => ({
   note: null,
   hintSeen: false,
   kickAt: 0,
+  tool: null,
+  swingAt: 0,
   setView: (view) => set({ view, note: null }),
   setQuest: (quest) => set((s) => (s.quest === quest ? s : { quest })),
   showToast: (text) => set({ toast: { text, id: Date.now() } }),
@@ -58,4 +69,6 @@ export const useCloseup = create<CloseupState>()((set) => ({
   openNote: (note) => set({ note }),
   dismissHint: () => set((s) => (s.hintSeen ? s : { hintSeen: true })),
   kick: () => set({ kickAt: performance.now() }),
+  setTool: (tool) => set((s) => (s.tool === tool ? s : { tool })),
+  swing: () => set({ swingAt: performance.now() }),
 }))

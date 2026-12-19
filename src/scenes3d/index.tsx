@@ -20,6 +20,8 @@ export const CLOSEUP: Partial<Record<ActivityId, ComponentType>> = {
 
 /** Không khí của khung 3D cận cảnh (GDD 7 bảng màu theo chương): đêm bão ở 2B, còn lại trời nắng */
 const CLOSEUP_MOOD: Partial<Record<ActivityId, WorldMood>> = {
+  // Cảnh mẫu phong cách anime / truyện tranh low-poly (GDD 15)
+  'ch1.markers': 'anime',
   'ch2.storm': 'storm',
 }
 

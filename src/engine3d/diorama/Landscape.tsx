@@ -1,19 +1,16 @@
-// Địa hình sa bàn: đảo, cồn cát, rạn san hô, đất liền, hàng cây (instanced), nhãn tên đảo.
+// Địa hình sa bàn: đảo, cồn cát, rạn san hô, đất liền, hàng cây (instanced). Nhãn tên đảo dựng 3D ở SignLabels.tsx.
 // Khung đế gỗ viền đồng đặt trên mặt bàn Phòng Lưu trữ (GDD 7, học từ Townscaper / Dorfromantik).
-import { Html } from '@react-three/drei'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { BOARD, GROUP_LABELS, HALF, ISLANDS, PLACE_LABELS, SEA_Y } from '../../content/archipelago'
-import { useDiorama } from '../../state/dioramaStore'
-import { htmlLayer } from '../htmlLayer'
+import { BOARD, HALF, SEA_Y } from '../../content/archipelago'
 import { buildTerrain } from './terrain'
 
 /** Màu sa bàn (bảng màu Sa bàn giấy dó, docs/ART-MATERIALS.md). Vân giấy, loang màu nước thêm ở DoPaperScene. */
-const COLORS = { sand: '#f5ecd8', grass: '#93ad6e', rock: '#a39a8c', coral: '#e0a48c', trunk: '#735233' }
+const COLORS = { sand: '#fbe9bf', grass: '#7fc35a', rock: '#8f9cb3', coral: '#f0947a', trunk: '#7a4a2a' }
 /** Màu tán theo loài: 0 cây đất liền, 1 phong ba (xanh bạc), 2 bàng vuông (xanh rêu đậm) */
-const LEAF = ['#5f8a50', '#7a9a7e', '#4f795b'].map((c) => new THREE.Color(c))
+const LEAF = ['#4fa04a', '#6fbf7a', '#3f8f55'].map((c) => new THREE.Color(c))
 /** San hô: cam đất, hồng san hô trầm, vàng nghệ */
-const CORAL = ['#c47a4e', '#c9877f', '#d9a441'].map((c) => new THREE.Color(c))
+const CORAL = ['#ef7f55', '#f08a9a', '#f2bf45'].map((c) => new THREE.Color(c))
 
 export function Terrain() {
   const t = useMemo(() => buildTerrain(), [])
@@ -83,7 +80,7 @@ const SECTION_DEPTH = 0.16
 /** Mặt trên khung gỗ (thấp hơn mặt nước để lộ mặt cắt khối nước) */
 export const FRAME_TOP = SEA_Y - SECTION_DEPTH
 /** Các lớp nước từ mặt xuống đáy: ngọc nhạt → xanh cổ vịt → navy trầm */
-const SECTION_LAYERS = ['#7fd0c4', '#4fa6ad', '#2e7c93', '#1b5675']
+const SECTION_LAYERS = ['#7fe6dc', '#3fc0d6', '#2a8fd0', '#1a5bb5']
 
 /**
  * Mặt cắt khối nước quanh 4 mép sa bàn, như mô hình trưng bày đổ nhựa trong: 4 lớp màu chồng lên nhau, lớp trên sáng.
@@ -114,14 +111,14 @@ export function SeaSection() {
   )
 }
 
-/** Khung đế sa bàn: gỗ nâu trầm vân vẽ tay, nẹp đồng lì; mặt bàn tối của Phòng Lưu trữ bên dưới */
+/** Khung đế sa bàn: gỗ nâu trầm vân vẽ tay, nẹp đồng lì (mặt bàn và cả phòng: ArchiveRoom.tsx) */
 export function Frame() {
   const border = 0.38
   const outer = BOARD + border * 2
   const h = 0.5
   const top = FRAME_TOP
-  const wood = <meshStandardMaterial name="Mat_GoKhung" color="#5c4033" roughness={0.9} />
-  const brass = <meshStandardMaterial name="Mat_NepDong" color="#b08d57" roughness={0.9} />
+  const wood = <meshStandardMaterial name="Mat_GoKhung" color="#6e4529" roughness={0.9} />
+  const brass = <meshStandardMaterial name="Mat_NepDong" color="#d6a84f" roughness={0.9} />
   const sides: [number, number, number, number][] = [
     [0, -(HALF + border / 2), outer, border],
     [0, HALF + border / 2, outer, border],
@@ -160,43 +157,6 @@ export function Frame() {
           {brass}
         </mesh>
       ))}
-      {/* Mặt bàn gỗ của Phòng Lưu trữ */}
-      <mesh position={[0, top - h + 0.04, 0]} receiveShadow>
-        <boxGeometry args={[40, 0.1, 30]} />
-        <meshStandardMaterial name="Mat_GoBan" color="#2b1d12" roughness={0.9} />
-      </mesh>
     </group>
-  )
-}
-
-/** Nhãn tên đảo và quần đảo. Ở Màn mở đầu nhãn quần đảo bấm được (làm quen sa bàn, GDD 4). */
-export function Labels({ clickable }: { clickable: boolean }) {
-  const clicked = useDiorama((s) => s.labelsClicked)
-  return (
-    <>
-      {GROUP_LABELS.map((g) => (
-        <Html key={g.id} position={[g.x, SEA_Y + 0.25, g.z]} center zIndexRange={[12, 0]} portal={htmlLayer}>
-          <button
-            onClick={() => clickable && useDiorama.getState().clickLabel(g.id)}
-            className={`paper rounded-full px-3 py-1 font-serif text-sm font-semibold whitespace-nowrap shadow-lg ${
-              clickable ? 'pointer-events-auto cursor-pointer ring-2 ring-[#ffd36b] hover:scale-105' : 'pointer-events-none'
-            } ${clicked.includes(g.id) ? 'bg-[#ffd36b]' : ''} text-muc transition`}
-          >
-            {clicked.includes(g.id) ? '✓ ' : ''}
-            {g.name}
-          </button>
-        </Html>
-      ))}
-      {ISLANDS.filter((i) => i.featured).map((i) => (
-        <Html key={i.id} position={[i.x, SEA_Y + 0.12, i.z + i.r + 0.08]} center zIndexRange={[10, 0]} portal={htmlLayer}>
-          <span className="pointer-events-none rounded bg-[#f3ead6]/85 px-1.5 text-xs font-semibold whitespace-nowrap text-muc">{i.name}</span>
-        </Html>
-      ))}
-      {PLACE_LABELS.map((p) => (
-        <Html key={p.name} position={[p.x - 0.7, SEA_Y + 0.15, p.z]} center zIndexRange={[10, 0]} portal={htmlLayer}>
-          <span className="pointer-events-none text-xs font-semibold whitespace-nowrap text-[#f3ead6] drop-shadow">{p.name}</span>
-        </Html>
-      ))}
-    </>
   )
 }

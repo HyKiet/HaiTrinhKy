@@ -1,6 +1,8 @@
 // Biển góc nhìn thứ nhất: nước trong ở thềm san hô (thấy cát và san hô bên dưới), xanh thẫm ngoài khơi,
 // bọt sóng kiểu giấy cắt nhiều lớp chạy dọc bờ và gờ rạn, lấp lánh nắng dịu, vân giấy dó và vết loang màu nước.
 // Độ sâu lấy từ lưới độ cao của map.
+// Biển anime (look.toon, cảnh mẫu 1B, GDD 15): màu chia bậc rõ (ngọc lam sát bờ → xanh biển → xanh thẫm), phản chiếu trời
+// cắt gọn, nét sóng trắng uốn lượn trôi chậm như vẽ tay, lấp lánh thành chấm sáng gọn.
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
@@ -34,6 +36,8 @@ const fragment = /* glsl */ `
   uniform sampler2D uPaper;
   uniform float uPaperScale;
   uniform float uPaperGrain;
+  uniform float uToon;
+  uniform vec3 uMidSea;
   varying vec3 vWorldPos;
   #include <fog_pars_fragment>
 
@@ -68,6 +72,18 @@ const fragment = /* glsl */ `
     float shallow = 1.0 - smoothstep(0.0, 3.5, depth);
     vec3 col = mix(uDeep, uShallow, shallow);
     col = mix(col, uSky, fres * 0.65);
+    if (uToon > 0.5) {
+      float s1 = smoothstep(0.18, 0.22, shallow);
+      float s2 = smoothstep(0.62, 0.66, shallow);
+      col = mix(mix(uDeep, uMidSea, s1), uShallow, s2);
+      col = mix(col, uSky, smoothstep(0.32, 0.36, fres) * 0.55);
+      // nét sóng trắng: đường đồng mức của vết loang, trôi chậm theo gió
+      vec2 q = vWorldPos.xz * uPaperScale * 0.22 + vec2(uTime * 0.006, uTime * 0.003);
+      float wn = texture2D(uPaper, q).g;
+      float stroke = smoothstep(0.585, 0.6, wn) - smoothstep(0.62, 0.635, wn);
+      float far = smoothstep(260.0, 60.0, length(cameraPosition.xz - vWorldPos.xz));
+      col = mix(col, uFoam, stroke * 0.6 * far * (1.0 - shallow * 0.6));
+    }
     float alpha = mix(0.94, 0.28, shallow);
     alpha = max(alpha, fres);
 
@@ -95,7 +111,8 @@ const fragment = /* glsl */ `
     // Lấp lánh nắng
     vec3 h = normalize(uSunDir + v);
     // lấp lánh dịu như chấm màu bột trắng (không chói kiểu kim loại)
-    float spec = smoothstep(0.4, 0.9, pow(max(dot(n, h), 0.0), 120.0)) * uGlint * 0.35;
+    float specRaw = pow(max(dot(n, h), 0.0), 120.0);
+    float spec = (uToon > 0.5 ? smoothstep(0.55, 0.6, specRaw) * 0.6 : smoothstep(0.4, 0.9, specRaw) * 0.35) * uGlint;
     col += spec;
     alpha = max(alpha, min(1.0, spec));
 
@@ -117,6 +134,10 @@ export interface OceanLook {
   glint: number
   /** Màu bọt sóng (mặt biển không nhận đèn: ban đêm bọt phải tối lại) */
   foam: string
+  /** Biển kiểu anime: màu chia bậc, nét sóng vẽ tay (cảnh mẫu 1B) */
+  toon?: boolean
+  /** Màu bậc giữa của biển anime (giữa nông và sâu) */
+  mid?: string
 }
 
 /** Biển sáng nắng Chương 1: ngọc bích nhạt trên rạn cạn → xanh cổ vịt trầm ngoài khơi (docs/ART-MATERIALS.md) */
@@ -171,6 +192,8 @@ export function Ocean({
           uPaper: { value: paperTexture('paper') },
           uPaperScale: { value: OCEAN_PAPER.scale },
           uPaperGrain: { value: OCEAN_PAPER.grain },
+          uToon: { value: look.toon ? 1 : 0 },
+          uMidSea: { value: look.mid ? new THREE.Color(look.mid) : new THREE.Color(look.deep).lerp(new THREE.Color(look.shallow), 0.5) },
         },
       ]),
     })

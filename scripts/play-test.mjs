@@ -1,5 +1,5 @@
 // Chơi thử trọn game bằng Chrome (DevTools Protocol) qua link thực nghiệm ?code=, như một người chơi thật:
-// màn hình vào game (mã thực nghiệm, chọn avatar), trang nhật ký mở màn, đèn pin, la bàn (đặt sai một lần), sa bàn dâng
+// màn hình vào game (mã thực nghiệm, chọn nhân vật), trang nhật ký mở màn, đèn pin, la bàn đồng 3D (đặt sai một lần), sa bàn dâng
 // lên; Chương 1 ghép hải đồ (đặt sai một lần), lái thuyền (chọn luồng nông để mắc cạn, luồng sau bấm phao trên sa bàn),
 // đo rạn, cận cảnh 3/4 trên đảo (nhận chỉ dụ, đặt miếu, dựng bia, khắc sai, rời đảo khi thiếu cây để thấy tàu mắc cạn);
 // Chương 2 ghim mốc, cận cảnh đêm bão (phát một bản tin), hộp chống nước, bác tin đồn; Chương 3 băng chuyền (cố tình duyệt một tờ giả),
@@ -10,6 +10,7 @@
 // tàu 4D đi đường bấm nhãn / nút: người chơi thật thử tay.
 // Cần chạy npm run dev trước. Dùng: npm run test:play
 // Biến môi trường: CHROME (đường dẫn chrome.exe), BASE (mặc định http://localhost:5173),
+// CAMERA (máy quay cận cảnh: mặc định 34 = máy quay 3/4 để bấm liền tay; tpp = góc thứ ba có dẫn đường như bản chơi thật),
 //                  SHOTS (thư mục lưu ảnh chụp từng bước, bỏ trống thì không chụp)
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -18,6 +19,7 @@ import path from 'node:path'
 
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const BASE = process.env.BASE || 'http://localhost:5173'
+const CAM = `&camera=${process.env.CAMERA || '34'}`
 const SHOTS = process.env.SHOTS
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'htk-play-'))
 // Cổng ngẫu nhiên: Chrome của lần chạy trước còn sót (Windows) thì không bám nhầm vào nó
@@ -181,15 +183,15 @@ const place = async (item, slot) => {
 
 // ---------- Mở đầu ----------
 console.log('1. Màn mở đầu qua link thực nghiệm')
-await send('Page.navigate', { url: `${BASE}/?code=${CODE}` })
+await send('Page.navigate', { url: `${BASE}/?code=${CODE}${CAM}` })
 check(await waitFor(() => has(`Mã người chơi: ${CODE}`), 60000, 'màn hình vào game'), 'màn hình vào game hiện mã người chơi của link thực nghiệm')
 await autoTalk(false)
 check(!(await has('Tôi có mã người chơi')), 'thực nghiệm: không có ô nhập mã khác')
 await shot('man-vao-game')
 await clickWait('Bắt đầu')
-check(await waitFor(() => has('Chọn avatar'), 4000, 'hồ sơ thực tập sinh'), 'Bắt đầu thì sang hồ sơ thực tập sinh, chọn avatar')
+check(await waitFor(() => has('Chọn nhân vật'), 4000, 'hồ sơ thực tập sinh'), 'Bắt đầu thì sang hồ sơ thực tập sinh, chọn 1 trong 3 nhân vật (2 nam, 1 nữ)')
 check(!(await has('Chế độ Thư thả')), 'thực nghiệm: hồ sơ không có Chế độ Thư thả (GDD 5)')
-await clickWait('Mũ lưỡi trai')
+await clickWait('Nam, kính tròn')
 check((await state('profile')).avatar === 'c', 'chọn avatar thì lưu theo mã người chơi')
 await clickWait('Vào Phòng Lưu trữ')
 check(await waitFor(() => has('Nét mực triều Nguyễn đã mờ'), 20000, 'trang bìa Sổ'), 'mở bằng trang bìa Sổ Hải Trình (câu dẫn của GDD)')
@@ -217,10 +219,10 @@ await place(/^10/, 'Hình cọc gỗ')
 await place(/^48860/, 'Hình hải đăng')
 await place(/^1838/, 'Hình cuộn bản đồ')
 await waitAct('intro.sandtable', 20000)
-await sleep(2500)
 await shot('sa-ban-dang-len')
 await evalJs(`window.__htk.diorama.getState().setOrbit({ rotated: true, zoomed: true })`)
-await clickWait('Quần đảo Hoàng Sa')
+// Bảng tên chỉ hiện khi sa bàn đã dâng xong. Với card thật mất ~5 giây; SwiftShader chạy ít khung hình nên đo được ~45 giây
+check(await clickWait('Quần đảo Hoàng Sa', 90000), 'la bàn mở khóa, mặt bàn tách, sa bàn dâng lên với bảng tên 3D')
 await clickWait('Quần đảo Trường Sa')
 check(await waitFor(() => said('Trang đầu của Sổ Hải Trình khẽ lật', 'narrator'), 6000, 'lời kết màn'), 'xong sa bàn: thực tập sinh và Sổ Hải Trình nói lời kết màn')
 await turnPage('mo-dau')
@@ -329,7 +331,8 @@ await shot('tau-mac-can')
 await clickWait('Quay lại trồng cây')
 for (let i = 0; i < 4; i++) {
   await clickWait(/Trồng cây$/)
-  await sleep(250)
+  // Bổ cuốc 3 nhát rồi cây con mới mọc (~2 s)
+  await waitFor(async () => (await state('ch1')).trees.length > i, 5000, `cây thứ ${i + 1} bén đất`)
 }
 check((await state('ch1')).trees.length === 4, 'trồng đủ cây quanh miếu ngay tại chỗ')
 check(await waitFor(() => said('Cọc cắm xong, cây cũng bén đất rồi', 'caiThuyen'), 4000, 'lời xong đảo'), 'xong mọi việc trên đảo thì Cai thuyền giục ra ghe bầu')
@@ -574,7 +577,7 @@ check(rows.every((r) => r.session_code === CODE), `mọi dòng log mang mã ${CO
 
 // ---------- Máy dùng chung ----------
 console.log('8. Người tiếp theo trên cùng máy')
-await send('Page.navigate', { url: `${BASE}/?code=PLAYTEST2` })
+await send('Page.navigate', { url: `${BASE}/?code=PLAYTEST2${CAM}` })
 check(await waitFor(() => has('Bắt đầu'), 60000, 'màn hình vào game của người mới'), 'người mới thấy Bắt đầu, không phải Chơi tiếp')
 await clickWait('Bắt đầu')
 await clickWait('Vào Phòng Lưu trữ')

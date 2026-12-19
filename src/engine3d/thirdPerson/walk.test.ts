@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAMERA, WALK, cameraOffset, headingTo, lerpAngle, moveDir, nearestSpot, smoothstep, standPoint, stepToward, tryMove } from './walk'
+import { CAMERA, WALK, cameraOffset, headingTo, lerpAngle, moveDir, nearestSpot, smoothstep, standPoint, stepToward, travelSpeed, tryMove } from './walk'
 
 const close = (a: number, b: number) => expect(a).toBeCloseTo(b, 5)
 
@@ -84,5 +84,13 @@ describe('hướng và máy quay', () => {
     expect(smoothstep(-1)).toBe(0)
     expect(smoothstep(2)).toBe(1)
     close(smoothstep(0.5), 0.5)
+  })
+})
+
+describe('travelSpeed (GDD 15: đi có dẫn đường)', () => {
+  it('gần thì đi bộ thường, xa thì chạy để kịp trong guidedMaxSeconds, không quá guidedMaxSpeed', () => {
+    expect(travelSpeed(3)).toBe(WALK.speed)
+    expect(travelSpeed(30)).toBeCloseTo(30 / WALK.guidedMaxSeconds)
+    expect(travelSpeed(500)).toBe(WALK.guidedMaxSpeed)
   })
 })

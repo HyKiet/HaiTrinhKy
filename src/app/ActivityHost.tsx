@@ -20,6 +20,7 @@ import { useDiorama } from '../state/dioramaStore'
 import { useCloseup } from '../state/closeupStore'
 import { useGame } from '../state/gameStore'
 import { useQuest } from '../state/questStore'
+import { thirdPersonFor } from '../systems/cameraMode'
 import { availableActivities } from '../systems/flow'
 import { flushAll, pendingLogs, telemetryConfigured, track, sessionInfo } from '../systems/telemetry'
 import { ActivityStub } from '../ui/activity/ActivityStub'
@@ -103,7 +104,7 @@ export function ActivityHost() {
       {closeup && Closeup ? (
         <>
           <World mood={closeupMood(current)}>{createElement(Closeup)}</World>
-          <CloseupHud />
+          <CloseupHud tpp={thirdPersonFor(current)} />
         </>
       ) : stage === 'desk' ? (
         <ArchiveDesk>{null}</ArchiveDesk>

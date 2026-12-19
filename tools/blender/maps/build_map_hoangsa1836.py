@@ -261,6 +261,12 @@ def scatter(rng, count, accept, min_gap, taken, tries=40000):
     return pts
 
 
+def east_shore(x, y):
+    """Dải bờ đông nơi đóng 10 cọc mốc (góc -55° tới 70°): để trống cho người chơi đi dọc bờ."""
+    a = math.degrees(math.atan2(y, x))
+    return -62 < a < 72 and shore_dist(x, y) > -12
+
+
 def in_clearing(x, y, pad=0.0):
     return any(math.hypot(x - cx, y - cy) < r + pad for cx, cy, r in CLEARINGS) or path_dist(x, y) < 2.2 + pad
 
@@ -270,15 +276,17 @@ def place_vegetation(col):
     taken = []
     lib = "lib:kenney_nature-kit/"
 
-    for x, y in scatter(rng, 16, lambda x, y: shore_dist(x, y) < -15 and not in_clearing(x, y, 3), 10, taken):
+    # 2026-12-19 (góp ý chơi thử): bớt cây cho đi lại và xoay máy quay góc thứ ba thoáng hơn; cây mọc thành cụm
+    # ở rìa đảo, chừa trảng rộng giữa miếu, trại, bãi đổ bộ và bờ đông (chỗ đóng cọc).
+    for x, y in scatter(rng, 8, lambda x, y: shore_dist(x, y) < -15 and not in_clearing(x, y, 5) and path_dist(x, y) > 5, 13, taken):
         spawn(col, "model:CayBangVuong", x, y, rng.uniform(0, 6.28), r=0.6, scale=rng.uniform(0.85, 1.15))
-    for x, y in scatter(rng, 38, lambda x, y: -9 < shore_dist(x, y) < -2.5 and not in_clearing(x, y), 4.5, taken):
+    for x, y in scatter(rng, 18, lambda x, y: -9 < shore_dist(x, y) < -2.5 and not in_clearing(x, y, 2) and not east_shore(x, y), 6.5, taken):
         spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.5, scale=rng.uniform(0.8, 1.25))
     # Sử liệu (GDD 14): đảo Hoàng Sa là đảo san hô, chỉ có phong ba, bàng vuông, muống biển. Không trồng dừa,
     # không đặt tảng đá lớn. Phong ba mọc thành cây lớn ở rìa trong và thành bụi thấp chen giữa trảng.
-    for x, y in scatter(rng, 18, lambda x, y: -12 < shore_dist(x, y) < -3 and not in_clearing(x, y, 4), 6, taken):
+    for x, y in scatter(rng, 7, lambda x, y: -12 < shore_dist(x, y) < -3 and not in_clearing(x, y, 5) and path_dist(x, y) > 4, 8, taken):
         spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.5, scale=rng.uniform(0.9, 1.2))
-    for x, y in scatter(rng, 70, lambda x, y: shore_dist(x, y) < -4 and not in_clearing(x, y), 2.5, taken):
+    for x, y in scatter(rng, 26, lambda x, y: shore_dist(x, y) < -4 and not in_clearing(x, y, 2) and path_dist(x, y) > 3, 4.0, taken):
         spawn(col, "model:CayPhongBa", x, y, rng.uniform(0, 6.28), r=0.4, scale=rng.uniform(0.4, 0.65))
     grass = ["grass_large", "grass_leafsLarge", "grass"]
     # 80 bụi cỏ (mỗi bụi ~190 tam giác): giữ cả cảnh 1B dưới 100.000 tam giác (GDD 8)
@@ -299,10 +307,9 @@ def place_sites(col, marks):
     # Miếu quay mặt về nam (phía bãi đổ bộ). Bên tả miếu (phía đông khi miếu nhìn ra nam) dựng bia,
     # phía trước xây bình phong, theo Đại Nam thực lục 1835.
     spawn(col, "model:MieuHoangSa", mx, my, 0, r=3.7, sink=0.02)
-    spawn(col, "model:BinhPhong", mx, my - 7.5, 0, r=1.5, sink=0.02)
+    spawn(col, "model:BinhPhong", mx, my - 9.5, 0, r=1.5, sink=0.02)
     spawn(col, "model:BiaDa", mx + 5.2, my - 1.5, 0, r=0.8, sink=0.02)
-    for i, (dx, dy) in enumerate([(-4.5, -5.5), (4.5, -5.5), (-5.5, 3.5), (5.8, 4.0)]):
-        spawn(col, "model:CayBangVuong", mx + dx * 1.6, my + dy * 1.6, i * 1.3, r=0.6, scale=0.8)
+    # Không trồng sẵn cây quanh miếu: người chơi trồng (GDD 1B, scenes3d/Ch1Island.tsx TREE_SPOTS)
     k.empty(marks, "Mark_Mieu", mx, my - 4.2, height(mx, my - 4.2) + 1.5, role="shrine", label="Miếu Hoàng Sa (1835)")
     k.empty(marks, "Mark_Bia", mx + 5.2, my - 2.4, height(mx + 5.2, my - 2.4) + 1.2, role="stele", label="Bia đá")
 

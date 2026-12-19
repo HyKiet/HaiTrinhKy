@@ -12,17 +12,30 @@ import { FOCUS, SEA_Y } from '../../content/archipelago'
 import { activityDef } from '../../content/scenes'
 import { useDiorama } from '../../state/dioramaStore'
 import { useGame } from '../../state/gameStore'
+import { compassUnlocked, useIntro } from '../../state/introStore'
 import { useSettings } from '../../state/settingsStore'
 import { sfx } from '../../systems/sfx'
+import type { OutlineScale } from '../materials/animeToon'
+import { AnimeToonScene } from '../materials/AnimeToonScene'
 import { DoPaperScene } from '../materials/DoPaperScene'
 import { useOrbitKeys } from '../orbitKeys'
-import { FRAME_TOP, Frame, Labels, SeaSection, Terrain } from './Landscape'
+import { ArchiveRoom, BoardSky } from './ArchiveRoom'
+import { BronzeCompass } from './BronzeCompass'
+import { COMPASS_VIEW, UNLOCK_PRE } from './compassTiming'
+import { FRAME_TOP, Frame, SeaSection, Terrain } from './Landscape'
+import { SignLabels } from './SignLabels'
 import { moodFor, type Mood } from './moods'
 import { Sea } from './Sea'
 import { STRUCTURES, Structures } from './structures'
 
 /** Số ô texture giấy dó trên một đơn vị sa bàn so với trên một mét ở cận cảnh (lớn hơn = vân mịn hơn) */
 const SANDTABLE_PAPER_SCALE = 3
+
+/**
+ * Viền mực trên sa bàn (GDD 15, phong cách anime): sa bàn thu nhỏ ~8 đơn vị nên nét mảnh hơn cận cảnh nhiều.
+ * Mặt bàn, sàn, tường (bán kính > maxRadius) không viền.
+ */
+const SANDTABLE_OUTLINE: OutlineScale = { perMeter: 0.0018, min: 0.006, max: 0.04, maxRadius: 6.5 }
 
 const Perf = lazy(() => import('r3f-perf').then((m) => ({ default: m.Perf })))
 const debug = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')
@@ -109,17 +122,23 @@ function LighthouseBeam() {
   )
 }
 
+/** Góc nghiêng cuối cú vút lên ở Màn mở đầu: khớp hướng nhìn mặc định của sa bàn (máy quay ban đầu [7.5, 8.5, 9]) */
+const SWOOP_END_PHI = 0.95
+const tmpTarget = new THREE.Vector3()
+const compassTarget = new THREE.Vector3(...COMPASS_VIEW.target)
+
 /**
  * Máy quay: lướt tới đảo của hoạt động đang chơi (ActivityDef.focus), người chơi vẫn xoay / phóng to tự do.
  * Ghi nhận đã xoay, đã phóng to cho bước làm quen sa bàn ở Màn mở đầu.
+ * Màn mở đầu (`swoop`): nhìn xuống la bàn đồng trên bàn trong lúc chờ đặt mảnh (`hold`), mở khóa thì đẩy nhẹ vào la bàn,
+ * rồi lùi và vút lên góc 3/4 trong lúc mặt bàn tách, sa bàn dâng (RISE.swoop).
  */
-function CameraRig({ focus, swoop }: { focus: string | undefined; swoop: boolean }) {
+function CameraRig({ focus, swoop, hold }: { focus: string | undefined; swoop: boolean; hold: boolean }) {
   const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((s) => s.camera)
   const anim = useRef<{ target: THREE.Vector3; dist: number; t: number } | null>(null)
   const start = useRef({ az: 0, dist: 0 })
-  // Màn mở đầu: máy quay từ thấp sát mép bàn, lệch sang bên, vút lên góc 3/4 trong lúc sa bàn dâng (RISE.swoop)
-  const fly = useRef<{ t: number; to: THREE.Spherical | null } | null>(swoop && !prefersReducedMotion() ? { t: 0, to: null } : null)
+  const fly = useRef<{ t: number } | null>(swoop ? { t: 0 } : null)
   const stopGlide = useCallback(() => {
     anim.current = null
     fly.current = null
@@ -137,22 +156,21 @@ function CameraRig({ focus, swoop }: { focus: string | undefined; swoop: boolean
     const a = anim.current
     const f = fly.current
     if (c && f && a) {
-      if (!f.to) {
-        // Đích: hướng nhìn mặc định của sa bàn, khoảng cách của tiêu điểm
-        f.to = new THREE.Spherical().setFromVector3(camera.position.clone().sub(a.target))
-        f.to.radius = a.dist
-      }
-      f.t += Math.min(dt, RISE_MAX_DT)
-      const k = ease(THREE.MathUtils.clamp(f.t / RISE.swoop, 0, 1))
-      const s = new THREE.Spherical(
-        THREE.MathUtils.lerp(a.dist * 0.7, f.to.radius, k),
-        THREE.MathUtils.lerp(Math.PI / 2.9, f.to.phi, k),
-        THREE.MathUtils.lerp(f.to.theta + 1.1, f.to.theta, k),
+      if (!hold) f.t += Math.min(dt, RISE_MAX_DT)
+      if (!hold && prefersReducedMotion()) f.t = UNLOCK_PRE + RISE.swoop
+      // Mở khóa: đẩy nhẹ vào la bàn trong lúc bánh răng quay, rồi vút lên
+      const push = ease(THREE.MathUtils.clamp(f.t / UNLOCK_PRE, 0, 1))
+      const k = ease(THREE.MathUtils.clamp((f.t - UNLOCK_PRE) / RISE.swoop, 0, 1))
+      const sph = new THREE.Spherical(
+        THREE.MathUtils.lerp(COMPASS_VIEW.dist * (1 - 0.12 * push), a.dist, k),
+        THREE.MathUtils.lerp(COMPASS_VIEW.phi, SWOOP_END_PHI, k),
+        // Lượn một vòng cung sang bên rồi về đúng hướng nhìn mặc định
+        COMPASS_VIEW.theta + Math.sin(k * Math.PI) * 0.55,
       )
-      c.target.copy(a.target).add(new THREE.Vector3(0, THREE.MathUtils.lerp(-0.6, 0, k), 0))
-      camera.position.setFromSpherical(s).add(c.target)
+      c.target.copy(tmpTarget.lerpVectors(compassTarget, a.target, k))
+      camera.position.setFromSpherical(sph).add(c.target)
       c.update()
-      if (f.t >= RISE.swoop) fly.current = null
+      if (f.t >= UNLOCK_PRE + RISE.swoop) fly.current = null
       return
     }
     if (!c || !a) return
@@ -176,6 +194,7 @@ function CameraRig({ focus, swoop }: { focus: string | undefined; swoop: boolean
     <OrbitControls
       ref={controls}
       makeDefault
+      enabled={!hold}
       enablePan={false}
       minDistance={2.2}
       maxDistance={15}
@@ -196,8 +215,9 @@ function CameraRig({ focus, swoop }: { focus: string | undefined; swoop: boolean
 }
 
 /**
- * Mốc thời gian mở sa bàn ở Màn mở đầu (giây). Đổi ở đây thì nhịp rung, tách bàn, dâng sa bàn và máy quay đổi theo.
- * GDD 4 "Khôi phục la bàn": mặt bàn gỗ tách ra làm dâng lên Sa bàn 3D.
+ * Mốc thời gian mở sa bàn ở Màn mở đầu (giây, tính từ lúc mặt bàn bắt đầu rung; trước đó là UNLOCK_PRE giây la bàn
+ * mở khóa và chìm xuống, BronzeCompass). Đổi ở đây thì nhịp rung, tách bàn, dâng sa bàn và máy quay đổi theo.
+ * GDD 4 "Khôi phục la bàn": đặt 3 mảnh đồng → bánh răng quay → mặt bàn gỗ tách ra → Sa bàn 3D dâng lên.
  */
 const RISE = {
   /** Bàn rung, khe sáng vàng giữa hai nửa mặt bàn lan dài */
@@ -267,12 +287,13 @@ function RiseSparks({ clock }: { clock: { current: { t: number } } }) {
 }
 
 /**
- * Màn mở đầu: mặt bàn gỗ tách đôi, sa bàn dâng lên giữa phòng tối (GDD 4 "Khôi phục la bàn").
- * Bàn rung và nứt một khe sáng vàng → hai nửa mặt bàn trượt ra, lật xuống như cửa hầm, ánh sáng hắt lên từ lòng bàn
- * → sa bàn dâng lên theo lò xo, đốm sáng bay lên → ánh sáng tắt dần. Giảm chuyển động: sa bàn hiện ngay.
+ * Màn mở đầu: la bàn đồng trên mặt bàn gỗ; mở khóa thì mặt bàn tách đôi, sa bàn dâng lên giữa phòng tối (GDD 4).
+ * `hold`: còn chờ đặt mảnh đồng, mặt bàn đóng, sa bàn nằm dưới. Hết chờ: la bàn quay bánh răng rồi chìm (UNLOCK_PRE)
+ * → bàn rung và nứt một khe sáng vàng → hai nửa mặt bàn trượt ra, lật xuống như cửa hầm, ánh sáng hắt lên từ lòng bàn
+ * → sa bàn dâng lên theo lò xo, đốm sáng bay lên → ánh sáng tắt dần. Giảm chuyển động: sa bàn hiện ngay khi hết chờ.
  */
-function Rise({ active, onDone, children }: { active: boolean; onDone: () => void; children: ReactNode }) {
-  const on = active && !prefersReducedMotion()
+function Rise({ active, hold, onDone, children }: { active: boolean; hold: boolean; onDone: () => void; children: ReactNode }) {
+  const on = active
   const group = useRef<THREE.Group>(null)
   const left = useRef<THREE.Group>(null)
   const right = useRef<THREE.Group>(null)
@@ -280,19 +301,29 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
   const glow = useRef<THREE.PointLight>(null)
   // Mọi mốc (tiếng nứt, hiện nhãn, gỡ mặt bàn) đi theo CÙNG đồng hồ hoạt cảnh `t` chứ không theo setTimeout: máy yếu
   // tụt khung hình thì hoạt cảnh chậm lại, nhãn không hiện trước khi sa bàn lên tới nơi, mặt bàn không bị gỡ khi chưa mở
-  const st = useRef({ y: on ? -1.4 : 0, v: 0, t: on ? 0 : 99, cracked: !on, risen: !on, gone: !on })
+  const st = useRef({ y: on ? -1.4 : 0, v: 0, t: on ? -UNLOCK_PRE : 99, cracked: !on, risen: !on, gone: !on, started: !on })
   const [gone, setGone] = useState(!on)
   const done = useRef(onDone)
   useEffect(() => {
     done.current = onDone
   }, [onDone])
   useEffect(() => {
-    if (!on) return done.current()
-    sfx('gear', { rate: 0.5, volume: 0.6 })
+    if (!on) done.current()
   }, [on])
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, RISE_MAX_DT)
     const s = st.current
+    if (group.current) group.current.position.y = s.y
+    if (hold || s.gone) return
+    if (!s.started) {
+      s.started = true
+      sfx('gear', { rate: 0.5, volume: 0.6 })
+      // Giảm chuyển động: bỏ qua hoạt cảnh, sa bàn ở sẵn chỗ
+      if (prefersReducedMotion()) {
+        s.t = RISE.sparks + 1
+        s.y = 0
+      }
+    }
     s.t += dt
     if (!s.cracked && s.t >= RISE.rumble) {
       s.cracked = true
@@ -305,6 +336,7 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
     }
     if (!s.gone && s.t >= RISE.sparks + 0.2) {
       s.gone = true
+      s.y = 0
       setGone(true)
     }
     const lift = RISE.rumble + RISE.lift * 0.3
@@ -314,7 +346,7 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
     }
     if (group.current) group.current.position.y = s.y
     // Rung: mạnh dần cho tới lúc bàn tách
-    const shake = s.t < RISE.rumble ? (s.t / RISE.rumble) * 0.025 : 0
+    const shake = s.t > 0 && s.t < RISE.rumble ? (s.t / RISE.rumble) * 0.025 : 0
     const jitter = (k: number) => Math.sin(s.t * 70 + k) * shake
     const open = ease(THREE.MathUtils.clamp((s.t - RISE.rumble) / RISE.open, 0, 1))
     // Bản lề ở mép ngoài: mép giữa sụp xuống trước, hai nửa vừa lật vừa trượt ra hai bên
@@ -359,6 +391,9 @@ function Rise({ active, onDone, children }: { active: boolean; onDone: () => voi
           </mesh>
           <pointLight ref={glow} position={[0, SEA_Y - 0.3, 0]} color="#ffc56b" intensity={0} distance={9} decay={1.4} />
           <RiseSparks clock={st} />
+          <Suspense fallback={null}>
+            <BronzeCompass clock={st} waiting={hold} />
+          </Suspense>
         </>
       )}
     </>
@@ -388,17 +423,21 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
   const built = useDiorama((s) => s.built)
   const mood = moodFor(scene, current)
   const focus = current ? activityDef(current)?.focus : undefined
-  const rising = scene === 'intro' && current === 'intro.sandtable' && !completed.includes('intro.sandtable')
+  // Màn mở đầu: sa bàn nằm dưới mặt bàn cho tới lúc la bàn mở khóa. Tính theo tiến độ, không theo hoạt động đang mở:
+  // giữa hai hoạt động currentActivity về null một nhịp (sân khấu mặc định là sa bàn) và sa bàn gắn vào ngay lúc đó.
+  const rising = scene === 'intro' && current !== 'intro.flashlight' && !completed.includes('intro.sandtable')
+  const unlocked = useIntro(compassUnlocked)
   const lighthouse = completed.includes('ch2.station') || built.includes('hai-dang')
   // Rise chỉ chạy một lần khi sa bàn vừa gắn vào ở Màn mở đầu
   const [riseOnce] = useState(rising)
   const [risen, setRisen] = useState(!rising)
   const onRisen = useCallback(() => setRisen(true), [])
+  const hold = riseOnce && !unlocked && !completed.includes('intro.compass')
 
   return (
     <Canvas
       // ?debug: mở renderer cho script đo số tam giác (production/qa)
-      onCreated={debug ? ({ gl }) => Object.assign(window, { __htkGl: gl }) : undefined}
+      onCreated={debug ? ({ gl, get }) => Object.assign(window, { __htkGl: gl, __htkThree: get }) : undefined}
       shadows={quality === 'low' ? false : 'soft'}
       dpr={quality === 'low' ? 1 : [1, 1.75]}
       camera={{ position: [7.5, 8.5, 9], fov: 30 }}
@@ -406,8 +445,9 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
       <color attach="background" args={[mood.background]} />
       {mood.fog && <fogExp2 attach="fog" args={[mood.fog.color, mood.fog.density]} />}
       <Lights mood={mood} />
+      <ArchiveRoom />
       <Frame />
-      <Rise active={riseOnce} onDone={onRisen}>
+      <Rise active={riseOnce} hold={hold} onDone={onRisen}>
         <Sea mood={mood} />
         <SeaSection />
         <Terrain />
@@ -415,13 +455,20 @@ export function DioramaCanvas({ children }: { children?: ReactNode }) {
           <Structures />
           {children}
         </Suspense>
-        {risen && <Labels clickable={scene === 'intro'} />}
+        {risen && (
+          <Suspense fallback={null}>
+            <SignLabels clickable={scene === 'intro'} />
+          </Suspense>
+        )}
       </Rise>
+      {risen && !mood.storm && <BoardSky />}
       {mood.storm && <Storm />}
       {mood.storm && lighthouse && <LighthouseBeam />}
       {/* Vân giấy dó, màu nước cho mọi vật trên sa bàn; 1 đơn vị sa bàn ≈ 3 m texture cận cảnh */}
       <DoPaperScene worldScale={SANDTABLE_PAPER_SCALE} />
-      <CameraRig focus={focus} swoop={riseOnce} />
+      {/* Đổ bóng theo bậc và viền mực kiểu anime cho mọi vật (đặt sau lớp giấy dó để chồng lên) */}
+      <AnimeToonScene sun={mood.sun} scale={SANDTABLE_OUTLINE} />
+      <CameraRig focus={focus} swoop={riseOnce} hold={hold} />
       <Effects mood={mood} />
       {debug && (
         <Suspense fallback={null}>

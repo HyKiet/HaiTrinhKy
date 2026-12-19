@@ -5,6 +5,9 @@
 // - Phụ: W A S D đi theo hướng máy quay, E làm việc ở chỗ gần nhất (nhãn "[E] …" hiện cạnh chỗ đó)
 // - Kéo chuột phải: xoay máy quay quanh nhân vật; cuộn: gần / xa
 // - Đang có bảng 2D, trang ghi chép hay khung thoại: đứng yên, không nhận phím
+// - `guided` (GDD 15: nhập vai có dẫn đường, không đi tự do): tắt W A S D và nhấp mặt đất; người chơi chỉ bấm vòng sáng
+//   (hoặc E) theo lời NPC / Sổ Hải Trình, nhân vật tự đi tới. Nhãn việc cần làm luôn hiện.
+// - Đi tự do (mặc định): nhãn vòng sáng chỉ hiện ở chỗ gần nhân vật (spotRegistry 'near'), chỗ xa chỉ còn vòng sáng
 import { Html } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -15,8 +18,9 @@ import type { CloseupPose } from '../closeup/CloseupCamera'
 import { spotRegistry, type SpotEntry } from '../closeup/spotRegistry'
 import type { Heightmap } from '../heightmap'
 import { htmlLayer } from '../htmlLayer'
+import { isFadeable, setFadeTarget } from '../materials/animeToon'
 import { Walker } from './Walker'
-import { CAMERA, WALK, cameraOffset, headingTo, lerpAngle, moveDir, nearestSpot, smoothstep, standPoint, stepToward, tryMove, type Pt } from './walk'
+import { CAMERA, WALK, cameraOffset, headingTo, lerpAngle, moveDir, nearestSpot, smoothstep, standPoint, stepToward, travelSpeed, tryMove, type Pt } from './walk'
 
 /** Góc nghiêng của tư thế 3/4 lúc bắt đầu lướt, khớp CloseupCamera */
 const INTRO_POLAR = 0.95
@@ -24,6 +28,23 @@ const INTRO_POLAR = 0.95
 const tmpLook = new THREE.Vector3()
 const tmpCam = new THREE.Vector3()
 const tmpOver = new THREE.Vector3()
+const tmpDir = new THREE.Vector3()
+const ray = new THREE.Raycaster()
+
+/**
+ * Vật có thể che máy quay: mesh đặc (không trong suốt, không phải shader riêng / vòng sáng), trừ các nhánh `skip`.
+ * Cây, bụi cỏ (markFadeable) không tính: chúng tan dần theo lưới điểm khi chắn, máy quay không phải giật vào.
+ */
+function collectOccluders(root: THREE.Object3D, skip: (THREE.Object3D | null)[], out: THREE.Object3D[]): THREE.Object3D[] {
+  if (skip.includes(root) || !root.visible || root.userData.__htkOutline) return out
+  const mesh = root as THREE.Mesh
+  if (mesh.isMesh && !Array.isArray(mesh.material)) {
+    const m = mesh.material as THREE.Material & { isShaderMaterial?: boolean; isMeshBasicMaterial?: boolean }
+    if (!m.transparent && !m.isShaderMaterial && !m.isMeshBasicMaterial && !isFadeable(m)) out.push(mesh)
+  }
+  for (const c of root.children) collectOccluders(c, skip, out)
+  return out
+}
 
 interface Props {
   heightmap: Heightmap
@@ -37,15 +58,21 @@ interface Props {
   busy?: boolean
   /** Cảnh rộng tạm thời (ví dụ tàu buôn ngoài khơi): máy quay lùi lên góc 3/4 nhìn vào đây */
   overview?: CloseupPose | null
+  /** Có dẫn đường: không đi tự do bằng phím hay nhấp mặt đất (GDD 15) */
+  guided?: boolean
   /** Mặt đất nhấp được để đi tới (lưới bản đồ) */
   children: ReactNode
 }
 
-type Target = Pt & { spot: SpotEntry | null }
+type Target = Pt & { spot: SpotEntry | null; speed: number }
 
-export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false, overview = null, children }: Props) {
+export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false, overview = null, guided = false, children }: Props) {
   const camera = useThree((s) => s.camera)
   const gl = useThree((s) => s.gl)
+  const scene = useThree((s) => s.scene)
+  const groundRef = useRef<THREE.Group>(null)
+  const occluders = useRef<THREE.Object3D[]>([])
+  const occluderWait = useRef(0)
   const body = useRef<THREE.Group>(null)
   const speed = useRef(0)
   const ground = useMemo(() => (x: number, z: number) => heightmap.sample(x, z), [heightmap])
@@ -63,6 +90,8 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
     introT: 0,
     dragging: false,
     lastLook: new THREE.Vector3(...intro.target),
+    /** Khoảng cách máy quay đang giữ sau khi né vật cản (làm mượt) */
+    clear: CAMERA.dist as number,
   })
   const busyRef = useRef(busy)
   useEffect(() => {
@@ -73,12 +102,16 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
   // Gắn "người đi" vào sổ ClickSpot: bấm vòng sáng thì đi tới mép vòng rồi mới làm
   useEffect(() => {
     spotRegistry.setWalker((spot) => {
-      if (blocked()) return
+      // Đang có bảng 2D thì bỏ qua; đang lướt máy quay hay đang thoại thì nhớ đích, hết thoại nhân vật tự đi
+      if (busyRef.current) return
       const s = st.current
       const p = standPoint(s.pos, { x: spot.position[0], z: spot.position[2] }, spot.radius)
-      s.target = { ...p, spot }
-    })
-    return () => spotRegistry.setWalker(null)
+      s.target = { ...p, spot, speed: travelSpeed(Math.hypot(p.x - s.pos.x, p.z - s.pos.z)) }
+    }, guided ? 'always' : 'near')
+    return () => {
+      spotRegistry.setWalker(null)
+      setFadeTarget(camera, null)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- blocked() đọc ref, gắn một lần
   }, [])
 
@@ -88,7 +121,7 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
     const down = (e: KeyboardEvent) => {
       if (typing(e)) return
       const k = e.key.toLowerCase()
-      if ('wasd'.includes(k) && k.length === 1) {
+      if (!guided && 'wasd'.includes(k) && k.length === 1) {
         st.current.keys.add(k)
         st.current.target = null
       }
@@ -177,7 +210,7 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
         if (moved) s.facing = lerpAngle(s.facing, Math.atan2(d.x, d.z), 1 - Math.exp(-WALK.turnRate * dt))
         s.pos = next
       } else if (s.target) {
-        const want = stepToward(s.pos, s.target, step)
+        const want = stepToward(s.pos, s.target, s.target.speed * dt)
         const next = tryMove(s.pos, want.x - s.pos.x, want.z - s.pos.z, ground)
         moved = Math.hypot(next.x - s.pos.x, next.z - s.pos.z)
         if (moved) s.facing = lerpAngle(s.facing, headingTo(s.pos, s.target), 1 - Math.exp(-WALK.turnRate * dt))
@@ -198,6 +231,7 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
     }
     speed.current = THREE.MathUtils.damp(speed.current, moved / Math.max(dt, 1e-4), 12, dt)
 
+    spotRegistry.setPlayer(s.pos.x, s.pos.z)
     const y = ground(s.pos.x, s.pos.z)
     const g = body.current
     if (g) {
@@ -205,11 +239,34 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
       g.rotation.y = lerpAngle(g.rotation.y, s.facing, 1 - Math.exp(-WALK.turnRate * dt))
     }
 
+    // Đang cầm vồ / cuốc: máy quay lượn ra chéo trước mặt để thấy rõ động tác và chỗ đang làm
+    if (useCloseup.getState().tool && !s.dragging) s.camYaw = lerpAngle(s.camYaw, s.facing + CAMERA.workYaw, 1 - Math.exp(-CAMERA.workRate * dt))
+
     // Máy quay sau lưng
     tmpLook.set(s.pos.x, y + CAMERA.headHeight, s.pos.z)
     const [ox, oy, oz] = cameraOffset(s.camYaw, s.pitch, s.dist)
     tmpCam.set(tmpLook.x + ox, tmpLook.y + oy, tmpLook.z + oz)
     tmpCam.y = Math.max(tmpCam.y, ground(tmpCam.x, tmpCam.z) + CAMERA.groundClear)
+
+    // Né vật cản: cây, nhà chắn giữa đầu nhân vật và máy quay thì kéo máy quay lên trước vật đó
+    occluderWait.current -= dt
+    if (occluderWait.current <= 0) {
+      occluderWait.current = CAMERA.occluderRefresh
+      occluders.current = collectOccluders(scene, [groundRef.current, body.current], [])
+    }
+    tmpDir.subVectors(tmpCam, tmpLook)
+    const camLen = tmpDir.length()
+    if (camLen > CAMERA.minClear) {
+      tmpDir.divideScalar(camLen)
+      ray.set(tmpLook, tmpDir)
+      ray.far = camLen
+      const hit = ray.intersectObjects(occluders.current, false)[0]
+      const want = hit ? Math.max(CAMERA.minClear, hit.distance - CAMERA.occludePad) : camLen
+      // Kéo vào nhanh khi bị che, lùi ra chậm khi hết che: không giật tới giật lui khi đi men theo vật
+      const rate = want < s.clear ? 14 : 2.5
+      s.clear = Math.min(camLen, THREE.MathUtils.damp(Math.min(s.clear, camLen), want, rate, dt))
+      tmpCam.copy(tmpLook).addScaledVector(tmpDir, s.clear)
+    }
 
     if (s.introT < 1) {
       // Cú lướt từ góc 3/4 trên cao xuống sau lưng nhân vật
@@ -232,6 +289,8 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
     const since = (performance.now() - useCloseup.getState().kickAt) / 1000
     const amp = since < 0.25 ? (1 - since / 0.25) * 0.08 : 0
     camera.lookAt(s.lastLook.x + (Math.random() - 0.5) * amp, s.lastLook.y + (Math.random() - 0.5) * amp, s.lastLook.z)
+    // Cây nằm giữa máy quay và đầu nhân vật thì tan dần (chỉ khi máy quay đã bám sau lưng)
+    setFadeTarget(camera, s.introT >= 1 && !overview ? tmpLook : null)
 
     // Chỗ làm việc gần nhất cho nhãn [E]
     const n = stop || s.target ? null : nearestSpot(spotRegistry.all(), s.pos)
@@ -246,12 +305,14 @@ export function ThirdPerson({ heightmap, start, faceToward, intro, busy = false,
     if (e.delta > 6 || e.button !== 0 || blocked()) return
     e.stopPropagation()
     if (ground(e.point.x, e.point.z) < WALK.minGround) return
-    st.current.target = { x: e.point.x, z: e.point.z, spot: null }
+    st.current.target = { x: e.point.x, z: e.point.z, spot: null, speed: WALK.speed }
   }
 
   return (
     <>
-      <group onClick={onGround}>{children}</group>
+      <group ref={groundRef} onClick={guided ? undefined : onGround}>
+        {children}
+      </group>
       <Walker ref={body} speed={speed} />
       {near && !busy && (
         <Html position={[near.position[0], near.position[1] + 1.8, near.position[2]]} center zIndexRange={[25, 0]} portal={htmlLayer}>

@@ -3,6 +3,7 @@
 import { useGLTF } from '@react-three/drei'
 import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react'
 import * as THREE from 'three'
+import { markFadeable } from './materials/animeToon'
 import { applyPalette } from './palette'
 import { spawnUrl, type Spawn } from './spawn'
 
@@ -20,6 +21,9 @@ class SkipOnError extends Component<{ name: string; children: ReactNode }, { fai
   }
 }
 
+/** Cây, bụi, cỏ, hoa: tan dần khi chắn máy quay góc thứ ba (animeToon markFadeable), không làm máy quay giật */
+const FOLIAGE = /Cay|grass|flower|plant|bush|tree/i
+
 function InstancedGroup({ src, items }: { src: string; items: Spawn[] }) {
   const { scene } = useGLTF(spawnUrl(src))
   const meshes = useMemo(() => {
@@ -36,6 +40,7 @@ function InstancedGroup({ src, items }: { src: string; items: Spawn[] }) {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       const material = Array.isArray(mesh.material) ? mesh.material.map((m) => m.clone()) : mesh.material.clone()
+      if (FOLIAGE.test(src)) for (const m of Array.isArray(material) ? material : [material]) markFadeable(m)
       const inst = new THREE.InstancedMesh(mesh.geometry, material, items.length)
       if (src.startsWith('lib:')) applyPalette(inst)
       items.forEach((it, i) => {
