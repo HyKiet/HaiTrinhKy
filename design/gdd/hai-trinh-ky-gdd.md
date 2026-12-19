@@ -2,7 +2,8 @@
 https://docs.google.com/document/d/1vlQpxdS6R6hMRhXQtIT3lxrFAxH_4zaD2Mz0OzeGMnU
 Chép ngày 07/12/2026 (lần 3, thêm mục 13 và các chỗ sửa sử liệu ngày 03/12), revision AHj4eMTlPNe9cN2kPFOdwI7tJTUW...
 Lần 4 ngày 08/12/2026: thêm mục 14 (đề xuất camera hai tầng và nhân vật 3D), revision AIABs5_Q2lO2aZViHk2P...
-Lần 5 ngày 17/12/2026: thêm mục 15 (nâng cấp 3D, nhân vật người chơi, sửa mốc 1490), revision AIABs58Bh_DqqfC2Ik2a... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
+Lần 5 ngày 17/12/2026: thêm mục 15 (nâng cấp 3D, nhân vật người chơi, sửa mốc 1490), revision AIABs58Bh_DqqfC2Ik2a...
+Lần 6 ngày 19/12/2026: thêm mục 16 (chặng 1A lái ghe góc sau, chỉnh sửa sau buổi chơi thử 1B), revision AIABs58GpM5W_9xj4vBL... Giữ nguyên câu chữ gốc, kể cả lỗi gõ
 và đoạn lặp (ví dụ chú thích nghị định 1933/1938 ở 2A, danh sách 5 mốc pháp lý ở 4B): sửa trên Google Docs trước,
 không sửa ở đây. Ảnh concept mục 12 nằm trên Google Docs, chưa chép vào repo. -->
 
@@ -605,3 +606,28 @@ Nhóm và artist thống nhất các hướng dưới đây ngày 17/12/2026. M�
 - Làm hoàn chỉnh một cảnh mẫu là đảo 1B: Cai thuyền, Chánh đội trưởng, nhân vật người chơi tạm, di chuyển có dẫn đường, nâng chất cảnh vật và mặt nước.
 - Nhóm và artist xem cảnh mẫu rồi mới làm 2B, 3B, 4D.
 - Chốt phiên bản game trước buổi thực nghiệm, không thay đổi game trong lúc thu số liệu.
+
+## 16. Chặng 1A lái ghe góc sau và các chỉnh sửa sau buổi chơi thử (đã chốt, 19/12/2026)
+
+Sau khi chơi thử cảnh mẫu 1B, nhóm chốt các thay đổi dưới đây ngày 19/12/2026. Mục này bổ sung và điều chỉnh mục 14 và 15. Các mục 1–11 giữ nguyên cho tới khi nhóm duyệt.
+
+### Chặng 1A: lái ghe góc sau (thay phần 1A ở tầng 1 của mục 14)
+
+- Chặng 1A không còn nhìn sa bàn góc 3/4. Người chơi ra biển cỡ thật như ở 1B, máy quay đặt sau lái ghe bầu, người chơi tự cầm lái.
+- Phím A và D bẻ lái né rạn. Phím S thả dây dò quả chì để đo độ sâu. Ghe chạy với tốc độ cố định.
+- Phao hoặc vệt nước báo luồng đi. Vào luồng cạn thì ghe cọ san hô và lùi lại, không mất gì.
+- Hết mỗi chặng, máy quay nâng lên cho thấy đường đã đi rồi hạ lại sau lái. Có 3 chặng, tổng 2,5 phút.
+- Phần ghép mảnh bản đồ 2D và 2 trang nhật ký hàng hải phương Tây giữ nguyên dạng bảng 2D.
+- Chặng 1C và 4B vẫn giữ góc 3/4.
+
+### Cùng đợt
+
+- Còn 3 nhân vật để chọn, 2 nam 1 nữ, chỉ cho vai năm 2026.
+- Ở 1B, người chơi đi tự do bằng W A S D hoặc bấm xuống đất (thay cách đi có dẫn đường ở mục 15, chốt ngày 18/12). Mũi tên 3D chỉ xuống đánh dấu việc cần làm.
+- La bàn đồng làm hoàn toàn bằng 3D: đặt 3 mảnh đồng vào 3 khe, bánh răng quay, la bàn chìm xuống, mặt bàn tách ra và sa bàn dâng lên.
+- Bảng gỗ 3D nhỏ, cắm cố định trên sa bàn, chỉ ghi tên hai quần đảo. Tên các đảo nhỏ hiện khi phóng to.
+- Miếu, bia và ghe làm chi tiết, có texture, mang dáng Việt Nam. Cây, đất và cỏ giữ low-poly. TODO(su): cần duyệt cách thể hiện miếu, bia và ghe năm 1836.
+
+### Mục sẽ sửa nếu duyệt
+
+- Mục 4 Chương 1 (cột hoạt động A), mục 6 (thêm phím A, D, S), mục 14 (bỏ 1A khỏi tầng 1).
