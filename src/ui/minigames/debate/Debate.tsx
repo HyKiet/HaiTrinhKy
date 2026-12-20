@@ -4,6 +4,8 @@
 // Component chỉ hiển thị và báo kết quả qua callback; log và EXP ở chapters/.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { useGame } from '../../../state/gameStore'
+import { Portrait } from '../../dialogue/Portrait'
 import type { DebateOption, DebateRound } from '../../../contracts/debate'
 import type { HintLevel } from '../../../systems/assist'
 import { sfx } from '../../../systems/sfx'
@@ -33,7 +35,10 @@ function RoundTimer({ seconds, onExpire }: { seconds: number; onExpire: () => vo
     return () => clearInterval(t)
   }, [])
   return (
-    <span className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 10 ? 'bg-trien text-giay' : 'bg-black/40 text-[#f3ead6]'}`} aria-live="polite">
+    <span
+      className={`rounded-full px-3 py-1 font-semibold tabular-nums ${left <= 10 ? 'bg-trien text-giay' : 'bg-black/40 text-[#f3ead6]'}`}
+      aria-live="polite"
+    >
       ⏱ {left}s
     </span>
   )
@@ -76,6 +81,7 @@ export function Debate({
   onRoundWon,
   onFinish,
 }: DebateProps) {
+  const forum = useGame((s) => s.currentActivity === 'ch4.forum')
   const [round, setRound] = useState(0)
   const [wrong, setWrong] = useState<string[]>([])
   const [why, setWhy] = useState<{ text: string; id: number } | null>(null)
@@ -84,6 +90,7 @@ export function Debate({
   const r = rounds[round]
 
   const timeout = () => {
+    sfx('bad')
     onTimeout(round)
     setWhy({ text: 'Hết giờ. Đọc lại luận điệu và chọn thẻ có căn cứ phù hợp.', id: Date.now() })
     setTurn((t) => t + 1)
@@ -121,7 +128,7 @@ export function Debate({
 
   const n = r.options.length
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between pt-36 pb-4">
+    <div data-forum={forum} className="debate-board absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto pb-4">
       {/* Bên phản biện */}
       <div className="pointer-events-auto mx-auto w-[min(94vw,46rem)]">
         <div className="mb-2 flex items-center justify-between text-[#f3ead6]">
@@ -134,10 +141,15 @@ export function Debate({
           key={round}
           initial={{ opacity: 0, y: -12, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          className="relative rounded-2xl bg-[#1f2229]/92 p-5 text-[#f3f1ec] shadow-2xl"
+          className="debate-claim relative"
         >
-          <span className="block text-xs tracking-widest text-[#f3f1ec]/50 uppercase">{speaker}</span>
-          <span className="mt-1 block font-serif text-2xl leading-snug">"{r.claim}"</span>
+          {forum && (
+            <div className="float-right ml-4">
+              <Portrait speaker="phanBien" size="sm" expr={won ? 'flustered' : 'calm'} flip />
+            </div>
+          )}
+          <span className="font-serif italic text-[#f4cb92]">{speaker}</span>
+          <span className="mt-1 block font-serif text-xl leading-snug">"{r.claim}"</span>
           <span className="absolute -bottom-2 left-10 h-4 w-4 rotate-45 bg-[#1f2229]/92" />
           <AnimatePresence>
             {won && (
@@ -145,7 +157,7 @@ export function Debate({
                 initial={{ scale: 2.6, opacity: 0, rotate: -24 }}
                 animate={{ scale: 1, opacity: 1, rotate: -10 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 15, delay: 0.25 }}
-                className="absolute top-3 right-4 rounded-md border-[4px] border-trien bg-[#f3ead6] px-3 py-0.5 font-serif text-xl font-bold tracking-widest text-trien"
+                className="ui-seal absolute -top-7 right-2 bg-giay"
               >
                 BÁC BỎ
               </motion.span>
@@ -163,11 +175,16 @@ export function Debate({
               initial={{ y: 220, scale: 1.25, rotate: 4, opacity: 0.6 }}
               animate={{ y: 0, scale: 1, rotate: -1.5, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 380, damping: 18 }}
-              className="paper paper-grain w-full rounded-xl border-2 border-[#2f7a4b] p-4 text-muc shadow-2xl"
+              className="paper paper-grain w-full border-2 border-[#166250] p-4 text-muc"
             >
-              <span className="text-xs font-semibold tracking-wide text-[#2f7a4b] uppercase">✓ {won.tag ?? BASIS_LABEL[won.basis]}</span>
+              <span className="text-base font-semibold tracking-wide text-[#166250] uppercase">✓ {won.tag ?? BASIS_LABEL[won.basis]}</span>
               <p className="mt-1 leading-snug">{won.text}</p>
-              {r.reply && <p className="mt-2 border-t border-muc/15 pt-2 font-serif italic">{r.reply}</p>}
+              {r.reply && (
+                <div className="mt-2 flex items-center gap-4 border-t border-muc/15 pt-2 font-serif italic">
+                  {forum && <Portrait speaker="khaoSatVien" size="sm" expr="proud" />}
+                  <p>{r.reply}</p>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -198,22 +215,24 @@ export function Debate({
           {r.options.map((o, i) => {
             const isWrong = wrong.includes(o.id)
             const glow = (revealAnswer || hintLevel === 2) && (o.correct || o.weak)
-            const tilt = (i - (n - 1) / 2) * 5
+            const tilt = (i - (n - 1) / 2) * 1.5
             return (
               <motion.button
                 key={`${round}-${o.id}`}
                 initial={{ y: 160, rotate: 0, opacity: 0 }}
-                animate={isWrong ? { y: 30, rotate: tilt, opacity: 0.45, x: [0, -10, 10, -6, 0] } : { y: Math.abs(tilt) * 1.6, rotate: tilt, opacity: 1 }}
-                whileHover={isWrong ? undefined : { y: -18, rotate: 0, scale: 1.04 }}
+                animate={
+                  isWrong ? { y: 0, rotate: 0, opacity: 1, x: [0, -10, 10, -6, 0] } : { y: Math.abs(tilt) * 1.6, rotate: tilt, opacity: 1 }
+                }
+                whileHover={isWrong ? undefined : { y: -6, rotate: 0, scale: 1.01 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.05 }}
                 onClick={() => pick(o)}
                 disabled={isWrong}
-                className={`paper paper-grain holo w-[min(30vw,15rem)] rounded-xl border-2 p-4 text-left text-muc shadow-2xl ${
+                className={`paper paper-grain holo w-[min(30vw,18rem)] border-2 p-3 text-left text-muc shadow-2xl ${
                   glow ? 'border-[#ffd36b] ring-4 ring-[#ffd36b]/60' : 'border-[#8a6a3e]/40'
                 }`}
               >
                 <span className="text-xs font-semibold tracking-wide text-trien uppercase">{o.tag ?? BASIS_LABEL[o.basis]}</span>
-                <span className="mt-1 block text-[15px] leading-snug">{o.text}</span>
+                <span className="mt-1 block text-base leading-snug">{o.text}</span>
                 {isWrong && <span className="mt-2 block text-sm font-semibold text-trien">✗ Chưa bác được</span>}
               </motion.button>
             )

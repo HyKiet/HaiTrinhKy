@@ -101,7 +101,7 @@ function Slot({
       {filled ? (
         <>
           <span className="font-serif font-semibold">{filled.label}</span>
-          <span className="text-xs text-[#2f7a4b]">✓ {slot.label !== '?' ? slot.label : 'đúng chỗ'}</span>
+          <span className="text-xs text-[#155537]">✓ {slot.label !== '?' ? slot.label : 'đúng chỗ'}</span>
         </>
       ) : (
         <span className="font-serif text-sm font-semibold">{slot.label}</span>
@@ -135,16 +135,27 @@ function Backdrop({ kind, children }: { kind: SlotBackdrop; children: ReactNode 
     )
   if (kind === 'old-map' || kind === 'map-1838')
     return (
-      <div className="paper paper-grain relative mx-auto aspect-[16/10] w-[min(90vw,44rem)] overflow-hidden rounded-lg border-[6px] border-[#8a6a3e] bg-[#ead9b2] shadow-2xl">
+      <div className="paper paper-grain slot-map relative mx-auto aspect-[16/10] w-[min(90vw,44rem)] overflow-hidden rounded-lg border-[6px] border-[#8a6a3e] bg-[#ead9b2] shadow-2xl">
         <svg viewBox="0 0 160 100" className="absolute inset-0 h-full w-full" aria-hidden>
           <path
-            d={kind === 'old-map' ? 'M0 0 L28 0 C26 18 32 30 26 44 C20 58 30 70 24 100 L0 100 Z' : 'M0 0 L40 0 C34 16 44 26 38 40 C30 54 46 66 42 80 C36 92 30 96 22 100 L0 100 Z'}
+            d={
+              kind === 'old-map'
+                ? 'M0 0 L28 0 C26 18 32 30 26 44 C20 58 30 70 24 100 L0 100 Z'
+                : 'M0 0 L40 0 C34 16 44 26 38 40 C30 54 46 66 42 80 C36 92 30 96 22 100 L0 100 Z'
+            }
             fill="#c9b07e"
             stroke="#6b4a2e"
             strokeWidth="0.8"
           />
           {Array.from({ length: 9 }, (_, i) => (
-            <path key={i} d={`M${60 + (i % 3) * 30} ${15 + Math.floor(i / 3) * 30} q4 -3 8 0 q4 3 8 0`} stroke="#6b4a2e" strokeOpacity="0.35" strokeWidth="0.6" fill="none" />
+            <path
+              key={i}
+              d={`M${60 + (i % 3) * 30} ${15 + Math.floor(i / 3) * 30} q4 -3 8 0 q4 3 8 0`}
+              stroke="#6b4a2e"
+              strokeOpacity="0.35"
+              strokeWidth="0.6"
+              fill="none"
+            />
           ))}
           {kind === 'map-1838' && <rect x="2" y="2" width="156" height="96" fill="none" stroke="#b23a2b" strokeWidth="0.8" />}
           {kind === 'old-map' && <circle cx="36" cy="44" r="2.4" fill="#c9b07e" stroke="#6b4a2e" strokeWidth="0.6" />}
@@ -153,11 +164,17 @@ function Backdrop({ kind, children }: { kind: SlotBackdrop; children: ReactNode 
             <path d="M0 -9 L2 0 L0 9 L-2 0 Z" fill="#b23a2b" fillOpacity="0.6" />
           </g>
         </svg>
-        <p className="absolute top-2 right-3 font-serif text-sm text-[#6b4a2e]">{kind === 'map-1838' ? 'Đại Nam Nhất Thống Toàn Đồ' : 'Hải đồ chép tay'}</p>
+        <p className="absolute top-2 right-3 font-serif text-sm text-[#6b4a2e]">
+          {kind === 'map-1838' ? 'Đại Nam Nhất Thống Toàn Đồ' : 'Hải đồ chép tay'}
+        </p>
         {children}
       </div>
     )
-  return <div className="paper paper-grain mx-auto flex w-[min(92vw,52rem)] flex-wrap items-stretch justify-center gap-3 rounded-xl p-4 shadow-2xl">{children}</div>
+  return (
+    <div className="paper paper-grain mx-auto flex w-[min(92vw,52rem)] flex-wrap items-stretch justify-center gap-3 rounded-xl p-4 shadow-2xl">
+      {children}
+    </div>
+  )
 }
 
 export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, failText, route, failSpeaker }: SlotMatchProps) {
@@ -197,7 +214,7 @@ export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, fai
 
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
-      <div className="flex flex-col items-center gap-4">
+      <div className="slot-board flex flex-col items-center gap-3">
         <Backdrop kind={set.backdrop}>
           {route && routeTo && (
             <RouteLine key={routeTo.id} from={route.from} to={{ x: routeTo.slot.x!, y: routeTo.slot.y! }} ok={routeTo.ok} />
@@ -233,7 +250,7 @@ export function SlotMatch({ set, onCorrect, onWrong, onDone, reveal = false, fai
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: [0, -6, 6, 0] }}
               exit={{ opacity: 0 }}
-              className="paper flex max-w-xl items-start gap-3 rounded-lg border-l-4 border-trien px-4 py-2 text-muc"
+              className="paper flex max-w-3xl items-start gap-3 rounded-lg border-l-4 border-trien px-4 py-2 text-muc"
               role="alert"
             >
               {failSpeaker && <Portrait speaker={failSpeaker} expr="worried" size="sm" />}

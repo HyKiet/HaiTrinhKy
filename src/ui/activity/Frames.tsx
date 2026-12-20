@@ -5,10 +5,11 @@
 // Cả hai hiện lời dẫn (ActivityDef.line) qua chân dung NPC của màn (ui/dialogue, ADR-0002) và hải âu gợi ý /
 // Auto-resolve (GDD 5). Màn đã dẫn truyện bằng khung thoại (content/narration.ts) thì lời dẫn nằm ở khung thoại, bảng
 // chỉ còn thao tác; bảng trượt xuống nhường chỗ khi nhân vật đang nói.
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { ActivityDef } from '../../contracts/activity'
 import type { SpeakerId } from '../../contracts/dialogue'
+import { BOX_ITEMS } from '../../content/ch2'
 import { isNarrated } from '../../content/narration'
 import { sceneDef, sceneOfActivity } from '../../content/scenes'
 import { dialogueOpen, useDialogue } from '../../state/dialogueStore'
@@ -51,10 +52,23 @@ export function DeskFrame({
   resetKey?: unknown
 }) {
   const { level, canAssist } = useAssist(def, { paused, resetKey })
+  const illustrations =
+    def.id === 'ch2.archiveBox'
+      ? ['hop', ...BOX_ITEMS.map((item) => item.id)]
+      : def.id === 'ch3.conveyor' || def.id === 'ch3.records'
+        ? ['kinh-lup']
+        : []
   return (
     <ArchiveDesk>
-      <div className="mx-auto w-full max-w-5xl px-5 pb-10">
-        <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="paper paper-grain mb-5 rounded-xl px-5 py-3 shadow-lg">
+      <div data-activity={def.id} className="desk-content mx-auto w-full max-w-6xl px-5 pb-10">
+        <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="desk-heading paper mb-3 px-5 py-2">
+          {illustrations.length > 0 && (
+            <div className="desk-art" aria-hidden>
+              {illustrations.map((id) => (
+                <img alt="" loading="lazy" key={id} src={`${import.meta.env.BASE_URL}ui/hoat-dong/${id}.webp`} width="42" height="42" />
+              ))}
+            </div>
+          )}
           <Kicker def={def} />
           {!isNarrated(def.id) && <OpeningLine def={def} large />}
         </motion.header>
@@ -95,9 +109,10 @@ export function SheetFrame({
         initial={right ? { opacity: 0, x: 40 } : { opacity: 0, y: 30 }}
         animate={talking ? (right ? { opacity: 0, x: 60 } : { opacity: 0, y: 60 }) : { opacity: 1, x: 0, y: 0 }}
         aria-hidden={talking}
-        className={`paper paper-grain absolute z-20 overflow-y-auto rounded-2xl p-4 text-muc shadow-2xl ${
+        inert={talking}
+        className={`activity-sheet paper paper-grain absolute z-20 overflow-y-auto rounded-2xl p-4 text-muc shadow-2xl ${
           right
-            ? 'top-20 right-4 max-h-[calc(100vh-6rem)] w-[min(94vw,26rem)]'
+            ? 'top-[6.5rem] right-4 max-h-[calc(100vh-7.5rem)] w-[min(94vw,26rem)]'
             : `bottom-3 left-1/2 max-h-[46vh] -translate-x-1/2 ${wide ? 'w-[min(96vw,58rem)]' : 'w-[min(94vw,40rem)]'}`
         } ${talking ? 'pointer-events-none' : ''}`}
       >
@@ -112,13 +127,14 @@ export function SheetFrame({
 
 /** Thông báo sai: hậu quả + giải thích (GDD 5), rung nhẹ. Có `speaker` thì kèm chân dung NPC đang lo lắng (GDD 3 (4)). */
 export function FailNote({ text, id, speaker }: { text: string | null; id?: number | string; speaker?: SpeakerId }) {
+  const reduce = useReducedMotion()
   if (!text) return null
   return (
     <motion.div
       key={id}
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1, x: [0, -6, 6, 0] }}
-      className="mt-2 flex items-start gap-3 rounded-lg border-l-4 border-trien bg-trien/10 px-3 py-2 text-[15px]"
+      animate={{ opacity: 1, x: reduce ? 0 : [0, -6, 6, 0] }}
+      className="activity-error mt-2 flex items-start gap-3 border-l-4 border-trien px-3 py-2 text-base"
       role="alert"
     >
       {speaker && <Portrait speaker={speaker} expr="worried" size="sm" />}
@@ -133,7 +149,10 @@ export function Meter({ value, label, tone = 'trien' }: { value: number; label: 
     <div className="flex items-center gap-2 text-sm">
       <span className="w-28 shrink-0 text-muc/70">{label}</span>
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muc/15">
-        <motion.div className={`h-full ${tone === 'trien' ? 'bg-trien' : 'bg-[#2fa3a8]'}`} animate={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+        <motion.div
+          className={`h-full ${tone === 'trien' ? 'bg-trien' : 'bg-[#2fa3a8]'}`}
+          animate={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
+        />
       </div>
     </div>
   )
