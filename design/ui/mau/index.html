@@ -4,7 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Hải Trình Ký · Ba bản phác giao diện 2D</title>
-    <link rel="stylesheet" href="./mau.css" />
+    <link rel="stylesheet" href="./chung.css" />
+    <link id="phong-cach" rel="stylesheet" href="./an-tuong/mau.css" />
+    <script>
+      // Giữ nguyên trang và nội dung khi đối chiếu bằng phím 1 hoặc 2.
+      function chonBan(ban) {
+        const cu = ban === '1'
+        document.getElementById('phong-cach').href = cu ? './mau.css' : './an-tuong/mau.css'
+        document.title = 'Hải Trình Ký · ' + (cu ? 'Bản 1' : 'Bản 2 · Tranh ấn tượng')
+      }
+      chonBan(new URLSearchParams(location.search).get('ban'))
+      window.addEventListener('keydown', (event) => {
+        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || !['1', '2'].includes(event.key)) return
+        chonBan(event.key)
+      })
+    </script>
   </head>
   <body>
     <!-- Đề xuất để duyệt bố cục. Chữ và biểu tượng nằm trên lớp riêng. -->
@@ -80,7 +94,7 @@
               <svg aria-hidden="true"><use href="#kim" /></svg>
             </div>
             <p class="phu">Sổ Hải Trình · thế kỷ XVII – 2026</p>
-            <h1>Hải Trình Ký</h1>
+            <h1>Hải Trình <span>Ký</span></h1>
             <p class="mo-dau">Cuốn nhật ký của gia tộc bạn, bốn thế hệ, ba con số còn khóa trên bìa.</p>
             <div class="o-khoa"><span>?</span><span>?</span><span>?</span></div>
             <div class="menu">
@@ -226,9 +240,7 @@
       // Cuộn dọc xem lần lượt ba khung hình. Giữ cùng tỉ lệ khi đổi cửa sổ.
       function canKhung() {
         const heSo = Math.min(document.documentElement.clientWidth / 1280, window.innerHeight / 720)
-        document.querySelectorAll('.canh').forEach((canh) => {
-          canh.style.zoom = heSo
-        })
+        document.documentElement.style.setProperty('--ty-le', heSo)
       }
       window.addEventListener('resize', canKhung)
       canKhung()

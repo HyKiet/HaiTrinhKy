@@ -1,4 +1,6 @@
-# Nguồn ba bản phác · Hải Trình Ký
+# Nguồn ba bản phác đầu tiên · Hải Trình Ký
+
+Đây là bản 1 để đối chiếu với [bản 2 theo hướng tranh ấn tượng](an-tuong/nguon.md).
 
 Ngày 20/12/2026, tạo ba hình bằng công cụ tạo ảnh tích hợp của OpenAI (`image_gen`) từ các mô tả nguyên văn bên dưới. Các hình chỉ dùng để duyệt [hướng dẫn phong cách](../style-guide.md). Mỗi hình nền được thu về WebP 1024×576. Chữ, ký hiệu phím và biểu tượng giao diện do [HTML và SVG](index.html) cùng [CSS](mau.css) hiển thị.
 
@@ -8,7 +10,7 @@ Ngày 20/12/2026, tạo ba hình bằng công cụ tạo ảnh tích hợp của
 | 02 · Thoại và HUD | [Chân dung và cảnh minh họa](02-thoai-hud.webp) | [Lượt 1/2](xem/02-thoai-hud.webp) | Hình thực tập sinh năm 2026 theo vai `intern-b`. Các đảo giả định và vật trang trí trên kệ không dùng làm tư liệu. `TODO(su)` nếu định dùng lại hình thuyền trên kệ trong bối cảnh lịch sử. |
 | 03 · Sổ Hải Trình | [Trang đôi trống](03-so-hai-trinh.webp) | [Tiến độ sau Chương 1](xem/03-so-hai-trinh.webp) | Bìa vải, góc đồng và giấy minh họa cho vật dụng trong game. Các biểu tượng trên thẻ mang tính quy ước. |
 
-Khi chạy `npm run dev`, mở [bản phác trong trình duyệt](http://localhost:5173/design/ui/mau/) và cuộn dọc. Ba ảnh trong `xem/` là ảnh chụp Chrome ở 1280×720, thu nhỏ để xem nhanh. Không đưa bản chụp có chữ vào game. Danh mục tài nguyên của game sẽ được lập riêng ở bước 3 sau khi duyệt.
+Khi chạy `npm run dev`, mở [bản phác trong trình duyệt](http://localhost:5173/design/ui/mau/?ban=1) và cuộn dọc. Ba ảnh trong `xem/` là ảnh chụp Chrome ở 1280×720, thu nhỏ để xem nhanh. Không đưa bản chụp có chữ vào game. Danh mục tài nguyên của game sẽ được lập riêng ở bước 3 sau khi duyệt.
 
 ## 01 · Vào game
 

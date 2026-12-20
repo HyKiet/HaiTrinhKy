@@ -1,0 +1,657 @@
+@import '../../../../node_modules/@fontsource/lora/600-italic.css';
+
+/* Bản 2. Các mảng giấy, cạnh cọ và khung chân dung chỉ dùng trên trang duyệt. */
+:root {
+  --muc: #302c32;
+  --dem: #222733;
+  --nga: #fcf4e4;
+  --hoang-hon: #f4cb92;
+  --son: #94382b;
+  --bien: #244b52;
+  --chi: #79563e77;
+  --giay: linear-gradient(100deg, #fffaf0df, #fbf5edeb), url(03-so-hai-trinh.webp) 25% 40% / 300% auto;
+  --co: polygon(
+    0.7% 6%,
+    5% 4%,
+    4% 2%,
+    38% 3%,
+    52% 0,
+    95% 2%,
+    98% 4%,
+    97% 6%,
+    100% 7%,
+    99% 18%,
+    99.5% 31%,
+    98% 70%,
+    99% 78%,
+    98.6% 93%,
+    95% 93%,
+    97% 96%,
+    70% 95%,
+    44% 99%,
+    8% 97%,
+    2% 100%,
+    3% 96%,
+    0 95%,
+    1% 86%,
+    0.4% 78%,
+    1.2% 48%,
+    0.2% 31%,
+    1.3% 14%
+  );
+}
+svg {
+  stroke-width: 1.6;
+}
+.chia,
+.o-khoa,
+.menu span,
+.bia footer div,
+.mo-so,
+.khoa-nho,
+.nhan,
+.lenh,
+.tieptuc,
+.trai h2,
+.ma-khoa,
+.trang,
+.huy-hieu,
+.the-muc,
+.the-muc span {
+  display: flex;
+  align-items: center;
+}
+.chia,
+.o-khoa,
+.menu span,
+.khoa-nho,
+.the-muc span {
+  justify-content: center;
+}
+
+/* Bìa. Tựa và lệnh nằm trên bóng tủ ở mép trái bức tranh. */
+.bia {
+  background-image:
+    linear-gradient(0deg, #191b26dc, #191b2666 10%, transparent 20%), linear-gradient(90deg, #171e29a6, #20243380 31%, transparent 47%),
+    url(01-vao-game.webp);
+  color: var(--nga);
+}
+.tua {
+  position: absolute;
+  top: 65px;
+  left: 25px;
+  width: 409px;
+  text-align: center;
+}
+.chia {
+  gap: 13px;
+  color: var(--hoang-hon);
+}
+.chia svg {
+  width: 51px;
+  height: 51px;
+}
+.chia::before,
+.chia::after {
+  content: '';
+  height: 2px;
+  width: 91px;
+  background: currentColor;
+  clip-path: polygon(0 60%, 100% 0, 100% 100%);
+}
+.chia::after {
+  transform: scaleX(-1);
+}
+.phu {
+  margin: 14px auto 0;
+  font: italic 600 18px/1.4 var(--tua);
+  letter-spacing: 0.6px;
+  color: var(--hoang-hon);
+}
+h1 {
+  font: 600 68px/1.3 var(--tua);
+  letter-spacing: -2.8px;
+  margin: 5px auto 0;
+  padding-bottom: 3px;
+  text-shadow: 0 2px 1px #101b2b;
+}
+h1 span {
+  font-style: italic;
+}
+h1::after {
+  content: '';
+  display: block;
+  height: 6px;
+  margin: 0 auto 10px;
+  width: 287px;
+  transform: rotate(-1deg);
+  background: #cd6645;
+  clip-path: polygon(0% 62%, 6% 28%, 68% 12%, 100% 54%, 93% 69%, 97% 88%, 62% 70%, 42% 100%, 49% 71%, 3% 94%, 6% 75%);
+}
+.mo-dau {
+  font-size: 17px;
+  line-height: 1.6;
+  width: 365px;
+  margin: auto;
+  text-wrap: balance;
+}
+.o-khoa {
+  margin: 19px auto 22px;
+  gap: 11px;
+}
+.o-khoa span {
+  color: var(--hoang-hon);
+  width: 44px;
+  height: 44px;
+  position: relative;
+  font: 600 21px/44px var(--tua);
+}
+.o-khoa span::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  transform: rotate(45deg);
+  border: 1px solid #e7c393b0;
+}
+.menu {
+  margin: auto;
+  width: 312px;
+}
+.menu span {
+  gap: 10px;
+  height: 47px;
+  font: 600 20px var(--tua);
+  text-shadow: 0 1px 3px var(--dem);
+}
+.menu span svg {
+  width: 21px;
+  height: 21px;
+  color: var(--hoang-hon);
+}
+.menu .chinh {
+  height: 56px;
+  color: var(--dem);
+  background: var(--giay);
+  clip-path: var(--co);
+  text-shadow: none;
+  font: 600 25px var(--tua);
+  position: relative;
+  margin-bottom: 7px;
+}
+.chinh svg {
+  position: absolute;
+  right: 33px;
+  stroke: var(--son);
+  stroke-width: 2;
+}
+.chinh::before {
+  content: '';
+  position: absolute;
+  left: 32px;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  background: var(--son);
+}
+.bia footer {
+  position: absolute;
+  left: 40px;
+  bottom: 20px;
+  color: var(--nga);
+  text-shadow: 0 1px 4px #091327;
+}
+.bia footer div {
+  gap: 9px;
+}
+.bia footer svg {
+  color: var(--hoang-hon);
+  width: 20px;
+}
+.bia footer i {
+  height: 15px;
+  border-left: 1px solid #fff7d889;
+  margin: 0 5px;
+}
+.bia footer p {
+  margin-top: 8px;
+}
+
+/* Phòng Lưu trữ. Giấy sáng cho lời nói, ánh vàng để nhận diện mục tiêu. */
+.thoai {
+  background-image: radial-gradient(ellipse, transparent 50%, #14152150), url(02-thoai-hud.webp);
+}
+.viec {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  padding: 14px 33px 16px 76px;
+  background: linear-gradient(90deg, #1b202bee, #202431ed 76%, #202431d1);
+  clip-path: polygon(0 0, 98.4% 1%, 99.5% 3%, 99% 11%, 100% 15%, 99.4% 29%, 99.7% 60%, 98.7% 94%, 99.4% 96%, 96.5% 99%, 0% 98%);
+  color: var(--nga);
+}
+.viec .dai {
+  position: absolute;
+  left: 21px;
+  top: 19px;
+}
+.dai svg {
+  width: 40px;
+  height: 40px;
+  color: var(--hoang-hon);
+}
+.viec p,
+.viec h2 span {
+  font:
+    400 16px 'Be Vietnam Pro',
+    sans-serif;
+}
+.viec h2 {
+  margin: 4px 0 8px;
+  font: 600 21px/1.25 var(--tua);
+}
+.viec strong {
+  color: #ffda9f;
+  font:
+    600 16px 'Be Vietnam Pro',
+    sans-serif;
+}
+.viec b {
+  margin-right: 4px;
+}
+.mo-so {
+  position: absolute;
+  right: 0;
+  top: 22px;
+  padding: 12px 26px 15px 21px;
+  gap: 13px;
+  background: var(--giay);
+  color: var(--dem);
+  font: 600 19px var(--tua);
+  clip-path: polygon(1% 3%, 50% 0, 100% 2%, 100% 100%, 8% 98%, 2% 100%, 0% 95%, 1% 73%, 0 14%);
+}
+.mo-so > svg {
+  width: 37px;
+  height: 37px;
+  color: var(--son);
+}
+.khoa-nho {
+  gap: 6px;
+  margin-top: 5px;
+}
+.khoa-nho span {
+  border-bottom: 1px solid var(--chi);
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+}
+.exp {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 5px;
+  font:
+    600 16px 'Be Vietnam Pro',
+    sans-serif;
+  color: var(--bien);
+  border-left: 1px solid var(--chi);
+  padding-left: 13px;
+}
+kbd {
+  font:
+    400 16px 'Be Vietnam Pro',
+    sans-serif;
+  border: 1px solid;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.loi {
+  position: absolute;
+  left: 264px;
+  bottom: 36px;
+  width: 850px;
+  padding: 23px 48px 17px 100px;
+  background: var(--giay);
+  border-radius: 30% 34% 30% 31% / 10% 11% 12% 10%;
+  border: 2px solid #473c3b;
+  box-shadow:
+    0 0 0 2px #f4e3c9,
+    0 5px 11px #1c141972;
+}
+.loi::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: -81px;
+  width: 150px;
+  height: 158px;
+  background: url(chan-dung.webp) 55% 50% / cover;
+  border-radius: 50%;
+  border: 3px solid #3a3030;
+  box-shadow:
+    0 0 0 2px var(--nga),
+    0 0 0 4px #3a3030,
+    0 6px 10px #1b12164d;
+}
+.loi::after {
+  content: '';
+  position: absolute;
+  top: -25px;
+  left: 139px;
+  width: 39px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 39 30'%3E%3Cpath d='M12 30 3 3 36 30' fill='%23fcf6eb' stroke='%23fcf6eb' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M11 27 3 3 32 26' fill='%23fcf6eb' stroke='%23473c3b' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.hoa-van {
+  display: none;
+}
+.nhan {
+  gap: 15px;
+  margin-bottom: 9px;
+}
+.nhan h2 {
+  color: var(--son);
+  font: italic 600 23px var(--tua);
+}
+.nhan span {
+  border-left: 1px solid var(--chi);
+  padding-left: 15px;
+  color: #635450;
+}
+.loi p {
+  font-size: 22px;
+  line-height: 1.52;
+}
+.lenh {
+  gap: 17px;
+  color: #574745;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.bo-qua {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gach {
+  height: 1px;
+  background: var(--chi);
+  flex: 1;
+}
+.tieptuc {
+  gap: 9px;
+  color: var(--nga);
+  background: var(--son);
+  clip-path: var(--co);
+  padding: 9px 21px;
+  font-weight: 600;
+}
+
+/* Sổ. Nét mực và ký họa chia sẻ bề mặt giấy với phần đọc. */
+.nhat-ky {
+  background-image: url(03-so-hai-trinh.webp);
+}
+.trai,
+.phai {
+  position: absolute;
+  top: 58px;
+  height: 595px;
+}
+.trai {
+  left: 105px;
+  width: 487px;
+}
+.trai h2 {
+  font: 600 36px/1.28 var(--tua);
+  gap: 12px;
+  color: var(--bien);
+}
+.trai h2 svg {
+  color: var(--son);
+  width: 43px;
+  height: 43px;
+}
+.trai h2::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--chi);
+  clip-path: polygon(0 15%, 100% 55%, 0 100%);
+}
+.ma-khoa {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.32fr;
+  align-items: stretch;
+  margin: 16px 0 21px;
+  border: solid var(--chi);
+  border-width: 1px 0;
+  padding: 10px 0;
+}
+.ma-khoa div {
+  text-align: center;
+}
+.ma-khoa div + div {
+  border-left: 1px solid var(--chi);
+}
+.ma-khoa b {
+  color: var(--son);
+  font: 600 27px/1.25 var(--tua);
+}
+.ma-khoa svg {
+  width: 22px;
+  height: 22px;
+  color: var(--son);
+}
+.ma-khoa .chua,
+.chua b,
+.chua svg {
+  color: #68503f;
+}
+.ma-khoa p {
+  margin: 3px auto 0;
+  max-width: 155px;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.trai h3 {
+  font: 600 24px/1.35 var(--tua);
+  color: var(--bien);
+  margin: 0 0 6px;
+}
+.trang {
+  justify-content: space-between;
+  min-height: 45px;
+  border-bottom: 1px solid #73584457;
+}
+.trang span {
+  font-variant-numeric: tabular-nums;
+  color: #634832;
+}
+.sang,
+.sang span {
+  color: var(--son);
+  border-bottom: 0;
+}
+.but-tich {
+  font: italic 600 18px/1.48 var(--tua);
+  padding: 1px 6px 1px 18px;
+  border-left: 3px solid var(--son);
+  margin-bottom: 9px;
+}
+.huy-hieu {
+  margin-top: 17px;
+  gap: 15px;
+}
+.huy-hieu div {
+  display: grid;
+  place-items: center;
+  color: var(--son);
+  border: 2px solid;
+  border-radius: 50%;
+  width: 57px;
+  height: 57px;
+}
+.huy-hieu div svg {
+  transform: rotate(-9deg);
+}
+.huy-hieu svg {
+  width: 47px;
+  height: 47px;
+}
+.huy-hieu b {
+  display: block;
+  font: 600 20px/1.5 var(--tua);
+  color: var(--bien);
+}
+.huy-hieu > svg {
+  margin-left: auto;
+  width: 150px;
+  color: #91603f;
+}
+.phai {
+  right: 92px;
+  width: 504px;
+  padding-right: 15px;
+}
+.the-muc {
+  gap: 23px;
+  height: 48px;
+  color: var(--bien);
+  border-bottom: 1px solid var(--chi);
+}
+.the-muc b {
+  font: 600 21px var(--tua);
+  color: var(--son);
+  padding: 10px 0;
+  border-bottom: 3px solid;
+}
+.the-muc span {
+  gap: 5px;
+  font-weight: 600;
+}
+.the-muc span:last-child {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--muc);
+}
+.luoi {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 202px 202px 94px;
+  gap: 13px 16px;
+}
+.the {
+  background: var(--giay);
+  position: relative;
+  padding: 10px 13px 9px;
+  box-shadow: 0 2px 4px #4d342b3d;
+  border: 1px solid #96715391;
+}
+.the:nth-child(1),
+.the:nth-child(4) {
+  transform: rotate(-0.75deg);
+}
+.the:nth-child(2),
+.the:nth-child(3) {
+  transform: rotate(0.65deg);
+}
+.the > div {
+  text-align: right;
+  color: #654732;
+  line-height: 26px;
+}
+.the b {
+  position: absolute;
+  top: 9px;
+  left: 13px;
+  font: 600 18px/27px var(--tua);
+  text-align: center;
+  width: 28px;
+  height: 28px;
+  color: var(--son);
+  border: 1px solid var(--son);
+  transform: rotate(-4deg);
+}
+.the > svg {
+  display: none;
+}
+.the:not(.khoa)::before {
+  content: '';
+  position: absolute;
+  width: 95px;
+  height: 95px;
+  left: calc(50% - 47px);
+  top: 33px;
+  background: url(bon-ky-hoa.webp) 0 0 / 200% 200%;
+  mix-blend-mode: multiply;
+}
+.the:nth-child(2)::before {
+  background-position: 100% 0;
+}
+.the:nth-child(3)::before {
+  background-position: 0 100%;
+}
+.the:nth-child(4)::before {
+  background-position: 100% 100%;
+}
+.the h4 {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 7px;
+  height: 64px;
+  align-content: center;
+  text-align: center;
+  text-wrap: balance;
+  font: 600 17px/1.24 var(--tua);
+}
+.khoa {
+  background:
+    linear-gradient(#293e46ed, #293e46ed),
+    url(03-so-hai-trinh.webp) 20% center/300%;
+  color: #ffedce;
+  display: grid;
+  place-items: center;
+}
+.khoa b {
+  border: 0;
+  color: inherit;
+}
+.khoa span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #f4d6a799;
+  width: 39px;
+  height: 39px;
+  transform: rotate(45deg);
+}
+.khoa span svg {
+  transform: rotate(-45deg);
+}
+.khoa > svg {
+  display: block;
+  position: absolute;
+  width: 64px;
+  right: 10px;
+  bottom: 8px;
+  opacity: 0.55;
+}
+.khoa > svg:last-child {
+  left: 10px;
+  right: auto;
+}
+.cuon {
+  position: absolute;
+  right: 0;
+  top: 65px;
+  width: 4px;
+  height: 522px;
+  background: #916e5244;
+}
+.cuon::before {
+  content: '';
+  display: block;
+  height: 33%;
+  background: var(--son);
+}

@@ -1,8 +1,4 @@
-@import '../../../node_modules/@fontsource/be-vietnam-pro/400.css';
-@import '../../../node_modules/@fontsource/be-vietnam-pro/600.css';
-@import '../../../node_modules/@fontsource/lora/600.css';
-
-/* Ba bản phác tĩnh 1280 × 720, không khởi chạy game hoặc ghi dữ liệu. */
+/* Bản phác đầu tiên, giữ để đối chiếu. */
 :root {
   --muc: #2b2620;
   --bien: #103e40;
@@ -10,58 +6,6 @@
   --do: #932d20;
   --nga: #fff4d9;
   --dong: #eec284;
-  --tua: 'Lora', Georgia, serif;
-}
-* {
-  box-sizing: border-box;
-  margin: 0;
-}
-html {
-  scroll-snap-type: y proximity;
-}
-body {
-  background: #10191a;
-  font:
-    16px 'Be Vietnam Pro',
-    sans-serif;
-  color: var(--muc);
-}
-.symbols {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-h1,
-h2,
-h3,
-h4,
-b,
-strong {
-  font-weight: 600;
-}
-.khung {
-  width: 100%;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  scroll-snap-align: start;
-}
-.canh {
-  position: relative;
-  width: 1280px;
-  height: 720px;
-  background-size: cover;
-  overflow: hidden;
 }
 .bia {
   color: var(--nga);
