@@ -1,12 +1,12 @@
 # Hướng dẫn phong cách 2D · Hải Trình Ký
 
-**Bản 2 · Ngày 20/12/2026 · Bước 2, chờ duyệt · GDD 4–7, 9, 14–16**
+**Bản 2 · Ngày 20/12/2026 · Đã duyệt và tích hợp · GDD 4–7, 9, 14–16**
 
 Người chơi nhìn qua vai cô thực tập sinh ra bến cá lúc chiều xuống. Khi nước dâng trên sa bàn, ánh nắng ngoài cửa sổ lại xuất hiện trong phòng, lần này phản chiếu trên mặt nước. Mở Sổ, người chơi gặp lại chiếc la bàn trên bàn qua một nét ký họa. Ba hình nối với nhau bằng ánh sáng và những đồ vật thân thuộc.
 
-Theo yêu cầu mới, bản phác lấy cảm hứng từ chất hội họa ấn tượng Bắc Âu mà [DON’T NOD giới thiệu cho Gerda: A Flame in Winter](https://dont-nod.com/en/games/gerda-a-flame-in-winter/). Áp dụng cách chia mảng sáng tối, nét cọ và chân dung nhỏ bên giấy thoại vào một câu chuyện ven biển Việt Nam. Đề xuất này thay hướng anime của **phần 2D** ở bản đầu. Cảnh 3D và dữ liệu trò chơi vẫn giữ nguyên.
+Theo yêu cầu mới, bản phác lấy cảm hứng từ chất hội họa ấn tượng Bắc Âu mà [DON’T NOD giới thiệu cho Gerda: A Flame in Winter](https://dont-nod.com/en/games/gerda-a-flame-in-winter/). Áp dụng cách chia mảng sáng tối, nét cọ và chân dung nhỏ bên giấy thoại vào một câu chuyện ven biển Việt Nam. Bản đã duyệt thay hướng anime của **phần 2D** ở bản đầu. Cảnh 3D và dữ liệu trò chơi vẫn giữ nguyên.
 
-[Mở bộ mẫu khi chạy Vite](http://localhost:5173/design/ui/mau/) · [Nguồn tranh và mô tả tạo ảnh](mau/an-tuong/nguon.md) · [Kiểm kê và danh sách hình cần duyệt](../../production/qa/ui-audit-2026-12-20.md)
+[Mở bộ mẫu khi chạy Vite](http://localhost:5173/design/ui/mau/) · [Nguồn tranh và mô tả tạo ảnh](mau/an-tuong/nguon.md) · [Kiểm kê trước khi thay đổi](../../production/qa/ui-audit-2026-12-20.md)
 
 Cuộn để xem ba màn. Nhấn **1** để xem [bản đầu](http://localhost:5173/design/ui/mau/?ban=1), **2** để trở về bản này ngay tại màn đang xem. Đây là phím của trang duyệt. Các mẫu tĩnh dựng ở 1280×720, cỡ chữ Vừa. Ảnh xem nhanh thu về 1024×576. [Chữ và biểu tượng](mau/index.html) nằm trên lớp riêng với [kiểu trình bày bản 2](mau/an-tuong/mau.css).
 
@@ -78,7 +78,7 @@ Theo GDD 7, thay màu nhấn theo cảnh trên dải vải, viền hoặc ánh h
 
 - Tối thiểu 16 px kể cả chú thích và phím. Giãn dòng thân bài 1,45–1,55. Chừa chỗ cho dấu tiếng Việt ở đầu dòng. Giữ các số, năm và nhịp đếm có độ rộng ổn định.
 - Gốc khoảng cách 4 px. Cách các nút 12–16 px, đệm bảng 20–32 px. Khung co giãn bằng chín phần, giữ nguyên góc và vân viền. Rộng hay hẹp đều giữ chữ ngoài đường khâu và họa tiết.
-- Mỗi lượt tối đa 40 từ. 72 lượt lồng tiếng hiện có dài nhất 39 từ. Với 18 thẻ có đoạn giải thích dài 62–76 từ, đề xuất chia theo câu thành các phần đọc liên tiếp trên cùng thẻ. Giữ toàn văn, thứ tự, nguồn và cách ghi thời gian đọc. Cần duyệt cách chia trước khi tích hợp.
+- Mỗi lượt tối đa 40 từ. 72 lượt lồng tiếng hiện có dài nhất 39 từ. Với 18 thẻ có đoạn giải thích dài 62–76 từ, chia theo câu thành các phần đọc liên tiếp trên cùng thẻ. Giữ toàn văn, thứ tự, nguồn và cách ghi thời gian đọc.
 
 ## Khung, nút và biểu tượng
 
@@ -93,7 +93,7 @@ Bảng lớn dùng giấy nền sáng, nét mực 1–2 px và bóng ngắn. Khu
 | Đã chọn | Dải son và dấu kiểm hoặc đường gạch dưới, giữ trạng thái sau khi rời chuột |
 | Khóa hoặc chưa dùng được | Màu giấy trầm, nét đứt, khóa đóng hoặc lý do bằng chữ. Bỏ hiệu ứng rê, giữ độ tương phản chữ |
 
-Biểu tượng đặt trong ô 24 hoặc 32 px, nét khoảng 2 px, đầu nét tròn. La bàn chỉ nhiệm vụ, Sổ mở bộ sưu tập, ổ khóa biểu thị tiến độ, hải âu gợi ý, bánh răng mở cài đặt. Dùng hình riêng cho các chức năng, ẩn nét trang trí khỏi trình đọc màn hình. Giữ nguyên chữ nút, `aria-label`, phím hiện hành và khả năng chơi bằng chuột. Không thêm tay cầm. Việc Tab hiện mở Sổ trên toàn màn hình cần được xem xét riêng trước khi thay đổi thứ tự tiêu điểm.
+Biểu tượng đặt trong ô 24 hoặc 32 px, nét khoảng 2 px, đầu nét tròn. La bàn chỉ nhiệm vụ, Sổ mở bộ sưu tập, ổ khóa biểu thị tiến độ, hải âu gợi ý, bánh răng mở cài đặt. Dùng hình riêng cho các chức năng, ẩn nét trang trí khỏi trình đọc màn hình. Giữ nguyên chữ nút, `aria-label`, phím hiện hành và khả năng chơi bằng chuột. Không thêm tay cầm. Tab chuyển tiêu điểm trên bìa và mở hoặc gấp Sổ khi đang chơi.
 
 ## Áp dụng xuyên sáu màn
 
@@ -106,6 +106,6 @@ Biểu tượng đặt trong ô 24 hoặc 32 px, nét khoảng 2 px, đầu nét
 
 ## Mốc duyệt và kiểm tra
 
-Cần duyệt cách dùng tranh ven biển ở bìa, chân dung nhỏ cùng khung thoại sát đáy và bốn ký họa trên phiếu. Đề xuất chia lượt đọc cho thẻ dài vẫn cần duyệt trước khi tích hợp. [Các khác biệt với GDD](../../production/qa/ui-audit-2026-12-20.md#các-điểm-lệch-cần-nhóm-quyết-định-riêng) được giữ riêng cho nhóm xử lý.
+Bản 2 đã được duyệt. Trong game có 18 ký họa cho các thẻ và 23 chân dung, cùng hình Sổ ở lượt kể chuyện. Xem [bảng 62 ảnh, mô tả tạo tranh và ghi chú sử liệu](../../public/ui/manifest.md). [Các khác biệt với GDD](../../production/qa/ui-audit-2026-12-20.md#các-điểm-lệch-cần-nhóm-quyết-định-riêng) được giữ riêng cho nhóm xử lý.
 
-Bản phác đã được kiểm tra trong Chrome. Ở khung thiết kế 1280×720, cỡ chữ nhỏ nhất 16 px và các hộp nội dung không tràn. Đã thử chuyển qua lại giữa hai bản ở 1280×720, 1366×768, 1920×1080, 1024×768 và 720×900. Trang duyệt thu phóng cả khung để xem tranh. Cần kiểm tra riêng cách dàn chữ thật trong game sau khi tích hợp, đối chiếu [ảnh trước thay đổi](../../production/qa/evidence/giao-dien-2d-2026-12-20/README.md), thử ba cỡ chữ, nhấp chuột thật ở hai Trang Tưởng niệm, chạy lại các bài thử và đo 30 FPS ở mức Thấp trên Intel UHD.
+Bản phác đã được kiểm tra trong Chrome. Ở khung thiết kế 1280×720, cỡ chữ nhỏ nhất 16 px và các hộp nội dung không tràn. Đã thử chuyển qua lại giữa hai bản ở 1280×720, 1366×768, 1920×1080, 1024×768 và 720×900. Trang duyệt thu phóng cả khung để xem tranh. Xem [ảnh trong game trước và sau](../../production/qa/evidence/giao-dien-2d-2026-12-20/README.md) và [báo cáo kiểm tra](../../production/qa/ui-giao-dien-2d-2026-12-20.md).
