@@ -1,6 +1,6 @@
 // Trang nhật ký mở màn (GDD 3 "Sợi chỉ đỏ": Sổ Hải Trình ghi nét bút của 4 thế hệ; học từ Season, Valiant Hearts).
 // Chữ hiện dần như mực đang thấm vào giấy dó. Tên người viết ghi rõ là nhân vật hư cấu (GDD 2).
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { SceneId } from '../../contracts/ids'
 import { KEY_NUMBERS } from '../../content/progression'
 import { sceneDef } from '../../content/scenes'
@@ -8,6 +8,7 @@ import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
 
 export function DiaryPage({ scene }: { scene: SceneId }) {
+  const reduce = useReducedMotion()
   const def = sceneDef(scene)
   const numbers = useGame((s) => s.unlockedNumbers)
   const words = def.diary.text.split(' ')
@@ -27,7 +28,7 @@ export function DiaryPage({ scene }: { scene: SceneId }) {
         animate={{ rotateY: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 90, damping: 16 }}
         style={{ transformPerspective: 1200, transformOrigin: 'left center' }}
-        className="paper paper-grain relative w-full max-w-xl rounded-r-2xl rounded-l-md border-l-[10px] border-[#5a3b22] p-8 text-muc shadow-2xl"
+        className="journal-entry relative w-full max-w-2xl max-h-full overflow-y-auto text-muc"
         aria-label={`Sổ Hải Trình, ${def.page ? `trang ${def.page}` : def.title}`}
       >
         <header className="flex items-start justify-between gap-4">
@@ -51,14 +52,20 @@ export function DiaryPage({ scene }: { scene: SceneId }) {
         </header>
         <p className="mt-6 font-serif text-xl leading-relaxed italic">
           {words.map((w, i) => (
-            <motion.span key={i} initial={{ opacity: 0, filter: 'blur(3px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ delay: 0.5 + i * 0.07 }}>
+            <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduce ? 0 : 0.5 + i * 0.07 }}>
               {w}{' '}
             </motion.span>
           ))}
         </p>
         <p className="mt-4 text-sm text-muc/60">— {def.diary.writer}</p>
         <div className="mt-6 flex justify-end">
-          <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 + words.length * 0.07 }} onClick={close} className="stamp-btn">
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: reduce ? 0 : 0.8 + words.length * 0.07 }}
+            onClick={close}
+            className="stamp-btn"
+          >
             {scene === 'intro' ? 'Mở Sổ' : 'Lật trang'}
           </motion.button>
         </div>

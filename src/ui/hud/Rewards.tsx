@@ -29,9 +29,7 @@ export function Rewards() {
         const exp = s.exp - p.exp
         if (!exp && !cards.length) return
         // EXP của việc mở thẻ đi cùng thẻ đó trong cùng một lần cập nhật
-        const next: Reward[] = cards.length
-          ? cards.map((card, i) => ({ key: ++seq, card, exp: i === 0 ? exp : 0 }))
-          : [{ key: ++seq, exp }]
+        const next: Reward[] = cards.length ? cards.map((card, i) => ({ key: ++seq, card, exp: i === 0 ? exp : 0 })) : [{ key: ++seq, exp }]
         if (cards.length) sfx('card')
         setItems((xs) => [...xs, ...next].slice(-4))
         for (const r of next) setTimeout(() => setItems((xs) => xs.filter((x) => x.key !== r.key)), SHOW_MS)
@@ -40,7 +38,7 @@ export function Rewards() {
   )
 
   return (
-    <div className="pointer-events-none absolute top-36 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center gap-2" aria-live="polite">
+    <div className="reward-dock" aria-live="polite">
       <AnimatePresence>
         {items.map((r) =>
           r.card ? (
@@ -51,15 +49,10 @@ export function Rewards() {
               animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10 }}
               onClick={() => useSettings.getState().toggleNotebook(true)}
-              className="paper paper-grain holo pointer-events-auto flex items-center gap-3 rounded-xl border-2 border-[#8a6a3e] px-4 py-2 text-left text-muc shadow-xl"
+              className="paper pointer-events-auto"
             >
-              <span className="grid h-12 w-10 shrink-0 place-items-center rounded border-2 border-trien font-serif text-lg font-bold text-trien" aria-hidden>
-                {r.card}
-              </span>
-              <span>
-                <span className="block font-serif text-base font-semibold">✦ Mở Thẻ Di Sản {r.card}</span>
-                <span className="block text-base">{cardDef(r.card).title}</span>
-              </span>
+              <span className="font-serif font-semibold">✦ Mở Thẻ Di Sản {r.card}</span>
+              <span className="sr-only">{cardDef(r.card).title}</span>
               {r.exp > 0 && <span className="ml-2 font-semibold text-trien">+{r.exp} EXP</span>}
             </motion.button>
           ) : (
@@ -69,7 +62,7 @@ export function Rewards() {
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -14 }}
-              className="rounded-full bg-[#4a2615] px-4 py-1.5 font-serif text-lg font-semibold text-[#ffd36b] shadow-lg"
+              className="font-semibold"
             >
               +{r.exp} EXP
             </motion.p>

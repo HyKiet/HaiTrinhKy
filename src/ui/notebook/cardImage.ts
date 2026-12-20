@@ -5,10 +5,10 @@ import type { HeritageCard } from '../../content/cards'
 const W = 1080
 const H = 1350
 const PAD = 90
-const INK = '#2b2620'
-const RED = '#b23a2b'
-const PAPER = '#f3ead6'
-const FRAME = '#8a6a3e'
+const INK = '#302c32'
+const RED = '#94382b'
+const PAPER = '#fcf4e4'
+const FRAME = '#244b52'
 
 /** Ngắt dòng theo bề rộng khung, trả về các dòng */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
@@ -27,16 +27,18 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 /** Vẽ thẻ lên canvas (tách riêng để thử được trong trình duyệt) */
 export function drawCard(ctx: CanvasRenderingContext2D, c: HeritageCard) {
-  ctx.fillStyle = '#4a2615'
+  ctx.fillStyle = '#222733'
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = PAPER
   ctx.fillRect(30, 30, W - 60, H - 60)
   ctx.strokeStyle = FRAME
-  ctx.lineWidth = 8
+  ctx.lineWidth = 4
   ctx.strokeRect(54, 54, W - 108, H - 108)
 
+  ctx.fillStyle = RED
+  ctx.fillRect(PAD, PAD, 130, 6)
   ctx.textBaseline = 'top'
-  ctx.fillStyle = 'rgba(43,38,32,0.6)'
+  ctx.fillStyle = '#635450'
   ctx.font = '600 34px Lora, serif'
   ctx.fillText(`Thẻ Di Sản ${c.id} · ${c.years}`, PAD, PAD + 20)
 
@@ -74,7 +76,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, c: HeritageCard) {
 
   y += 30
   ctx.font = '400 30px "Be Vietnam Pro", sans-serif'
-  ctx.fillStyle = 'rgba(43,38,32,0.65)'
+  ctx.fillStyle = '#635450'
   for (const l of wrap(ctx, `Nguồn: ${c.source}`, W - PAD * 2)) {
     ctx.fillText(l, PAD, y)
     y += 44
@@ -83,7 +85,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, c: HeritageCard) {
   // Ảnh có thể được chia sẻ đi xa: thẻ chưa duyệt sử liệu thì ghi rõ trên ảnh, như trong game
   if (c.review === 'draft') {
     ctx.font = 'italic 400 28px "Be Vietnam Pro", sans-serif'
-    ctx.fillStyle = 'rgba(43,38,32,0.5)'
+    ctx.fillStyle = '#635450'
     ctx.fillText('Bản nháp, đang chờ duyệt sử liệu.', PAD, y + 10)
   }
 

@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { useCloseup } from '../../state/closeupStore'
 import { sfx } from '../../systems/sfx'
 
-
 /** ?cinematic: ẩn hướng dẫn (chụp ảnh, quay video giới thiệu). */
 const cinematic = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cinematic')
 
@@ -26,12 +25,22 @@ function NotePage() {
   }
   return (
     // Trang ghi chép nằm bên phải, không phủ tối: hiện vật vừa dựng vẫn thấy ở nửa trái màn hình (cảnh tự lệch máy quay)
-    <motion.div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-end p-4 pt-24 md:pr-8" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <motion.section className="paper pointer-events-auto w-full max-w-md rounded-xl p-6 text-muc shadow-2xl" initial={{ x: 40, rotate: 1 }} animate={{ x: 0, rotate: 0 }}>
+    <motion.div
+      className="pointer-events-none absolute inset-0 z-30 flex items-center justify-end p-4 pt-24 md:pr-8"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
+      <motion.section
+        className="paper pointer-events-auto max-h-full overflow-auto w-full max-w-md rounded-xl p-6 text-muc shadow-2xl"
+        initial={{ x: 40, rotate: 1 }}
+        animate={{ x: 0, rotate: 0 }}
+      >
         <p className="font-serif text-sm text-muc/60">Ghi chép tại chỗ{note.source ? ` · ${note.source}` : ''}</p>
         <h2 className="mt-1 font-serif text-2xl font-semibold">{note.title}</h2>
         <p className="mt-3 leading-relaxed">{note.text}</p>
-        {recordable && !owned && <p className="mt-4 rounded-md bg-trien/10 px-3 py-2 text-sm">Ghi hiện vật này vào Sổ Hải Trình để mở Thẻ Di Sản.</p>}
+        {recordable && !owned && (
+          <p className="mt-4 rounded-md bg-trien/10 px-3 py-2 text-sm">Ghi hiện vật này vào Sổ Hải Trình để mở Thẻ Di Sản.</p>
+        )}
         <div className="mt-5 flex justify-end gap-2">
           {recordable && !owned ? (
             <button onClick={record} className="stamp-btn">
@@ -57,7 +66,7 @@ function TaskList({ tasks }: { tasks: NonNullable<ReturnType<typeof useCloseup.g
   const next = tasks.find((t) => !t.done)
   const shown = open ? tasks : next ? [next] : []
   return (
-    <div className="paper absolute top-20 right-4 z-20 w-72 rounded-lg px-4 py-2.5 text-muc shadow-lg">
+    <div className="paper checklist absolute right-4 z-20 w-72 rounded-lg px-4 py-2.5 text-muc shadow-lg">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}

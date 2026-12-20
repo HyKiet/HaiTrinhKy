@@ -1,6 +1,8 @@
 // GDD 6: góc trên màn hình luôn ghim một dòng nhắc nhiệm vụ hiện tại; Sổ Hải Trình nằm ở góc phải.
 // Dòng nhắc lấy theo thứ tự: bước của cảnh cận cảnh → bước của hoạt động nhiều bước → dòng nhắc của hoạt động
 // (content/quests.ts) → mục tiêu của màn.
+import { Icon } from '../kit/Icon'
+import { memorialOf } from '../../content/memorials'
 import { ACTIVITY_QUEST, PICK_QUEST } from '../../content/quests'
 import { activityDef, sceneDef } from '../../content/scenes'
 import { useCloseup } from '../../state/closeupStore'
@@ -25,32 +27,30 @@ export function Hud() {
     step ||
     (act ? (ACTIVITY_QUEST[act.id] ?? act.title) : (picking && PICK_QUEST[scene]) || info.goal)
 
+  if (current && memorialOf(current)) return null
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-4 p-4">
-      <div className="paper paper-grain pointer-events-auto max-w-md rounded-lg px-4 py-3 shadow-lg">
-        <p className="font-serif text-sm text-muc/70">
+    <div className="voyage-hud pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between">
+      <div className="quest-strip">
+        <Icon name="kim" size={40} />
+        <p>
           {info.role} · {info.years}
         </p>
-        <h1 className="font-serif text-lg font-semibold text-muc">
+        <h1>
           {info.title}
           {act && (
-            <span className="font-normal text-muc/60">
+            <span>
               {' '}
               · {act.key}. {act.title}
             </span>
           )}
         </h1>
-        <p className="mt-1 flex gap-1.5 text-base font-semibold text-muc" aria-live="polite">
-          <span className="text-trien" aria-hidden>
-            ▸
-          </span>
+        <p aria-live="polite">
+          <span aria-hidden>◆ </span>
           {quest}
         </p>
       </div>
       <Rewards />
-      <div className="pointer-events-auto">
-        <NotebookWidget />
-      </div>
+      <NotebookWidget />
     </div>
   )
 }
