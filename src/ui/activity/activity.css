@@ -1,0 +1,246 @@
+.archive-desk {
+  background: var(--go);
+  padding-top: clamp(136px, 19vh, 180px);
+  scrollbar-color: var(--nang) var(--dem);
+}
+.memorial {
+  background: radial-gradient(ellipse at center, #293342, #0e1019 85%);
+}
+.memorial h2 {
+  color: var(--nang);
+}
+.memorial h2::after {
+  content: '';
+  display: block;
+  width: 80px;
+  height: 1px;
+  background: currentColor;
+  margin: 1.5rem auto 0;
+}
+.memorial button {
+  min-height: 44px;
+}
+.memorial button:hover {
+  background: #ffffff1c;
+}
+.desk-heading {
+  overflow: auto;
+  border-left: 5px solid var(--color-trien);
+  min-height: 44px;
+}
+.desk-heading p:first-of-type,
+.activity-sheet > p:first-child {
+  font-weight: 600;
+  color: var(--bien);
+}
+.desk-art {
+  float: right;
+  display: flex;
+  gap: 6px;
+  margin: -5px 0 -5px 12px;
+  pointer-events: none;
+}
+.desk-art img {
+  width: 36px;
+  height: 36px;
+  mix-blend-mode: multiply;
+}
+.activity-sheet {
+  border: 1px solid #b99970;
+  box-shadow: 0 3px 10px #141b2366;
+}
+/* Dành chỗ cho nút thử lại khi mắc cạn và cho đủ hai hàng mảnh ghép ở 2A, 4A. */
+.activity-sheet.bottom-3:has(.activity-error + button, .slot-board) {
+  max-height: min(71vh, calc(100vh - 9rem));
+}
+.activity-sheet.bottom-3 ~ .ui-hint,
+.slot-board ~ .ui-hint {
+  top: 6.5rem;
+  bottom: auto;
+}
+.activity-sheet > p:first-child {
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--chi);
+}
+.activity-error {
+  background: #fff0db;
+  color: #7c271d;
+  border-radius: 0.3rem;
+}
+.ui-hint {
+  border-left: 4px solid var(--bien);
+  max-width: min(23rem, 94vw);
+}
+.ui-hint img {
+  flex: none;
+}
+.archive-desk .paper h2,
+.archive-desk .paper h3 {
+  color: var(--bien);
+}
+.journal-entry {
+  border: 2.5rem solid transparent;
+  border-image: url('/ui/khung/bang.webp') 34 fill/2rem;
+  filter: drop-shadow(2px 6px 9px #10132070);
+}
+.journal-entry h2 {
+  color: var(--bien);
+}
+.journal-entry > header {
+  border-bottom: 1px solid var(--chi);
+  padding-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.card-detail {
+  border: 1.4rem solid transparent;
+  border-image: url('/ui/khung/the.webp') 40 fill/1.6rem;
+  padding: 0.55rem;
+}
+.card-detail .ui-seal {
+  flex: none;
+  max-width: 10rem;
+}
+.cinema > span {
+  padding: 0.35rem 0.6rem;
+  color: var(--nang);
+}
+.cinema > div:has(> p) {
+  padding-inline: clamp(1rem, 15vw, 14rem);
+  background: #101620e0;
+}
+.debate-board {
+  padding-top: clamp(140px, 20vh, 190px);
+  gap: 20px;
+  scrollbar-width: thin;
+}
+.debate-board[data-forum='false'] {
+  padding-top: max(174px, 10.2rem);
+}
+.debate-board > div {
+  flex: none;
+}
+.debate-claim {
+  background:
+    linear-gradient(#202433cc, #202433df),
+    url('/ui/vat-lieu/vai.webp') center/cover;
+  color: var(--color-giay);
+  border: 1px solid #b49872;
+  border-radius: 0.4rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 4px 14px #14223533;
+  min-height: 6.6rem;
+}
+.debate-board .paper:disabled {
+  border-color: var(--color-trien);
+  background: #efdbca;
+}
+.debate-board [aria-label='Thẻ trong tay'] {
+  padding-bottom: 1rem;
+}
+.debate-board [aria-label='Thẻ trong tay'] button {
+  overflow-wrap: anywhere;
+}
+.debate-board [role='alert'] {
+  color: #832f23;
+}
+/* Gợi ý xuất hiện khi hết giờ. Giữ nguyên vị trí các thẻ có thể bấm. */
+.debate-board ~ .ui-hint {
+  top: 6.5rem;
+  bottom: auto;
+  max-height: calc(54vh - 6.5rem);
+  width: 19vw;
+  padding: 0.8rem;
+  overflow-y: auto;
+}
+.debate-board ~ .ui-hint img {
+  width: 2rem;
+}
+.debate-board[data-forum='false']:has(~ .ui-hint) > :is(.argument, .response) {
+  width: min(56vw, 46rem);
+}
+.slot-board .slot-map {
+  width: min(90vw, 44rem, 85vh);
+  border-width: 4px;
+}
+.slot-board:has([role='alert']) .slot-map {
+  width: min(90vw, 44rem, 70vh);
+}
+.slot-board [role='alert'] {
+  color: #832f23;
+}
+.slot-board [aria-label='Các mảnh cần đặt'] button {
+  max-width: min(22vw, 15rem);
+  border-radius: 0.28rem;
+}
+.slot-board [aria-label='Các mảnh cần đặt'] button:hover {
+  box-shadow: 0 0 0 2px var(--nang);
+}
+[data-activity='ch2.archiveBox'] button.h-20 {
+  min-height: 5rem;
+  height: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  padding: 5px;
+}
+[data-activity='ch3.records'] .h-72 > div:nth-child(2) > span {
+  top: 3rem;
+}
+[data-activity='ch3.records'] .h-72 > div:nth-child(3) > span {
+  top: 5.5rem;
+}
+[data-activity='ch3.records'] .h-72 > div > span {
+  background: #fff3da;
+  padding: 0.2rem 0.45rem;
+}
+[aria-label='Thẻ Căn Cước Hải Trình'] {
+  outline: 1px solid #d6ad77;
+}
+.archive-desk :is(button, textarea):focus-visible {
+  outline-offset: 1px;
+}
+@media (max-width: 900px) {
+  .debate-board:has(~ .ui-hint) {
+    padding-bottom: 10rem;
+    scroll-padding-bottom: 10rem;
+  }
+  .debate-board[data-forum='false']:has(~ .ui-hint) > :is(.argument, .response) {
+    width: 94vw;
+  }
+  .debate-board ~ .ui-hint {
+    top: auto;
+    bottom: 0.5rem;
+    width: 94vw;
+    max-height: 9rem;
+  }
+  .debate-board [aria-label='Thẻ trong tay'] {
+    display: grid;
+    gap: 8px;
+  }
+  .debate-board [aria-label='Thẻ trong tay'] button {
+    width: 90vw;
+  }
+  .desk-art {
+    display: none;
+  }
+  .archive-desk {
+    padding-top: 11rem;
+  }
+  .slot-board [aria-label='Các mảnh cần đặt'] button {
+    max-width: 42vw;
+  }
+}
+@media (max-width: 660px) {
+  .journal-entry {
+    border-width: 1.25rem;
+  }
+  .cinema > span {
+    bottom: 0;
+  }
+  .card-detail > div:first-child {
+    flex-wrap: wrap;
+  }
+  .card-detail .card-art {
+    width: 64px;
+  }
+}

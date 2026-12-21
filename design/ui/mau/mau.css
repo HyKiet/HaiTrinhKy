@@ -1,0 +1,633 @@
+/* Bản phác đầu tiên, giữ để đối chiếu. */
+:root {
+  --muc: #2b2620;
+  --bien: #103e40;
+  --trien: #b23a2b;
+  --do: #932d20;
+  --nga: #fff4d9;
+  --dong: #eec284;
+}
+.bia {
+  color: var(--nga);
+  background-image:
+    linear-gradient(0deg, #041c20f2, #041c2099 10%, transparent 18%), linear-gradient(90deg, #041f23b3 0%, #041f2333 40%, transparent 58%),
+    url(01-vao-game.webp);
+}
+.tua {
+  position: absolute;
+  width: 506px;
+  top: 48px;
+  left: 36px;
+  text-align: center;
+}
+.chia,
+.o-khoa,
+.menu span,
+.bia footer div,
+.lenh,
+.nhan,
+.mo-so,
+.trai h2,
+.trai h3,
+.the-muc,
+.the-muc span,
+.trang,
+.huy-hieu,
+.the > div {
+  display: flex;
+  align-items: center;
+}
+.chia,
+.o-khoa {
+  justify-content: center;
+  gap: 14px;
+  color: var(--dong);
+}
+.chia::before,
+.chia::after,
+.o-khoa::before,
+.o-khoa::after {
+  content: '';
+  width: 112px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #eec284db);
+}
+.chia::after,
+.o-khoa::after {
+  transform: rotate(180deg);
+}
+.chia svg {
+  width: 53px;
+  height: 53px;
+}
+.phu {
+  margin-top: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2.4px;
+  font-weight: 600;
+  color: #f0cb8c;
+}
+h1 {
+  margin: 7px 0 11px;
+  font: 600 77px/1.23 var(--tua);
+  letter-spacing: -3px;
+  text-shadow:
+    0 4px #552d1c,
+    0 7px 12px #0008;
+}
+.mo-dau {
+  margin: auto;
+  width: 390px;
+  font: 600 20px/1.55 var(--tua);
+  text-wrap: balance;
+}
+.o-khoa {
+  margin: 25px auto 27px;
+  gap: 10px;
+}
+.o-khoa span {
+  border: 1px solid #d3a959;
+  outline: 1px solid #836338;
+  outline-offset: -4px;
+  width: 51px;
+  line-height: 39px;
+  font: 600 22px/39px var(--tua);
+  border-radius: 6px;
+  background: #0e3131;
+}
+.o-khoa::after,
+.o-khoa::before {
+  width: 81px;
+}
+.menu {
+  margin: auto;
+  display: grid;
+  gap: 13px;
+  width: 318px;
+}
+.menu span {
+  position: relative;
+  justify-content: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  height: 50px;
+  border: 1px solid #deb97b;
+  border-radius: 6px;
+  background: #0c3536f7;
+  box-shadow: 0 3px #001b1c;
+}
+.menu svg {
+  color: var(--dong);
+}
+.menu .chinh,
+.tieptuc {
+  color: #fff8e5;
+  background: var(--trien);
+  border: 2px solid #f3c784;
+  box-shadow:
+    0 4px #642618,
+    inset 0 0 0 3px #a13024,
+    inset 0 0 0 4px #e69c65;
+}
+.menu .chinh {
+  height: 62px;
+  font: 600 26px var(--tua);
+}
+.chinh svg {
+  position: absolute;
+  right: 24px;
+  width: 28px;
+  height: 28px;
+}
+.chinh::before {
+  content: '◆';
+  position: absolute;
+  left: 24px;
+  color: var(--dong);
+  font-size: 16px;
+}
+.bia footer {
+  position: absolute;
+  left: 48px;
+  bottom: 23px;
+  color: #f4e8d2;
+  text-shadow: 0 1px 2px #032022;
+}
+.bia footer div {
+  gap: 9px;
+}
+.bia footer svg {
+  color: #77e1d0;
+  width: 21px;
+}
+.bia footer i {
+  width: 1px;
+  height: 17px;
+  background: #e8c887a6;
+  margin: 0 6px;
+}
+.bia footer p {
+  margin-top: 9px;
+}
+
+.thoai {
+  background-image: url(02-thoai-hud.webp);
+}
+.giay {
+  position: absolute;
+  background: linear-gradient(115deg, #fff4da, #f3ead6 66%, #f5dfba);
+  border: 3px solid #563721;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px #e9be77,
+    inset 0 0 0 3px #ac723c,
+    0 5px #3b211c,
+    0 10px 16px #1d090638;
+}
+.viec {
+  left: 24px;
+  top: 22px;
+  padding: 16px 23px 17px 81px;
+}
+.viec p,
+.viec h2 span,
+.nhan span {
+  color: #664c39;
+  font-size: 16px;
+}
+.viec h2 {
+  font: 600 20px var(--tua);
+  margin: 3px 0 8px;
+}
+.viec h2 span {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-weight: 400;
+}
+.viec strong {
+  display: block;
+  color: var(--bien);
+  border-top: 1px solid #b99365;
+  padding-top: 8px;
+  font-size: 17px;
+}
+.viec b {
+  color: var(--trien);
+  margin-right: 4px;
+}
+.dai {
+  position: absolute;
+  top: -5px;
+  left: 16px;
+  width: 52px;
+  height: 87px;
+  background: var(--bien);
+  border-top: 4px solid var(--dong);
+  color: #ffdb94;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 83%, 0 100%);
+}
+.dai svg {
+  width: 42px;
+  height: 42px;
+  margin-top: 11px;
+}
+.mo-so {
+  position: absolute;
+  right: 24px;
+  top: 22px;
+  gap: 13px;
+  padding: 13px 18px;
+  color: var(--nga);
+  border: 2px solid #f4c47f;
+  border-radius: 8px;
+  background: #0c3939;
+  box-shadow:
+    0 3px 0 #41281b,
+    0 6px 12px #1117,
+    inset 0 0 0 3px #0c3939,
+    inset 0 0 0 4px #ac874f;
+  font: 600 19px var(--tua);
+}
+.mo-so > svg {
+  width: 42px;
+  height: 42px;
+  color: #f6cc82;
+  stroke-width: 1.5;
+}
+.khoa-nho {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+.khoa-nho span {
+  width: 31px;
+  border: 1px solid #c4ac7a;
+  text-align: center;
+  color: #ffe5a9;
+  font-size: 16px;
+  border-radius: 3px;
+}
+.exp {
+  display: grid;
+  gap: 6px;
+  border-left: 1px solid #be9c66;
+  padding-left: 15px;
+  color: #8af5db;
+  font: 600 16px 'Be Vietnam Pro';
+  text-align: center;
+}
+kbd {
+  color: var(--nga);
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 7px;
+  width: fit-content;
+  margin: auto;
+  font: 400 16px 'Be Vietnam Pro';
+}
+.loi {
+  left: 342px;
+  right: 35px;
+  bottom: 30px;
+  height: 182px;
+  padding: 48px 34px 20px;
+}
+.nhan {
+  position: absolute;
+  left: 26px;
+  top: -18px;
+  gap: 16px;
+}
+.nhan h2 {
+  font: 600 21px var(--tua);
+  background: var(--bien);
+  border: 2px solid #ebbc76;
+  border-radius: 6px;
+  color: var(--nga);
+  padding: 10px 22px;
+  box-shadow: 0 3px #58361d;
+}
+.nhan span {
+  margin-top: 32px;
+}
+.loi p {
+  position: relative;
+  font-size: 22px;
+  line-height: 1.5;
+}
+.hoa-van {
+  position: absolute;
+  bottom: 18px;
+  right: 26px;
+  color: #aa6d32;
+  opacity: 0.22;
+}
+.hoa-van svg {
+  display: block;
+  width: 235px;
+  height: 55px;
+}
+.hoa-van svg + svg {
+  margin: -41px 0 0 -74px;
+}
+.lenh {
+  position: absolute;
+  left: 34px;
+  right: 27px;
+  bottom: 19px;
+  gap: 20px;
+  color: #68422a;
+}
+.gach {
+  height: 1px;
+  background: linear-gradient(90deg, #ac763c99, #ac763c44);
+  flex: 1;
+}
+.bo-qua {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.tieptuc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 21px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.nhat-ky {
+  background-image: url(03-so-hai-trinh.webp);
+  color: #392a20;
+}
+.trai,
+.phai {
+  position: absolute;
+  top: 54px;
+  width: 472px;
+  height: 588px;
+}
+.trai {
+  left: 120px;
+}
+.phai {
+  width: 487px;
+  right: 104px;
+  padding-right: 15px;
+}
+.trai h2 {
+  gap: 12px;
+  font: 600 36px/1.25 var(--tua);
+  color: var(--bien);
+}
+.trai h2 svg {
+  color: #965028;
+  width: 44px;
+  height: 44px;
+}
+.trai h2::after,
+.trai h3::after {
+  content: '';
+  flex: 1;
+  background: #a4794e;
+  height: 1px;
+}
+.ma-khoa {
+  display: grid;
+  grid-template-columns: 0.92fr 1fr 1.24fr;
+  gap: 9px;
+  margin: 17px 0 19px;
+}
+.ma-khoa div {
+  background: #fff1cc91;
+  box-shadow:
+    inset 0 0 0 3px #ffedc8,
+    inset 0 0 0 4px #d1a66a;
+  text-align: center;
+  border-radius: 5px;
+  border: 1.5px solid #a25c26;
+  padding: 8px 6px;
+  min-height: 93px;
+}
+.ma-khoa svg {
+  width: 20px;
+  height: 20px;
+  margin: 0 2px;
+  color: var(--do);
+}
+.ma-khoa b {
+  font: 600 26px/1.3 var(--tua);
+  color: var(--do);
+}
+.ma-khoa p {
+  text-wrap: balance;
+  line-height: 1.33;
+  margin-top: 2px;
+}
+.ma-khoa .chua {
+  background: #ab835522;
+  border-style: dashed;
+  border-color: #786044;
+  box-shadow: none;
+}
+.chua b,
+.chua svg,
+.chua p {
+  color: #614d38;
+}
+.trai h3 {
+  gap: 10px;
+  font: 600 23px/1.35 var(--tua);
+  margin-bottom: 6px;
+}
+.trang {
+  justify-content: space-between;
+  min-height: 44px;
+  border-bottom: 1px solid #96613361;
+}
+.trang span {
+  color: #674a34;
+  font-variant-numeric: tabular-nums;
+}
+.sang b,
+.sang span {
+  color: var(--do);
+}
+.sang {
+  border-bottom: none;
+}
+.but-tich {
+  margin: 0 0 7px;
+  border-left: 3px solid #af4930;
+  padding: 3px 9px 4px 14px;
+  font: italic 600 17px/1.53 var(--tua);
+}
+.huy-hieu {
+  margin-top: 21px;
+  gap: 14px;
+}
+.huy-hieu div {
+  display: grid;
+  place-items: center;
+  width: 53px;
+  height: 53px;
+  border: 2px solid #a16128;
+  outline: 2px solid #ecc98a;
+  outline-offset: -4px;
+  border-radius: 50%;
+  color: #ffe1a3;
+  background: var(--bien);
+}
+.huy-hieu svg {
+  width: 40px;
+  height: 40px;
+}
+.huy-hieu p {
+  color: #664632;
+}
+.huy-hieu b {
+  display: block;
+  font: 600 20px/1.5 var(--tua);
+  color: var(--bien);
+}
+.huy-hieu > svg {
+  margin-left: auto;
+  color: #9a5c2b;
+  width: 154px;
+  opacity: 0.65;
+}
+.the-muc {
+  gap: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ad7744;
+}
+.the-muc b {
+  background: var(--do);
+  color: var(--nga);
+  font: 600 19px var(--tua);
+  padding: 12px 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px #642618;
+}
+.the-muc span {
+  gap: 6px;
+  color: #50351e;
+  font-weight: 600;
+}
+.the-muc span:last-child {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.luoi {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  grid-auto-rows: 159px;
+}
+.the {
+  position: relative;
+  text-align: center;
+  background: linear-gradient(178deg, #fff6de, #fcf0cb);
+  border: 1px solid #88582c;
+  border-radius: 6px;
+  box-shadow:
+    0 3px #a6764270,
+    inset 0 0 0 4px #fcf0cf,
+    inset 0 0 0 5px #bf995d;
+  padding: 11px;
+}
+.the > div {
+  height: 24px;
+  justify-content: center;
+  padding-left: 27px;
+  color: #764125;
+}
+.the b {
+  position: absolute;
+  left: 13px;
+  top: 0;
+  padding: 6px 0;
+  width: 30px;
+  height: 39px;
+  background: var(--trien);
+  color: white;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+}
+.the > svg {
+  color: var(--bien);
+  width: 34px;
+  height: 34px;
+  margin: 5px auto 1px;
+  stroke-width: 1.65;
+}
+.the h4 {
+  font: 600 17px/1.28 var(--tua);
+  text-wrap: balance;
+}
+.the.khoa {
+  border-color: #133937;
+  background: repeating-linear-gradient(135deg, #7bd6cc08 0 2px, transparent 2px 8px), #164747;
+  box-shadow:
+    0 3px #865d33,
+    inset 0 0 0 5px #164747,
+    inset 0 0 0 6px #cdad72;
+}
+.khoa span {
+  background: #133c3b;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  color: #ffdfa0;
+  border: 1px solid #d6b880;
+  transform: translate(-50%, -50%) rotate(45deg);
+  display: grid;
+  place-items: center;
+}
+.khoa span svg {
+  transform: rotate(-45deg);
+}
+.khoa b {
+  background: transparent;
+  color: #ffdfa0;
+  top: 8px;
+  left: 8px;
+}
+.khoa > svg {
+  position: absolute;
+  margin: 0;
+  width: 94px;
+  height: 30px;
+  bottom: 10px;
+  left: 10px;
+  color: #d1b581;
+  opacity: 0.74;
+}
+.khoa > svg:last-child {
+  right: 10px;
+  top: 10px;
+  left: auto;
+  transform: rotate(180deg);
+}
+.cuon {
+  position: absolute;
+  right: 0;
+  top: 78px;
+  bottom: 5px;
+  width: 4px;
+  border-radius: 2px;
+  background: #9763344d;
+}
+.cuon::before {
+  content: '';
+  display: block;
+  height: 33%;
+  width: 100%;
+  background: #8e5b34;
+  border-radius: inherit;
+}

@@ -10,7 +10,7 @@ export function MemorialPage({ def }: ActivityProps) {
   const finish = (skipped: boolean) => useGame.getState().finishOptional(def.id, m?.item ?? 'memorial-1974', skipped)
   return (
     <motion.div
-      className="absolute inset-0 z-30 flex items-center justify-center bg-[#0d0b09] p-6 text-giay"
+      className="memorial absolute inset-0 z-40 flex justify-center overflow-y-auto px-6 py-20 text-giay"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.5 }}
@@ -18,7 +18,7 @@ export function MemorialPage({ def }: ActivityProps) {
       <button onClick={() => finish(true)} className="absolute top-4 right-4 rounded-full border border-giay/40 px-4 py-1.5 text-sm">
         Bỏ qua
       </button>
-      <div className="max-w-xl text-center">
+      <div className="my-auto max-w-xl text-center">
         <p className="font-serif text-sm tracking-widest text-giay/60 uppercase">{m?.date}</p>
         <h2 className="mt-2 font-serif text-3xl">{m?.title ?? def.title}</h2>
         <p className="mt-6 text-lg leading-relaxed text-giay/85">{m?.text ?? def.does}</p>

@@ -8,10 +8,17 @@ export function SettingsPanel({ relaxed = true }: { relaxed?: boolean }) {
   const g = useGame()
   const st = useSettings()
   return (
-    <div className="grid gap-3 text-sm">
+    <div className="archive-settings grid gap-3">
       <label className="flex items-center justify-between gap-2">
         Nhạc
-        <input type="range" min={0} max={1} step={0.05} value={st.musicVolume} onChange={(e) => st.setMusicVolume(Number(e.target.value))} />
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={st.musicVolume}
+          onChange={(e) => st.setMusicVolume(Number(e.target.value))}
+        />
       </label>
       <label className="flex items-center justify-between gap-2">
         Hiệu ứng
@@ -39,7 +46,11 @@ export function SettingsPanel({ relaxed = true }: { relaxed?: boolean }) {
       </label>
       <label className="flex items-center justify-between gap-2">
         Đồ họa
-        <select value={st.quality} onChange={(e) => st.setQuality(e.target.value as Quality)} className="rounded border border-muc/30 bg-transparent px-1">
+        <select
+          value={st.quality}
+          onChange={(e) => st.setQuality(e.target.value as Quality)}
+          className="rounded border border-muc/30 bg-transparent px-1"
+        >
           <option value="low">Thấp (máy yếu)</option>
           <option value="medium">Vừa</option>
           <option value="high">Cao</option>
@@ -47,7 +58,11 @@ export function SettingsPanel({ relaxed = true }: { relaxed?: boolean }) {
       </label>
       <label className="flex items-center justify-between gap-2">
         Cỡ chữ
-        <select value={st.fontScale} onChange={(e) => st.setFontScale(Number(e.target.value) as FontScale)} className="rounded border border-muc/30 bg-transparent px-1">
+        <select
+          value={st.fontScale}
+          onChange={(e) => st.setFontScale(Number(e.target.value) as FontScale)}
+          className="rounded border border-muc/30 bg-transparent px-1"
+        >
           <option value={1}>Vừa</option>
           <option value={1.125}>Lớn</option>
           <option value={1.25}>Rất lớn</option>

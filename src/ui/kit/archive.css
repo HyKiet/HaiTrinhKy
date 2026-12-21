@@ -1,0 +1,409 @@
+/* GDD 6–7. Mọi biến mới đều giới hạn trong phần đã duyệt, ngoài cảnh la bàn. */
+[data-art] {
+  --color-muc: #291b15;
+  --color-trien: #91291b;
+  --color-giay: #fbefd6;
+  --bien: #164a4d;
+  --chi: #87442169;
+  --nang: #ffda9a;
+  --giay: linear-gradient(105deg, #fff4d870, #ecc59540), url('/ui/vat-lieu/giay-do.webp') center/360px;
+  --son: linear-gradient(#922719bf, #741f13cf), url('/ui/vat-lieu/son.webp') center/240px;
+  --rag: polygon(
+    0 7%,
+    1% 4%,
+    2% 6%,
+    4% 1%,
+    8% 3%,
+    27% 1%,
+    51% 4%,
+    78% 0,
+    91% 4%,
+    98% 1%,
+    100% 6%,
+    99% 28%,
+    100% 60%,
+    99.5% 93%,
+    98% 98%,
+    74% 96%,
+    51% 100%,
+    24% 97%,
+    1% 99%,
+    0 94%,
+    0.5% 55%
+  );
+  --frame: inset 0 0 0 1px #562e17, inset 0 0 0 6px #f7dfbb, inset 0 0 0 7px #923122bf, inset 0 0 30px #8d52283b, 0 6px 16px #0e080766;
+  --table: url('/ui/boi-canh/ban-doc.webp');
+}
+[data-art='ch1'] {
+  --table: url('/ui/boi-canh/khoang-tau.webp');
+}
+[data-art='ch2'] {
+  --table: url('/ui/boi-canh/tram-bao.webp');
+}
+[data-art='ch4'] {
+  --table: url('/ui/boi-canh/dien-dan.webp');
+}
+[data-art='outro'] {
+  --table: url('/ui/boi-canh/binh-minh.webp');
+}
+[data-art] .ui-portrait.portrait-bust {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: contain;
+  background: transparent;
+  object-position: bottom;
+}
+[data-art] .paper {
+  border-radius: 3px;
+}
+[data-art] .paper-grain {
+  box-shadow:
+    inset 0 0 0 1px #793b228c,
+    inset 0 0 22px #a3592133,
+    0 5px 10px #10070552;
+}
+[data-art] .stamp-btn:enabled:before {
+  background: var(--son);
+  clip-path: var(--rag);
+  outline: 1px solid #ebb777aa;
+  outline-offset: -4px;
+}
+[data-art] .stamp-btn {
+  font-family: var(--font-serif);
+  letter-spacing: 0.015em;
+}
+[data-art] :where(.paper, .folio) button:not(.stamp-btn, .holo, .ui-seal):enabled:hover {
+  text-decoration: underline;
+  text-decoration-color: #952c1b88;
+  text-underline-offset: 0.23em;
+}
+[data-art] .paper button.rounded-full:not(.stamp-btn) {
+  border-radius: 2px;
+}
+[data-art] :is(.activity-sheet, .task-picker, .chapter-seal, .journey-end, .title-panel, .profile-sheet, .checklist, .ui-hint) {
+  box-shadow: var(--frame);
+  border: none;
+}
+[data-art] .activity-sheet {
+  padding: 1.2rem 1.55rem 1.4rem;
+}
+[data-art] .activity-sheet > p:first-child,
+.task-picker h2 {
+  color: #762717;
+  text-align: center;
+}
+[data-art] .activity-sheet > p:first-child:before,
+.task-picker h2:before {
+  content: '◆';
+  margin-right: 0.55rem;
+  color: #ab5031;
+}
+[data-art] .activity-error {
+  box-shadow: inset 0 0 0 1px #ab5d4455;
+  background: #fff3d9;
+}
+[data-art] .checklist {
+  padding: 1rem 1.25rem;
+}
+[data-art] .checklist > button {
+  color: #70311e;
+}
+[data-art] .checklist li {
+  border-top: 1px dotted var(--chi);
+  padding: 0.35rem 0;
+}
+[data-art] .ui-hint {
+  padding: 1.1rem;
+}
+[data-art] .ui-hint img {
+  mix-blend-mode: multiply;
+}
+[data-art] .slot-board .slot-map {
+  outline: 1px solid #a55632;
+  outline-offset: -9px;
+}
+[data-art] .slot-board [aria-label='Các mảnh cần đặt'] button {
+  border-radius: 2px;
+  border-color: #8b461f;
+  box-shadow:
+    inset 0 0 14px #ad602733,
+    0 4px 7px #2d120a52;
+}
+[data-art] .slot-board [aria-label='Các mảnh cần đặt'] button:is(:focus-visible, :hover, [aria-pressed='true']) {
+  border-color: #71210f;
+  box-shadow: 0 0 0 3px #f9b64d;
+}
+[data-art] .slot-board button.rounded-xl {
+  border-radius: 2px;
+}
+[data-art] .slot-board [role='alert'] {
+  border-top: 1px solid #9d5137;
+}
+[data-art] [data-panel='outro.timeline'] input {
+  accent-color: #9b331d;
+}
+[data-art] .task-picker button {
+  background: #fff8e9a6;
+  box-shadow: 0 2px 3px #491b1138;
+  border-radius: 2px;
+}
+[data-art] .task-picker button:hover {
+  background: #fff5d6;
+}
+[data-art] :is(.chapter-seal, .journey-end) {
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  padding: 1.8rem;
+  scrollbar-width: thin;
+}
+[data-art] .chapter-seal h2,
+[data-art] .journey-end h2 {
+  color: #782615;
+  border-bottom: 1px solid var(--chi);
+  padding-bottom: 0.7rem;
+}
+[data-art] .cinema > div:has(> p) {
+  background: linear-gradient(90deg, transparent, #0a0c10de 15% 85%, transparent);
+  color: #fff0d1;
+  border-block: 1px solid #e0ba772e;
+}
+[data-art] .memorial {
+  background: radial-gradient(ellipse at 50% 95%, #354457, #101824 55%, #070a10);
+}
+[data-art] .memorial h2 {
+  color: #f5dfb7;
+  letter-spacing: 0.03em;
+}
+[data-art] .memorial h2:after {
+  width: 10rem;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+}
+[data-art] .memorial button {
+  border: 1px solid #e8d2ad55;
+  padding-inline: 1rem;
+}
+[data-art] .title-room {
+  background-image:
+    linear-gradient(0deg, #110d0aec, transparent 22%), linear-gradient(90deg, #09080bd9, #100b08b8 30%, transparent 54%),
+    url('/ui/vao-game/phong-luu-tru.webp');
+}
+.title-menu h1 {
+  color: #ffe3ab;
+  letter-spacing: -0.055em;
+  text-shadow:
+    0 4px 0 #7a2c19,
+    0 6px 15px #130c09;
+}
+.title-menu .title-keys span:before {
+  box-shadow:
+    inset 0 0 0 3px #241405,
+    inset 0 0 0 4px #a17751;
+  background: #2918124a;
+  z-index: -1;
+}
+.title-menu .title-keys span {
+  isolation: isolate;
+}
+[data-art] .title-actions .stamp-btn {
+  color: #482011;
+}
+[data-art] .title-actions .stamp-btn:enabled:before {
+  background: var(--giay);
+  outline: 1px solid #8b2817;
+  outline-offset: -6px;
+}
+.title-panel h2,
+.profile-sheet h2 {
+  color: #7b2416;
+}
+.profile-sheet [role='radio'] {
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px #9a6c42,
+    inset 0 0 16px #bc733e3d;
+}
+.profile-sheet [role='radio'][aria-checked='true'] {
+  outline: 2px solid #9d2a1d;
+  background: #d3a36459;
+}
+.profile-sheet [role='radio']:focus-visible {
+  outline: 3px solid var(--bien);
+}
+.profile-sheet [role='radio'] .portrait-bust {
+  width: 100%;
+  height: clamp(6rem, 21vh, 11rem);
+  border-bottom: 1px solid var(--chi);
+}
+.archive-settings label {
+  color: #402718;
+}
+.archive-settings select,
+.title-panel input {
+  border: 1px solid #8a562d;
+  border-radius: 2px;
+  background-color: #fffbef;
+}
+.journal-backdrop {
+  background:
+    linear-gradient(#0a0b0d5c, #0b0a0cae),
+    var(--table) center/cover;
+}
+[data-art] .journal-entry {
+  filter: drop-shadow(0 9px 12px #0c080790);
+}
+[data-art] .journal-entry h2 {
+  font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  color: #722414;
+}
+[data-art] .journal-entry header {
+  border-bottom: 3px double #9b5139;
+}
+[data-art] .journal-entry > p:first-of-type:first-letter {
+  color: var(--color-trien);
+  font-size: 1.7em;
+  line-height: 1;
+}
+[data-art] .folio-left h2,
+[data-art] .folio-left h3 {
+  color: #632916;
+}
+[data-art] .folio-keys {
+  border-block: 3px double #8a492d99;
+  background: #fcf2d648;
+}
+[data-art] .folio-keys .found b {
+  border-bottom: 2px solid currentColor;
+}
+[data-art] .folio-card {
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 4px #f7e5be,
+    inset 0 0 0 5px #a94e33,
+    inset 0 0 23px #ab622c3a,
+    0 4px 6px #45261863;
+}
+[data-art] .folio-card.locked {
+  box-shadow:
+    inset 0 0 0 4px #2e2924,
+    inset 0 0 0 5px #cfb78f,
+    0 3px 5px #1c110f68;
+}
+[data-art] .folio-card:not(.locked):is(:hover, :focus-visible) {
+  outline: 2px solid #8a240e;
+  rotate: 0deg;
+}
+[data-art] .folio-tabs [aria-selected='true'] {
+  background: var(--son);
+  color: #ffedd0;
+  clip-path: var(--rag);
+  padding: 0 0.6rem;
+  font-size: 1.1rem;
+  border: none;
+}
+[data-art] .card-detail h4 {
+  color: #72241e;
+}
+[data-art] .card-pages {
+  border-block: 3px double var(--chi);
+}
+@media (max-width: 820px) {
+  [data-art] .activity-sheet {
+    padding: 1rem 1.1rem;
+  }
+  [data-art] .profile-sheet {
+    padding: 1rem;
+  }
+  .profile-sheet [role='radio'] .portrait-bust {
+    height: 16vw;
+  }
+}
+/* Các bảng riêng trong cảnh cận, gồm hướng dẫn, phiếu ghi tại chỗ và thước nhịp. */
+[data-art] :is(.paper.top-36, .paper.bottom-4, .paper.overflow-auto.max-w-md, .paper.w-full.max-w-2xl) {
+  box-shadow: var(--frame);
+}
+[data-task='ch1.markers'] .paper.max-w-2xl > .border-4 {
+  background:
+    linear-gradient(94deg, #ffe9b5bc, #f4cf8aaf),
+    url('/ui/vat-lieu/go.webp') center/cover;
+  border: 3px double #694326;
+  box-shadow: inset 0 0 20px #49291666;
+}
+[data-task='ch1.markers'] .paper.bottom-4 .h-6,
+[data-panel] .h-6:has(> .absolute.inset-y-0) {
+  outline: 2px solid #875c39;
+  border-radius: 3px;
+  box-shadow: inset 1px 2px 4px #44220b4a;
+}
+[data-panel='ch2.storm'] details {
+  border: 1px solid #82532988;
+  border-radius: 2px;
+}
+[data-panel='ch2.storm'] details summary {
+  font-family: var(--font-serif);
+  color: #713112;
+}
+[data-panel='ch2.storm'] button.font-mono,
+[data-panel='ch4.greenIsland'] button.h-24 {
+  border-radius: 3px;
+  box-shadow: 0 2px 0 #522c1b88;
+}
+[data-panel='ch4.greenIsland'] .aspect-square {
+  outline: 2px solid #6c492a;
+  box-shadow:
+    0 0 0 5px #ddbc80,
+    0 6px 20px #32251066;
+}
+[data-task='ch2.archiveBox'] div:has(> .debate-board) {
+  background:
+    linear-gradient(#090910bb, #120c08bf),
+    var(--table) center/cover;
+}
+[data-task='ch2.archiveBox'] .debate-board .response .paper {
+  box-shadow: var(--frame);
+  padding: 1.25rem;
+}
+[data-task='ch2.archiveBox'] .desk-content button.h-20:not(:empty) {
+  background: var(--giay);
+  border: 1px solid #8a5426;
+}
+[data-art]:has(.checklist) .reward-dock {
+  top: 5.6rem;
+  right: auto;
+  left: 1vw;
+  align-items: start;
+}
+[data-art]:has(.checklist) .reward-dock > :not(:last-child) {
+  display: none;
+}
+[data-art]:has(.checklist) .checklist {
+  top: max(6.5rem, 16vh);
+}
+[data-art='outro'] .archive-desk .desk-content .desk-heading {
+  background: var(--giay);
+  clip-path: none;
+  box-shadow: var(--frame);
+  padding: 0.9rem 1.5rem 0.6rem;
+  max-width: 46rem;
+}
+[data-art='outro'] .desk-content .desk-heading p:first-of-type {
+  color: #743126;
+}
+[data-art='outro'] .archive-desk > .paper {
+  box-shadow: var(--frame);
+}
+[data-art='outro'] .archive-desk > .max-w-xl.text-center {
+  background: #140f0ae3;
+  border: 1px solid #ad8262;
+  padding: 1.5rem;
+  box-shadow: 0 6px 19px #23150280;
+}
+[data-art='outro'] .archive-desk > .max-w-xl.text-center .paper {
+  box-shadow: var(--frame);
+}
+[data-art='outro'] .archive-desk > .max-w-xl.text-center h3 {
+  color: #ffe3b8;
+}
+[data-art='outro'] .archive-desk > .max-w-xl.text-center button {
+  min-height: 44px;
+}

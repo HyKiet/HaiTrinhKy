@@ -1,0 +1,320 @@
+/* Giữ phần nhiệm vụ ở phía trên, ngoài vùng thao tác. */
+[data-art] .voyage-hud {
+  display: grid;
+  grid-template-columns: 24% 52% 24%;
+  gap: 0;
+  align-items: start;
+  padding-top: clamp(8px, 1.6vh, 22px);
+  background: linear-gradient(#090a10dc, #0c0b0e80 55%, transparent);
+  padding-bottom: 1.4rem;
+}
+.voyage-title {
+  text-align: center;
+  color: #ffdfab;
+  font: 600 clamp(1rem, 1.4vw, 1.35rem)/1.35 var(--font-serif);
+  text-shadow: 1px 2px 4px #000;
+}
+.voyage-title strong {
+  display: block;
+  font: 700 clamp(1.28rem, 2.3vw, 2.45rem)/1.35 var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.voyage-title span:before,
+.voyage-title span:after {
+  display: inline-block;
+  content: '';
+  background: currentColor;
+  width: 2vw;
+  height: 1px;
+  vertical-align: middle;
+  margin-inline: 0.54rem;
+}
+.quest-label {
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  padding: 0.65rem 1.2rem 0.85rem;
+  filter: drop-shadow(0 3px 4px #0008);
+  color: var(--color-muc);
+  font-weight: 600;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.quest-label:before,
+.field-page:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.quest-label:before {
+  background: var(--giay);
+  clip-path: var(--rag);
+  outline: 1.5px solid #a35336;
+  outline-offset: -6px;
+  box-shadow: inset 0 0 20px #85400955;
+}
+.quest-label h1 {
+  font: 600 1rem/1.3 var(--font-serif);
+  color: #802c1a;
+  margin-bottom: 2px;
+}
+.quest-label p {
+  font-size: clamp(1rem, 1.42vw, 1.4rem);
+  letter-spacing: -0.018em;
+}
+[data-art] .book-chip {
+  justify-self: end;
+  color: #ffdfb7;
+  background: linear-gradient(110deg, #411c17ef, #231513f2), url('/ui/vat-lieu/vai.webp');
+  clip-path: var(--rag);
+  margin-right: 1vw;
+  outline: 1px solid #ce9f6e;
+  outline-offset: -5px;
+  font-size: 1rem;
+  padding: 0.65rem 1.1rem;
+  gap: 0.75rem;
+}
+[data-art] .book-chip svg,
+[data-art] .book-exp {
+  color: #ffe7b8;
+}
+[data-art] .book-exp {
+  border-color: #dfaf7f8c;
+  padding-left: 0.7rem;
+}
+[data-art] .book-digits span {
+  border-color: #dfaf7f8c;
+}
+[data-art] .book-chip:is(:hover, :focus-visible) {
+  background: #743326;
+  outline: 2px solid #ffe5ac;
+}
+[data-art] .reward-dock {
+  left: auto;
+  right: 1vw;
+  top: 5.4rem;
+  width: min(23vw, 20rem);
+  align-items: end;
+}
+[data-art] .reward-dock > * {
+  box-shadow: 0 3px 7px #140d0990;
+}
+[data-art] .reward-dock .paper {
+  border-left: 5px solid var(--color-trien);
+}
+/* Tách tên và chân dung khỏi vùng cuộn của câu thoại. */
+[data-art] .speech {
+  --bust: clamp(145px, 16vw, 235px);
+  width: min(77vw, 72rem);
+  bottom: clamp(10px, 2.8vh, 34px);
+  left: 50%;
+  border: 0;
+  padding: 1.65rem 2rem 0.6rem max(1.7rem, calc(var(--bust) - 2.1rem));
+  background: none;
+  isolation: isolate;
+  filter: drop-shadow(1px 5px 7px #0b090c99);
+}
+[data-art] .speech:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.6rem solid transparent;
+  border-image: url('/ui/khung/bang.webp') 33 fill/1.6rem;
+  z-index: -1;
+  pointer-events: none;
+}
+[data-art] .speech-right {
+  padding-inline: 2rem max(1.7rem, calc(var(--bust) - 2.1rem));
+}
+[data-art] .speech-portrait {
+  left: -3.1rem;
+  top: auto;
+  bottom: 0.6rem;
+  translate: none;
+}
+[data-art] .speech-right .speech-portrait {
+  left: auto;
+  right: -3.1rem;
+  translate: none;
+}
+[data-art] .speech-portrait .ui-portrait {
+  width: var(--bust);
+  height: auto;
+  max-height: 36vh;
+  object-fit: contain;
+  object-position: center bottom;
+}
+[data-art] .speech-portrait .ui-portrait:not(.portrait-bust) {
+  width: calc(var(--bust) * 0.72);
+  margin-left: 2rem;
+}
+[data-art] .speech-speaker {
+  margin-bottom: 0.35rem;
+}
+[data-art] .speech-speaker strong {
+  position: absolute;
+  top: -1.13rem;
+  padding: 0.48rem 1.55rem;
+  clip-path: var(--rag);
+  background: var(--son);
+  color: #ffe7bc;
+  font: 600 1.2rem/1.25 var(--font-serif);
+  text-align: center;
+}
+[data-art] .speech-right strong {
+  right: calc(var(--bust) - 2.1rem);
+}
+[data-art] .speech-speaker span {
+  border: 0;
+  padding: 0;
+  color: #723726;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+[data-art] .speech-body > p + p {
+  font: 600 clamp(1.06rem, 1.55vw, 1.45rem)/1.44 var(--font-serif);
+}
+[data-art] .speech-controls {
+  margin-top: 0.18rem;
+  gap: 0.8rem;
+}
+[data-art] .speech-controls .stamp-btn {
+  font: 600 1rem var(--font-sans);
+  color: var(--color-trien);
+  padding: 0.42rem;
+}
+[data-art] .speech-controls .stamp-btn:before {
+  display: none;
+}
+[data-art] .speech-controls button {
+  color: #683c2b;
+}
+[data-art] .speech-controls button:hover {
+  color: var(--color-trien);
+  text-decoration-thickness: 2px;
+}
+[data-task='intro.flashlight'] .speech,
+[data-task='ch3.conveyor'] .speech,
+[data-task='ch3.records'] .speech {
+  width: min(68vw, 66rem);
+  left: 62%;
+}
+.field-page {
+  isolation: isolate;
+  position: relative;
+  font: 600 1rem/1.38 var(--font-serif);
+  color: var(--color-muc);
+  filter: drop-shadow(6px 8px 6px #130a0570);
+}
+.field-page:before {
+  background: url('/ui/so/trang-doi.webp') 97% 50%/205% 112%;
+  clip-path: polygon(0 1%, 92% 0, 100% 1%, 100% 97%, 95% 100%, 0 99%);
+}
+.field-page h2 {
+  font-size: clamp(1.22rem, 1.85vw, 2rem);
+  text-align: center;
+}
+.field-page h2:after {
+  content: '';
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #91291b, transparent);
+  margin: 0.7rem auto 0;
+}
+@media (max-width: 1150px) {
+  [data-art] .book-chip {
+    padding: 0.65rem 0.85rem;
+    gap: 0.48rem;
+  }
+  [data-art] .book-chip > svg {
+    display: none;
+  }
+  [data-art] .speech {
+    --bust: 14vw;
+  }
+  [data-art] .speech-portrait {
+    left: -2rem;
+  }
+  [data-art] .speech-right .speech-portrait {
+    right: -2rem;
+  }
+}
+@media (max-width: 940px) {
+  [data-art] .voyage-hud {
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    padding-inline: 0.4rem;
+  }
+  .voyage-title {
+    display: none;
+  }
+  .quest-label {
+    padding: 0.6rem 0.8rem;
+  }
+  [data-art] .book-chip {
+    padding: 0.6rem 0.8rem;
+  }
+  [data-art] .book-exp {
+    padding-left: 0.35rem;
+  }
+  [data-art] .reward-dock {
+    width: 42vw;
+  }
+  [data-art] .speech {
+    width: 92%;
+    left: 50%;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  [data-art] .speech {
+    width: 97%;
+    left: 50%;
+    padding: 1.6rem 1.35rem 0.6rem;
+  }
+  [data-art] .speech-portrait {
+    display: none;
+  }
+  [data-art] .speech-body {
+    max-height: 32vh;
+  }
+  [data-art] .speech .speech-speaker {
+    padding: 0;
+  }
+  [data-art] .speech-speaker strong {
+    right: auto;
+    left: 1.1rem;
+    font-size: 1rem;
+    padding: 0.42rem 0.9rem;
+  }
+  [data-art] .book-digits,
+  .quest-label h1 {
+    display: none;
+  }
+  [data-art] .book-chip {
+    display: block;
+    max-width: 8rem;
+    margin: 0;
+  }
+  [data-art] .book-exp {
+    padding: 0;
+    border: none;
+  }
+  [data-art] .book-exp kbd {
+    display: none;
+  }
+  .quest-label p {
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 941px) and (max-width: 1260px) {
+  [data-art] .book-chip {
+    font-size: 1rem;
+    gap: 0.35rem;
+  }
+  [data-art] .book-chip > svg {
+    display: none;
+  }
+}

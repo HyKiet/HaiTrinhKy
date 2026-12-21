@@ -1,9 +1,9 @@
-// Chân dung bán thân NPC 2D (GDD 7: nét mực tàu + màu nước nhẹ trên giấy dó; 2–3 biểu cảm mỗi nhân vật).
-// Có file của artist ở public/portraits/<id>-<biểu cảm>.webp thì dùng file đó; chưa có thì vẽ chân dung tạm bằng SVG:
-// mảng màu nước theo màu nhấn của nhân vật, nét mực, mũ/kính riêng từng người, chân mày và miệng đổi theo biểu cảm.
+// Tranh theo vai và biểu cảm, SVG dự phòng nếu không tải được tệp (GDD 7).
 import { useState } from 'react'
 import type { Expression, SpeakerId } from '../../contracts/dialogue'
 import { avatarDef, characterDef, NARRATOR, type AvatarId, type AvatarLook } from '../../content/characters'
+import { useGame } from '../../state/gameStore'
+import { useSettings } from '../../state/settingsStore'
 import { useProfile } from '../../state/profileStore'
 
 const INK = '#2b2620'
@@ -17,14 +17,14 @@ const SIZE = {
   lg: 'h-36 w-32',
 } as const
 
-function portraitUrl(speaker: SpeakerId, expr: Expression, avatar?: AvatarId) {
-  const who = speaker === 'intern' && avatar ? `intern-${avatar}` : speaker
-  return `${import.meta.env.BASE_URL}portraits/${who}-${expr}.webp`
+function portraitUrl(speaker: SpeakerId, expr: Expression, bust: boolean, avatar?: AvatarId) {
+  const who = speaker === 'intern' && avatar ? `intern-${avatar}` : speaker.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+  return `${import.meta.env.BASE_URL}ui/${bust ? 'ban-than' : 'chan-dung'}/${who}-${expr}.webp`
 }
 
 /**
  * Chân dung của một người nói. Biểu cảm nhân vật không có tranh thì rơi về `calm`.
- * `narrator` (lời dẫn của Sổ Hải Trình) vẽ cuốn sổ bìa da; tranh thật: public/portraits/narrator-calm.webp.
+ * `narrator` (lời dẫn của Sổ Hải Trình) vẽ cuốn sổ bìa xanh.
  */
 export function Portrait({
   speaker,
@@ -46,17 +46,24 @@ export function Portrait({
   const av = speaker === 'intern' ? avatarDef(avatar ?? chosen) : null
   const c = base && av ? { ...base, accent: av.accent } : base
   const face = c && c.expressions.includes(expr) ? expr : 'calm'
-  const url = portraitUrl(speaker, face, av?.id)
+  const compass = useGame((s) => s.currentActivity === 'intro.compass')
+  const title = useSettings((s) => s.titleOpen)
+  const bust = speaker !== 'narrator' && (title || !compass)
+  const looksLeft = speaker === 'phanBien' || speaker === 'intern'
+  const mirror = bust && looksLeft ? !flip : flip
+  const url = portraitUrl(speaker, face, bust, av?.id)
   const [, setFailed] = useState(0)
   if (!c) return null
-  const frame = `${SIZE[size]} shrink-0 overflow-hidden rounded-xl border-2 bg-giay shadow-md`
+  const frame = `ui-portrait ${SIZE[size]} shrink-0 overflow-hidden rounded-full border-2 bg-giay shadow-md`
   if (!missing.has(url))
     return (
       <img
         src={url}
         alt={`${c.name}`}
-        className={`${frame} object-cover`}
-        style={{ borderColor: c.accent, transform: flip ? 'scaleX(-1)' : undefined }}
+        className={`${frame} object-cover ${bust ? 'portrait-bust' : ''}`}
+        style={{ borderColor: c.accent, transform: mirror ? 'scaleX(-1)' : undefined }}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         onError={() => {
           missing.add(url)
@@ -128,19 +135,42 @@ function PlaceholderBust({ speaker, expr, accent, look }: { speaker: SpeakerId; 
           <circle cx={68} cy={64} r={2.2} fill={INK} />
         </>
       )}
-      {(speaker === 'chuyenVien' || look === 'glasses') && <path d="M45 64 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M61 64 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M59 63 L61 63" fill="none" {...stroke} strokeWidth={1.6} />}
+      {(speaker === 'chuyenVien' || look === 'glasses') && (
+        <path
+          d="M45 64 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M61 64 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M59 63 L61 63"
+          fill="none"
+          {...stroke}
+          strokeWidth={1.6}
+        />
+      )}
       <path d={BROWS[expr]} fill="none" {...stroke} strokeWidth={2.2} />
       <path d={MOUTH[expr]} fill="none" {...stroke} strokeWidth={2.2} />
       {expr === 'worried' && <path d="M82 50 Q86 57 82 60 Q78 57 82 50 Z" fill="#8fc3e6" stroke={INK} strokeWidth={1.2} />}
       {(expr === 'flustered' || expr === 'proud') && (
-        <path d="M44 71 L48 69 M46 73 L50 71 M70 71 L74 69 M72 73 L76 71" stroke="#b23a2b" strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+        <path
+          d="M44 71 L48 69 M46 73 L50 71 M70 71 L74 69 M72 73 L76 71"
+          stroke="#b23a2b"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+          opacity={0.7}
+        />
       )}
     </>
   )
 }
 
 /** Dấu hiệu riêng từng người cho dễ nhận ra khi chưa có tranh: nón lá, mũ kỹ thuật, tóc, mũ khảo sát, tai nghe, cà vạt. */
-function Headwear({ speaker, accent, stroke, look }: { speaker: SpeakerId; accent: string; stroke: Record<string, unknown>; look?: AvatarLook }) {
+function Headwear({
+  speaker,
+  accent,
+  stroke,
+  look,
+}: {
+  speaker: SpeakerId
+  accent: string
+  stroke: Record<string, unknown>
+  look?: AvatarLook
+}) {
   if (speaker === 'intern' && look) return <InternHair look={look} accent={accent} stroke={stroke} />
   switch (speaker) {
     case 'caiThuyen':

@@ -23,6 +23,7 @@ import { useQuest } from '../state/questStore'
 import { thirdPersonFor } from '../systems/cameraMode'
 import { availableActivities } from '../systems/flow'
 import { flushAll, pendingLogs, telemetryConfigured, track, sessionInfo } from '../systems/telemetry'
+import { CabinetRoom } from '../ui/activity/CabinetRoom'
 import { ActivityStub } from '../ui/activity/ActivityStub'
 import { CloseupHud } from '../ui/hud/CloseupHud'
 import { ArchiveDesk, StampButton } from '../ui/kit/parts'
@@ -99,6 +100,7 @@ export function ActivityHost() {
 
   const Comp = act ? (ACTIVITY_COMPONENTS[act.id] ?? ActivityStub) : null
 
+  const task = diarySeen && act && Comp ? <Comp key={act.id} def={act} /> : null
   return (
     <>
       {closeup && Closeup ? (
@@ -120,7 +122,7 @@ export function ActivityHost() {
         className="pointer-events-none absolute inset-0 z-[35] bg-black"
       />
       {!diarySeen && <DiaryPage scene={scene} />}
-      {diarySeen && act && Comp && <Comp key={act.id} def={act} />}
+      {current === 'intro.flashlight' && task ? <CabinetRoom>{task}</CabinetRoom> : task}
       {picking && <ActivityPicker ids={available} />}
       {!act && available.length === 0 && (scene === 'outro' ? <GameEnd /> : <SceneComplete />)}
     </>
@@ -136,7 +138,7 @@ function ActivityPicker({ ids }: { ids: ActivityId[] }) {
       initial={{ opacity: 0, y: 20 }}
       animate={talking ? { opacity: 0, y: 60 } : { opacity: 1, y: 0 }}
       aria-hidden={talking}
-      className={`paper absolute bottom-4 left-1/2 z-20 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl p-5 text-muc shadow-2xl ${talking ? 'pointer-events-none' : ''}`}
+      className={`task-picker paper absolute bottom-4 left-1/2 z-20 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl p-5 text-muc shadow-2xl ${talking ? 'pointer-events-none' : ''}`}
     >
       <h2 className="font-serif text-xl font-semibold">Bạn muốn làm việc nào trước?</h2>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
@@ -167,8 +169,16 @@ function SceneComplete() {
   const def = sceneDef(scene)
   const next = nextScene(scene)
   return (
-    <motion.div className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <motion.section initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="paper w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
+    <motion.div
+      className="absolute inset-0 z-30 flex items-center justify-center bg-black/45 p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
+      <motion.section
+        initial={{ scale: 0.95 }}
+        animate={{ scale: 1 }}
+        className="chapter-seal paper w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl"
+      >
         <p className="font-serif text-sm text-muc/60">{def.page ? `Trang ${def.page} của Sổ Hải Trình sáng lên` : def.title}</p>
         <h2 className="mt-1 font-serif text-2xl font-semibold">{def.title}</h2>
         {def.numbers.length > 0 && (
@@ -224,7 +234,7 @@ function GameEnd() {
   return (
     <ArchiveDesk>
       <div className="flex min-h-full items-center justify-center p-6">
-        <section className="paper paper-grain w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
+        <section className="journey-end paper paper-grain w-full max-w-lg rounded-2xl p-6 text-center text-muc shadow-2xl">
           <h2 className="font-serif text-2xl font-semibold">Hải trình đã được viết tiếp</h2>
           <p className="mt-3 leading-relaxed">Cảm ơn bạn đã cùng gia tộc giữ gìn Sổ Hải Trình.</p>
           {/* Mục tùy chọn sau màn kết (GDD 4). Buổi thực nghiệm ẩn đi để không kéo dài thời gian trước post-test. */}

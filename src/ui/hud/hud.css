@@ -1,0 +1,273 @@
+.voyage-hud {
+  padding-top: clamp(8px, 2.5vh, 20px);
+  gap: 12px;
+}
+.quest-strip {
+  position: relative;
+  max-width: min(58vw, 45rem);
+  color: var(--color-giay);
+  background: linear-gradient(90deg, #1b202bf5, #202431eb);
+  padding: 0.69rem 1.9rem 0.8rem 4.65rem;
+  clip-path: polygon(0 0, 98.4% 1%, 99.5% 3%, 99% 11%, 100% 15%, 99.4% 29%, 99.7% 60%, 98.7% 94%, 99.4% 96%, 96.5% 99%, 0% 98%);
+  line-height: 1.35;
+}
+.quest-strip svg {
+  position: absolute;
+  left: 1.2rem;
+  top: 1.15rem;
+  color: var(--nang);
+}
+.quest-strip h1 {
+  font: 600 1.31rem/1.25 var(--font-serif);
+  margin: 3px 0 6px;
+}
+.quest-strip h1 span {
+  font: 400 1rem var(--font-sans);
+}
+.quest-strip p:last-child {
+  color: #ffda9f;
+  font-weight: 600;
+}
+.book-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.65rem 1.5rem 0.8rem 1.25rem;
+  background: var(--giay);
+  color: var(--dem);
+  font: 600 1.18rem var(--font-serif);
+  clip-path: polygon(1% 3%, 50% 0, 100% 2%, 100% 100%, 8% 98%, 2% 100%, 0 95%, 1% 73%, 0 14%);
+}
+.book-chip:hover,
+.book-chip:focus-visible {
+  background: #ffe6b9;
+}
+.book-chip svg {
+  color: var(--color-trien);
+}
+.book-digits {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.book-digits span {
+  border-bottom: 1px solid var(--chi);
+  flex: 1;
+  text-align: center;
+  font-size: 1rem;
+}
+.book-exp {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  color: var(--bien);
+  border-left: 1px solid var(--chi);
+  padding-left: 0.75rem;
+  font: 600 1rem var(--font-sans);
+}
+.book-exp kbd,
+.speech-controls kbd {
+  font: 400 1rem var(--font-sans);
+  border: 1px solid;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+/* Vùng giữa hai phiếu chỉ đủ cho thông báo ngắn. Thẻ mở gần nhất đứng đầu. */
+.reward-dock {
+  position: absolute;
+  left: 59%;
+  right: max(25%, 19rem);
+  top: 1.3rem;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  line-height: 1.28;
+}
+.reward-dock button,
+.reward-dock p {
+  font-size: 1rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 3px;
+}
+.reward-dock p {
+  background: var(--dem);
+  color: var(--nang);
+}
+.reward-dock > :nth-last-child(n + 3) {
+  display: none;
+}
+.checklist {
+  top: 6.5rem;
+  max-height: calc(100% - 8rem);
+  overflow: auto;
+}
+.ui-portrait {
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--color-giay),
+    0 0 0 4px #493c35,
+    0 5px 10px #271e2a44;
+}
+.speech {
+  width: min(850px, 80vw);
+  left: calc(50% + 3rem);
+  translate: -50% 0;
+  bottom: clamp(15px, 5vh, 40px);
+  border: 1.25rem solid transparent;
+  border-image: url('/ui/khung/thoai.webp') 30 fill/1.35rem;
+  padding: 0.4rem 1.65rem 0.08rem 5rem;
+  color: var(--color-muc);
+  filter: drop-shadow(0 4px 6px #16152055);
+}
+.speech-right {
+  left: calc(50% - 3rem);
+  padding-inline: 1.65rem 5rem;
+}
+.speech-portrait {
+  position: absolute;
+  top: 50%;
+  left: -1.25rem;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.speech-portrait .ui-portrait {
+  width: 150px;
+  height: 160px;
+}
+.speech-right .speech-portrait {
+  left: auto;
+  right: -1.25rem;
+  translate: 50% -50%;
+}
+.speech-body {
+  max-height: 45vh;
+  overflow: auto;
+}
+.speech-speaker {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+}
+.speech-speaker strong {
+  font: italic 600 1.4rem/1.3 var(--font-serif);
+  color: var(--color-trien);
+}
+.speech-speaker span {
+  border-left: 1px solid var(--chi);
+  padding-left: 1rem;
+  color: #594642;
+}
+.speech-body > p + p {
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+.speech-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #574745;
+  margin-top: 0.65rem;
+}
+.speech-controls::before {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--chi);
+}
+.speech-controls button {
+  order: -1;
+  min-height: 44px;
+}
+.speech-controls .stamp-btn {
+  padding: 0.45rem 1.25rem;
+}
+@media (max-width: 1110px) {
+  .quest-strip {
+    max-width: 57%;
+    padding-left: 1rem;
+  }
+  .quest-strip svg,
+  .book-chip > svg {
+    display: none;
+  }
+  .reward-dock {
+    left: auto;
+    right: 1rem;
+    top: 6.15rem;
+    max-width: 36vw;
+  }
+  .speech {
+    width: 80vw;
+    padding-left: 3rem;
+  }
+  .speech-portrait .ui-portrait {
+    width: 100px;
+    height: 110px;
+  }
+  .speech-right {
+    padding-inline: 1rem 3rem;
+  }
+}
+@media (max-width: 760px) {
+  .quest-strip {
+    max-width: calc(100% - 9rem);
+    padding: 0.5rem 1rem 0.6rem 0.7rem;
+  }
+  .quest-strip h1 {
+    font-size: 1rem;
+  }
+  .quest-strip > p:first-of-type,
+  .book-exp kbd {
+    display: none;
+  }
+  .book-chip {
+    display: grid;
+    justify-items: center;
+    padding: 0.45rem;
+    gap: 0.25rem;
+    font-size: 1rem;
+  }
+  .book-exp {
+    border: none;
+    padding-left: 0;
+  }
+  .speech,
+  .speech-right {
+    width: 96%;
+    left: 50%;
+    padding: 0.25rem;
+  }
+  .speech-body > p + p {
+    font-size: 1.125rem;
+  }
+  .speech-portrait,
+  .speech-right .speech-portrait {
+    top: -1.25rem;
+    left: auto;
+    right: 0;
+    translate: 0 -65%;
+  }
+  .speech-portrait .ui-portrait {
+    width: 76px;
+    height: 80px;
+  }
+  .speech-speaker {
+    padding-right: 4rem;
+    gap: 0.2rem;
+  }
+  .speech-speaker span {
+    border: 0;
+    padding: 0;
+  }
+  .speech-controls {
+    gap: 0.35rem;
+  }
+  .speech-controls kbd {
+    display: none;
+  }
+}

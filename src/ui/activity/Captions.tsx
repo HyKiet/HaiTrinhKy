@@ -50,7 +50,7 @@ export function Captions({
     if (done && seal) sfx('stamp')
   }, [done, seal])
   return (
-    <div className="absolute inset-0 z-20" onClick={() => playing && !done && setI((x) => x + 1)}>
+    <div className="cinema absolute inset-0 z-20" onClick={() => playing && !done && setI((x) => x + 1)}>
       <motion.div initial={{ height: 0 }} animate={{ height: '11vh' }} className="absolute inset-x-0 top-0 bg-black" />
       <motion.div initial={{ height: 0 }} animate={{ height: '15vh' }} className="absolute inset-x-0 bottom-0 bg-black" />
       <div className="absolute inset-x-0 bottom-[3vh] flex min-h-[9vh] items-center justify-center px-6">
@@ -91,7 +91,7 @@ export function Captions({
           </button>
         </div>
       )}
-      {!done && playing && <span className="absolute right-4 bottom-[4vh] text-base text-[#f3ead6]/50">Bấm để xem nhanh</span>}
+      {!done && playing && <span className="absolute right-4 bottom-[4vh] text-base text-giay">Bấm để xem nhanh</span>}
     </div>
   )
 }

@@ -1,0 +1,273 @@
+.folio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  width: min(100%, 1600px);
+  height: min(100%, 1000px);
+  background: url('/ui/so/trang-doi.webp') center/100% 100%;
+  color: var(--color-muc);
+}
+.folio-left,
+.folio-right {
+  min-height: 0;
+  min-width: 0;
+  margin: 9vh 7% 10vh 16%;
+  scrollbar-color: var(--color-trien) transparent;
+  scrollbar-width: thin;
+}
+.folio-left {
+  padding-right: 0.35rem;
+}
+.folio-left h2,
+.folio-badges,
+.folio-tabs,
+.folio-tabs [role='tablist'],
+.folio-left li p,
+.card-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.folio-left h2 {
+  font: 600 2.25rem/1.25 var(--font-serif);
+  color: var(--bien);
+}
+.folio-left h2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--chi);
+}
+.folio-left svg,
+.folio-left .read b,
+.folio-left .read span,
+.found b {
+  color: var(--color-trien);
+}
+.folio-keys {
+  margin: 1rem 0 1.25rem;
+  border-block: 1px solid var(--chi);
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1.3fr;
+  padding: 0.6rem 0;
+  text-align: center;
+}
+.folio-keys div + div {
+  border-left: 1px solid var(--chi);
+}
+.folio-keys b {
+  font: 600 1.7rem/1.25 var(--font-serif);
+}
+.folio-keys p {
+  max-width: 9.5rem;
+  margin: 3px auto 0;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.folio-keys div:not(.found),
+.folio-keys div:not(.found) svg {
+  color: #644e3d;
+}
+.folio-left h3 {
+  font: 600 1.5rem/1.4 var(--font-serif);
+  color: var(--bien);
+  margin-bottom: 0.3rem;
+}
+.folio-left li p {
+  justify-content: space-between;
+  min-height: 2.75rem;
+  line-height: 1.3;
+}
+.folio-left li:not(.read) {
+  border-bottom: 1px solid var(--chi);
+}
+.folio-left li span {
+  color: #5f422c;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.folio-left blockquote {
+  border-left: 3px solid var(--color-trien);
+  padding-left: 1rem;
+  font: italic 600 1.125rem/1.48 var(--font-serif);
+  margin-bottom: 0.6rem;
+}
+.folio-badges {
+  margin-top: 1rem;
+}
+.folio-badges p {
+  font: 600 1.25rem/1.5 var(--font-serif);
+  color: var(--bien);
+}
+.folio-badges svg:last-child {
+  margin-left: auto;
+  height: 42px;
+  color: #906144;
+}
+.folio-right {
+  margin-inline: 7% 14%;
+  display: flex;
+  flex-direction: column;
+}
+.folio-tabs {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: var(--bien);
+  border-bottom: 1px solid var(--chi);
+  margin-right: 0.75rem;
+  font-weight: 600;
+  gap: 0 0.65rem;
+}
+.folio-tabs [role='tablist'] {
+  flex-wrap: wrap;
+}
+.folio-tabs button {
+  min-height: 44px;
+}
+.folio-tabs [aria-selected='true'] {
+  font: 600 1.3rem var(--font-serif);
+  color: var(--color-trien);
+  border-bottom: 3px solid;
+}
+.folio-tabs button:hover {
+  color: var(--color-trien);
+}
+.folio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 1rem 0.75rem 0.4rem 0.25rem;
+  scrollbar-width: thin;
+}
+.folio-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 12.5rem;
+  text-align: center;
+  padding: 0.6rem 0.75rem 0.5rem;
+  line-height: 1.3;
+  box-shadow: 0 2px 4px #4d342b40;
+  background: var(--giay);
+  border: 1px solid #95745666;
+}
+.folio-card:not(.locked):nth-child(odd) {
+  rotate: -0.65deg;
+}
+.folio-card:not(.locked):nth-child(even) {
+  rotate: 0.6deg;
+}
+.folio-card b {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.7rem;
+  min-width: 1.8rem;
+  border: 1px solid;
+  rotate: -4deg;
+  color: var(--color-trien);
+  font: 600 1.12rem/1.5 var(--font-serif);
+}
+.folio-card span {
+  align-self: end;
+  color: #664a3e;
+  max-width: calc(100% - 2rem);
+  text-align: right;
+}
+.folio-card strong {
+  font: 600 1.063rem/1.24 var(--font-serif);
+  text-wrap: balance;
+  min-height: 4rem;
+  align-content: center;
+}
+.card-art {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex: none;
+  margin: auto;
+}
+.folio-card.locked {
+  min-height: 5.8rem;
+  flex-direction: row;
+  justify-content: space-around;
+  background:
+    linear-gradient(#26394477, #263944aa),
+    url('/ui/vat-lieu/vai.webp') center/300px;
+  color: #ffedce;
+}
+.locked b {
+  border: none;
+  color: inherit;
+}
+.locked svg:first-of-type,
+.locked svg:last-child {
+  opacity: 0.64;
+  height: 25px;
+  align-self: end;
+}
+.card-detail .card-art {
+  float: right;
+  margin: 0.7rem;
+}
+.card-detail .leading-relaxed {
+  margin-top: 1rem;
+  min-height: 7rem;
+}
+.card-pages {
+  clear: both;
+  justify-content: space-between;
+  padding-block: 0.3rem;
+  border-block: 1px solid var(--chi);
+}
+.card-pages button {
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--bien);
+}
+.card-pages button:disabled {
+  color: #685949;
+  font-weight: 400;
+}
+.card-pages button:enabled:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .folio-left li p {
+    flex-wrap: wrap;
+    gap: 0.1rem;
+  }
+  .folio-left h2 {
+    font-size: 1.75rem;
+  }
+  .folio-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+}
+@media (max-width: 800px) {
+  .folio {
+    display: flex;
+    flex-direction: column;
+    background: var(--giay);
+    overflow-y: auto;
+    padding: 1rem;
+  }
+  .folio-left,
+  .folio-right {
+    margin: 1rem 0;
+    overflow: visible;
+    flex: none;
+  }
+  .folio-grid {
+    overflow: visible;
+  }
+  .folio-tabs {
+    position: sticky;
+    top: -1rem;
+    background: var(--giay);
+    z-index: 1;
+  }
+  .folio-badges svg:last-child {
+    display: none;
+  }
+}

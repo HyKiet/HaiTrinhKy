@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hải Trình Ký · Ba bản phác giao diện 2D</title>
+    <link rel="stylesheet" href="./chung.css" />
+    <link id="phong-cach" rel="stylesheet" href="./an-tuong/mau.css" />
+    <script>
+      // Giữ nguyên trang và nội dung khi đối chiếu bằng phím 1 hoặc 2.
+      function chonBan(ban) {
+        const cu = ban === '1'
+        document.getElementById('phong-cach').href = cu ? './mau.css' : './an-tuong/mau.css'
+        document.title = 'Hải Trình Ký · ' + (cu ? 'Bản 1' : 'Bản 2 · Tranh ấn tượng')
+      }
+      chonBan(new URLSearchParams(location.search).get('ban'))
+      window.addEventListener('keydown', (event) => {
+        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || !['1', '2'].includes(event.key)) return
+        chonBan(event.key)
+      })
+    </script>
+  </head>
+  <body>
+    <!-- Đề xuất để duyệt bố cục. Chữ và biểu tượng nằm trên lớp riêng. -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="kim" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="18.5" />
+        <circle cx="24" cy="24" r="15" stroke-dasharray="1 4.9" />
+        <path d="M24 1v7m0 32v7M1 24h7m32 0h7M8 8l4 4m24 24 4 4M8 40l4-4m24-24 4-4" />
+        <path d="M39 9 28 28 9 39l11-19Z" fill="currentColor" fill-opacity=".15" />
+        <path d="M39 9 24 24l-4-4Z M9 39l15-15 4 4Z" fill="currentColor" />
+        <circle cx="24" cy="24" r="2.4" fill="currentColor" />
+      </symbol>
+      <symbol id="so" viewBox="0 0 32 32">
+        <path d="M5 25V6q0-3 3-3h17v19H8q-3 0-3 3t3 3h18m-2-6v6M9 3v19m9-13 1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5ZM9 25h12" />
+      </symbol>
+      <symbol id="khoa" viewBox="0 0 32 32">
+        <rect x="6" y="13" width="20" height="15" rx="2" />
+        <path d="M10 13V9a6 6 0 0 1 12 0v4m-6 6v4" />
+        <circle cx="16" cy="19.5" r="1.2" />
+      </symbol>
+      <symbol id="mo" viewBox="0 0 32 32">
+        <rect x="6" y="13" width="20" height="15" rx="2" />
+        <path d="M10 13V9a6 6 0 0 1 12 0m-11 11 3 3 7-7" />
+      </symbol>
+      <symbol id="cai" viewBox="0 0 32 32">
+        <path
+          d="M13 3h6l.8 3.5 2.6 1.6 3.5-.8 3 5.2-2.6 2.6v2.5l2.6 2.5-3 5.2-3.5-1-2.6 1.5L19 29h-6l-.8-3.3-2.6-1.5-3.5 1-3-5.2 2.6-2.5V15l-2.6-2.5 3-5.2 3.5.8 2.6-1.6Z"
+        />
+        <circle cx="16" cy="16" r="4.2" />
+      </symbol>
+      <symbol id="ma" viewBox="0 0 32 32">
+        <path d="M3 7h26v6a3 3 0 1 0 0 6v6H3v-6a3 3 0 0 0 0-6Zm18 1v2m0 5v2m0 5v2M9 13h7m-7 6h5" />
+      </symbol>
+      <symbol id="tiep" viewBox="0 0 32 32"><path d="M3 16h25m-9-9 9 9-9 9" /></symbol>
+      <symbol id="gio" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="12" />
+        <path d="M16 9v8l5 3" />
+      </symbol>
+      <symbol id="chuot" viewBox="0 0 32 32">
+        <rect x="7" y="3" width="18" height="26" rx="9" />
+        <path d="M16 3v10M7 13h18" />
+      </symbol>
+      <symbol id="nghe" viewBox="0 0 32 32">
+        <path d="M4 22v-6a12 12 0 0 1 24 0v6" />
+        <rect x="4" y="16" width="6" height="11" rx="2" />
+        <rect x="22" y="16" width="6" height="11" rx="2" />
+      </symbol>
+      <symbol id="neo" viewBox="0 0 32 32">
+        <circle cx="16" cy="6" r="3" />
+        <path d="M16 9v19M9 13h14M4 17q1 9 12 11 11-2 12-11M2 22l2-5 5 2m14 0 5-2 2 5" />
+      </symbol>
+      <symbol id="giay" viewBox="0 0 32 32">
+        <path
+          d="M5 5a3 3 0 0 1 3-2h17a3 3 0 0 1 3 3v3h-5m0 14V6a3 3 0 0 1 2-3M5 5v18M3 23h16v2a3 3 0 0 0 6 0v-2h-6M3 23v2a3 3 0 0 0 3 3h16M11 9h7m-7 5h7"
+        />
+      </symbol>
+      <symbol id="but" viewBox="0 0 32 32">
+        <path d="m4 28 5-15 9-3 4 4-3 9ZM4 28l9-9m3-11 8 8m-6-6 7-7 4 4-7 7" />
+        <circle cx="14" cy="18" r="1.4" />
+      </symbol>
+      <symbol id="song" viewBox="0 0 160 38" stroke-width="1.5">
+        <path
+          d="M0 33q14-11 30-7C49 29 65 3 93 4q20 1 22 14c-7-6-18-5-18 0 0 11 42-22 55 0-18-5-26 10-43 10S94 11 74 21L48 33M5 35c13-7 19-6 28-5C49 32 68 10 87 10m-20 21q14-13 28-3t37-1q14-8 26-3M2 19q17-9 33-4T70 7M12 21q8-2 20 0t28-7M95 9q6 0 10 2"
+        />
+      </symbol>
+    </svg>
+
+    <main>
+      <div id="bia" class="khung">
+        <section class="canh bia" aria-label="Bản mẫu màn hình vào game">
+          <div class="tua">
+            <div class="chia">
+              <svg aria-hidden="true"><use href="#kim" /></svg>
+            </div>
+            <p class="phu">Sổ Hải Trình · thế kỷ XVII – 2026</p>
+            <h1>Hải Trình <span>Ký</span></h1>
+            <p class="mo-dau">Cuốn nhật ký của gia tộc bạn, bốn thế hệ, ba con số còn khóa trên bìa.</p>
+            <div class="o-khoa"><span>?</span><span>?</span><span>?</span></div>
+            <div class="menu">
+              <span class="chinh"
+                >Bắt đầu <svg aria-hidden="true"><use href="#tiep" /></svg
+              ></span>
+              <span
+                ><svg aria-hidden="true"><use href="#cai" /></svg> Cài đặt</span
+              >
+              <span
+                ><svg aria-hidden="true"><use href="#ma" /></svg> Tôi có mã người chơi</span
+              >
+            </div>
+          </div>
+          <footer>
+            <div>
+              <svg aria-hidden="true"><use href="#gio" /></svg> Khoảng 33 phút <i></i>
+              <svg aria-hidden="true"><use href="#chuot" /></svg> Chơi bằng chuột <i></i>
+              <svg aria-hidden="true"><use href="#nghe" /></svg> Nên đeo tai nghe
+            </div>
+            <p>Nhân vật trong game là hư cấu. Mỗi Thẻ Di Sản ghi rõ nguồn tư liệu.</p>
+          </footer>
+        </section>
+      </div>
+      <div id="thoai" class="khung">
+        <section class="canh thoai" aria-label="Bản mẫu HUD và khung thoại">
+          <header class="viec giay">
+            <div class="dai">
+              <svg aria-hidden="true"><use href="#kim" /></svg>
+            </div>
+            <p>Thực tập sinh số hóa Gen Z · 2026</p>
+            <h2>Mất tín hiệu ở Phòng Lưu trữ <span>· 3. Làm quen sa bàn</span></h2>
+            <strong><b>◆</b> Xoay, phóng to sa bàn rồi bấm nhãn Hoàng Sa và Trường Sa</strong>
+          </header>
+          <div class="mo-so" aria-label="Mở Sổ Hải Trình">
+            <svg aria-hidden="true"><use href="#so" /></svg>
+            <div>
+              Sổ Hải Trình
+              <div class="khoa-nho"><span>?</span><span>?</span><span>?</span></div>
+            </div>
+            <div class="exp">250 EXP<kbd>Tab</kbd></div>
+          </div>
+          <article class="loi giay">
+            <div class="hoa-van">
+              <svg aria-hidden="true"><use href="#song" /></svg> <svg aria-hidden="true"><use href="#song" /></svg>
+            </div>
+            <div class="nhan">
+              <h2>Thực tập sinh Gen Z</h2>
+              <span>Phòng Lưu trữ, 2026 · nhân vật hư cấu</span>
+            </div>
+            <p>Trời đất… cả một vùng biển đang trồi lên giữa phòng lưu trữ à?</p>
+            <div class="lenh">
+              <span class="bo-qua">Bỏ qua</span><span class="gach"></span> <span>1/2</span>
+              <div class="tieptuc">Tiếp ▸ <kbd>Space</kbd></div>
+            </div>
+          </article>
+        </section>
+      </div>
+      <div id="nhat-ky" class="khung">
+        <section class="canh nhat-ky" aria-label="Bản mẫu Sổ Hải Trình sau Chương 1">
+          <div class="trai">
+            <h2>
+              <svg aria-hidden="true"><use href="#kim" /></svg> Sổ Hải Trình
+            </h2>
+            <div class="ma-khoa">
+              <div>
+                <svg aria-hidden="true"><use href="#mo" /></svg> <b>10</b>
+                <p>Số cọc gỗ</p>
+              </div>
+              <div class="chua">
+                <svg aria-hidden="true"><use href="#khoa" /></svg> <b>?</b>
+                <p>Chưa giải mã</p>
+              </div>
+              <div>
+                <svg aria-hidden="true"><use href="#mo" /></svg> <b>1838</b>
+                <p>Năm hoàn thành bản đồ</p>
+              </div>
+            </div>
+            <h3>Bốn trang, bốn thế hệ</h3>
+            <div class="trang sang"><b>Trang 1 · Thủy thủ Đội Hoàng Sa</b><span>(1490–1838)</span></div>
+            <p class="but-tich">
+              Tháng Giêng, gió nồm vừa trở. Ta theo Cai thuyền ra Bãi Cát Vàng, mang mười cọc gỗ chưa khắc chữ. Ai đọc được dòng này, khắc
+              giúp ta cho đúng.
+            </p>
+            <div class="trang"><b>Trang 2 · Đêm bão ở Trạm 48860</b><span>(1884–1954)</span></div>
+            <div class="trang"><b>Trang 3 · Chuyên viên Văn khố</b><span>(1954–1975)</span></div>
+            <div class="trang"><b>Trang 4 · Khảo sát viên trẻ</b><span>(1975–2026)</span></div>
+            <div class="huy-hieu">
+              <div>
+                <svg aria-hidden="true"><use href="#kim" /></svg>
+              </div>
+              <p>Huy hiệu<b>Người Vẽ Hải Đồ</b></p>
+              <svg aria-hidden="true"><use href="#song" /></svg>
+            </div>
+          </div>
+          <div class="phai">
+            <div class="the-muc">
+              <b>Thẻ Di Sản 4/18</b
+              ><span
+                ><svg aria-hidden="true"><use href="#cai" /></svg> Cài đặt</span
+              ><span>Gấp sổ (Tab)</span>
+            </div>
+            <div class="luoi">
+              <div class="the">
+                <div><b>1</b>1490 · 1686</div>
+                <svg aria-hidden="true"><use href="#kim" /></svg>
+                <h4>Bản đồ cổ: Hồng Đức, Thiên Nam Tứ Chí Lộ Đồ Thư</h4>
+              </div>
+              <div class="the">
+                <div><b>2</b>Thế kỷ XVII–XVIII</div>
+                <svg aria-hidden="true"><use href="#neo" /></svg>
+                <h4>Đội Hoàng Sa – Đội Bắc Hải</h4>
+              </div>
+              <div class="the">
+                <div><b>3</b>1833 · 1834</div>
+                <svg aria-hidden="true"><use href="#giay" /></svg>
+                <h4>Chỉ dụ Minh Mạng và đo đạc Vạn Lý Trường Sa</h4>
+              </div>
+              <div class="the">
+                <div><b>4</b>1836 · 1838</div>
+                <svg aria-hidden="true"><use href="#but" /></svg>
+                <h4>Mười cọc gỗ và Đại Nam Nhất Thống Toàn Đồ</h4>
+              </div>
+              <div class="the khoa">
+                <b>5</b><svg aria-hidden="true"><use href="#song" /></svg
+                ><span
+                  ><svg aria-hidden="true"><use href="#khoa" /></svg></span
+                ><svg aria-hidden="true"><use href="#song" /></svg>
+              </div>
+              <div class="the khoa">
+                <b>6</b><svg aria-hidden="true"><use href="#song" /></svg
+                ><span
+                  ><svg aria-hidden="true"><use href="#khoa" /></svg></span
+                ><svg aria-hidden="true"><use href="#song" /></svg>
+              </div>
+            </div>
+            <div class="cuon"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      // Cuộn dọc xem lần lượt ba khung hình. Giữ cùng tỉ lệ khi đổi cửa sổ.
+      function canKhung() {
+        const heSo = Math.min(document.documentElement.clientWidth / 1280, window.innerHeight / 720)
+        document.documentElement.style.setProperty('--ty-le', heSo)
+      }
+      window.addEventListener('resize', canKhung)
+      canKhung()
+    </script>
+  </body>
+</html>

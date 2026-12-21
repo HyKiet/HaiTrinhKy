@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import type { DialogueLine } from '../../contracts/dialogue'
 import { characterDef, NARRATOR } from '../../content/characters'
 import { currentLine, useDialogue } from '../../state/dialogueStore'
+import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
 import { playVoice } from '../../systems/voice'
 import { Portrait } from './Portrait'
@@ -49,7 +50,8 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
   const typing = shown < full
   const narrator = line.speaker === 'narrator'
   const c = narrator ? NARRATOR : characterDef(line.speaker)
-  const right = !!c?.right
+  const atCabinet = useGame((s) => s.currentActivity === 'intro.flashlight')
+  const right = !!c?.right || (atCabinet && line.speaker === 'intern')
 
   // Mỗi lượt mới nói một lần (Turn được dựng lại theo key khi sang lượt); rời lượt thì im
   useEffect(
@@ -97,35 +99,34 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 12, transition: { duration: 0.15 } }}
       onClick={advance}
+      data-speaker={line.speaker}
       role="log"
       aria-live="polite"
-      className="paper paper-grain pointer-events-auto absolute bottom-4 left-1/2 z-[45] w-[min(94vw,52rem)] -translate-x-1/2 cursor-pointer rounded-2xl border-2 border-muc/25 p-4 text-muc shadow-2xl select-none"
+      className={`speech absolute z-[45] cursor-pointer select-none ${right ? 'speech-right' : ''}`}
     >
       {c && (
-        <div className={`absolute -top-20 ${right ? 'right-5' : 'left-5'}`}>
+        <div className="speech-portrait">
           <Portrait speaker={line.speaker} expr={line.expr} flip={right} />
         </div>
       )}
-      <div className={c ? (right ? 'pr-40' : 'pl-40') : ''}>
-        {c ? (
-          <p className="font-serif text-base font-semibold" style={{ color: c.accent }}>
-            {c.name}
-            <span className="ml-2 text-sm font-normal text-muc/55">
+      <div className="speech-body">
+        <p className="speech-speaker">
+          <strong>{c?.name ?? 'Sổ Hải Trình'}</strong>
+          {c && (
+            <span>
               {c.title}
               {c.fictional && ' · nhân vật hư cấu'}
             </span>
-          </p>
-        ) : (
-          <p className="font-serif text-sm text-muc/55">Sổ Hải Trình</p>
-        )}
-        <p className={`mt-1 min-h-[3.5rem] font-serif text-lg leading-snug ${narrator ? 'italic' : ''}`}>
+          )}
+        </p>
+        <p className={narrator ? 'font-serif italic' : ''}>
           {line.text.slice(0, shown)}
           <span className="opacity-0">{line.text.slice(shown)}</span>
         </p>
       </div>
-      <div className="mt-2 flex items-center justify-between text-sm text-muc/60">
+      <div className="speech-controls">
         <button
-          className="rounded-full border border-muc/25 px-3 py-0.5 hover:bg-muc/5"
+          className="underline underline-offset-4"
           onClick={(e) => {
             e.stopPropagation()
             useDialogue.getState().skip()
@@ -139,8 +140,8 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
               {index + 1}/{total}
             </span>
           )}
-          <span className={typing ? 'opacity-40' : 'font-semibold text-trien'}>
-            {index + 1 < total ? 'Tiếp' : 'Đóng'} ▸ <kbd className="rounded border border-muc/30 px-1 text-xs">Space</kbd>
+          <span className="stamp-btn gap-2">
+            {index + 1 < total ? 'Tiếp' : 'Đóng'} ▸ <kbd className="rounded border px-1 text-base">Space</kbd>
           </span>
         </span>
       </div>
