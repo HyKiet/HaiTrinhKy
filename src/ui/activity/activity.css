@@ -156,7 +156,7 @@
 .debate-board ~ .ui-hint img {
   width: 2rem;
 }
-.debate-board:has(~ .ui-hint) > div:not([aria-label]) {
+.debate-board[data-forum='false']:has(~ .ui-hint) > :is(.argument, .response) {
   width: min(56vw, 46rem);
 }
 .slot-board .slot-map {
@@ -204,7 +204,7 @@
     padding-bottom: 10rem;
     scroll-padding-bottom: 10rem;
   }
-  .debate-board:has(~ .ui-hint) > div:not([aria-label]) {
+  .debate-board[data-forum='false']:has(~ .ui-hint) > :is(.argument, .response) {
     width: 94vw;
   }
   .debate-board ~ .ui-hint {

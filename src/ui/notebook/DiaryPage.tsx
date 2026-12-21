@@ -18,7 +18,7 @@ export function DiaryPage({ scene }: { scene: SceneId }) {
   }
   return (
     <motion.div
-      className="absolute inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
+      className="journal-backdrop absolute inset-0 z-40 flex items-center justify-center bg-black/70 p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onAnimationStart={() => sfx('paper')}

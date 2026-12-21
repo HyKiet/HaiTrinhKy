@@ -5,10 +5,10 @@ import type { HeritageCard } from '../../content/cards'
 const W = 1080
 const H = 1350
 const PAD = 90
-const INK = '#302c32'
-const RED = '#94382b'
-const PAPER = '#fcf4e4'
-const FRAME = '#244b52'
+const INK = '#291b15'
+const RED = '#91291b'
+const PAPER = '#f9eacb'
+const FRAME = '#863724'
 
 /** Ngắt dòng theo bề rộng khung, trả về các dòng */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
@@ -27,13 +27,26 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): strin
 
 /** Vẽ thẻ lên canvas (tách riêng để thử được trong trình duyệt) */
 export function drawCard(ctx: CanvasRenderingContext2D, c: HeritageCard) {
-  ctx.fillStyle = '#222733'
+  ctx.fillStyle = '#38251c'
   ctx.fillRect(0, 0, W, H)
   ctx.fillStyle = PAPER
   ctx.fillRect(30, 30, W - 60, H - 60)
   ctx.strokeStyle = FRAME
   ctx.lineWidth = 4
   ctx.strokeRect(54, 54, W - 108, H - 108)
+
+  ctx.lineWidth = 2
+  ctx.strokeRect(43, 43, W - 86, H - 86)
+  for (const x of [54, W - 54])
+    for (const edge of [54, H - 54]) {
+      ctx.save()
+      ctx.translate(x, edge)
+      ctx.rotate(Math.PI / 4)
+      ctx.fillStyle = PAPER
+      ctx.fillRect(-10, -10, 20, 20)
+      ctx.strokeRect(-10, -10, 20, 20)
+      ctx.restore()
+    }
 
   ctx.fillStyle = RED
   ctx.fillRect(PAD, PAD, 130, 6)

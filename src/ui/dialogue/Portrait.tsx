@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import type { Expression, SpeakerId } from '../../contracts/dialogue'
 import { avatarDef, characterDef, NARRATOR, type AvatarId, type AvatarLook } from '../../content/characters'
+import { useGame } from '../../state/gameStore'
+import { useSettings } from '../../state/settingsStore'
 import { useProfile } from '../../state/profileStore'
 
 const INK = '#2b2620'
@@ -15,9 +17,9 @@ const SIZE = {
   lg: 'h-36 w-32',
 } as const
 
-function portraitUrl(speaker: SpeakerId, expr: Expression, avatar?: AvatarId) {
+function portraitUrl(speaker: SpeakerId, expr: Expression, bust: boolean, avatar?: AvatarId) {
   const who = speaker === 'intern' && avatar ? `intern-${avatar}` : speaker.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-  return `${import.meta.env.BASE_URL}ui/chan-dung/${who}-${expr}.webp`
+  return `${import.meta.env.BASE_URL}ui/${bust ? 'ban-than' : 'chan-dung'}/${who}-${expr}.webp`
 }
 
 /**
@@ -44,7 +46,12 @@ export function Portrait({
   const av = speaker === 'intern' ? avatarDef(avatar ?? chosen) : null
   const c = base && av ? { ...base, accent: av.accent } : base
   const face = c && c.expressions.includes(expr) ? expr : 'calm'
-  const url = portraitUrl(speaker, face, av?.id)
+  const compass = useGame((s) => s.currentActivity === 'intro.compass')
+  const title = useSettings((s) => s.titleOpen)
+  const bust = speaker !== 'narrator' && (title || !compass)
+  const looksLeft = speaker === 'phanBien' || speaker === 'intern'
+  const mirror = bust && looksLeft ? !flip : flip
+  const url = portraitUrl(speaker, face, bust, av?.id)
   const [, setFailed] = useState(0)
   if (!c) return null
   const frame = `ui-portrait ${SIZE[size]} shrink-0 overflow-hidden rounded-full border-2 bg-giay shadow-md`
@@ -53,8 +60,8 @@ export function Portrait({
       <img
         src={url}
         alt={`${c.name}`}
-        className={`${frame} object-cover`}
-        style={{ borderColor: c.accent, transform: flip ? 'scaleX(-1)' : undefined }}
+        className={`${frame} object-cover ${bust ? 'portrait-bust' : ''}`}
+        style={{ borderColor: c.accent, transform: mirror ? 'scaleX(-1)' : undefined }}
         loading="lazy"
         decoding="async"
         draggable={false}

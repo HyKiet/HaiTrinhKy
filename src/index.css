@@ -4,6 +4,10 @@
 @import './ui/hud/hud.css';
 @import './ui/notebook/notebook.css';
 @import './ui/activity/activity.css';
+@import './ui/kit/archive.css';
+@import './ui/hud/voyage.css';
+@import './ui/activity/desks.css';
+@import './ui/minigames/debate/debate.css';
 
 @theme {
   --color-giay: #fcf4e4;

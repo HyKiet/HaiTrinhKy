@@ -52,6 +52,7 @@ export function DeskFrame({
   resetKey?: unknown
 }) {
   const { level, canAssist } = useAssist(def, { paused, resetKey })
+  const talking = useDialogue(dialogueOpen)
   const illustrations =
     def.id === 'ch2.archiveBox'
       ? ['hop', ...BOX_ITEMS.map((item) => item.id)]
@@ -60,7 +61,7 @@ export function DeskFrame({
         : []
   return (
     <ArchiveDesk>
-      <div data-activity={def.id} className="desk-content mx-auto w-full max-w-6xl px-5 pb-10">
+      <div data-talking={talking} data-activity={def.id} className="desk-content mx-auto w-full max-w-6xl px-5 pb-10">
         <motion.header initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="desk-heading paper mb-3 px-5 py-2">
           {illustrations.length > 0 && (
             <div className="desk-art" aria-hidden>
@@ -106,6 +107,7 @@ export function SheetFrame({
   return (
     <>
       <motion.section
+        data-panel={def.id}
         initial={right ? { opacity: 0, x: 40 } : { opacity: 0, y: 30 }}
         animate={talking ? (right ? { opacity: 0, x: 60 } : { opacity: 0, y: 60 }) : { opacity: 1, x: 0, y: 0 }}
         aria-hidden={talking}

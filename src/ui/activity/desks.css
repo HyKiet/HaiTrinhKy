@@ -1,0 +1,435 @@
+/* Các hoạt động trên bàn dùng chung vật liệu, đổi nguồn sáng và cảnh theo chương. */
+[data-art] .archive-desk {
+  background:
+    linear-gradient(#09070699, transparent 42%, #13090577),
+    var(--table) center / cover #241511;
+  padding-top: max(7rem, 16vh);
+}
+[data-art] .archive-desk .desk-heading {
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
+  min-height: 0;
+  background: var(--son);
+  color: #fff0d1;
+  clip-path: var(--rag);
+  border: none;
+}
+[data-art] .desk-heading > p:first-of-type {
+  color: #fff0d1;
+}
+[data-art] .desk-heading .desk-art {
+  display: none;
+}
+[data-art] .desk-content > .paper,
+.archive-desk > .flex > section.paper {
+  box-shadow: var(--frame);
+}
+[data-art] .desk-content button:not(.stamp-btn) {
+  border-radius: 3px;
+}
+[data-activity='ch2.archiveBox'] .grid .paper {
+  box-shadow: var(--frame);
+}
+[data-activity='ch2.archiveBox'] button.h-20 {
+  border-style: dashed;
+  box-shadow: inset 0 2px 10px #5d331728;
+}
+[data-activity='ch2.archiveBox'] .desk-heading:has(.desk-art) {
+  background: var(--giay);
+  clip-path: none;
+  box-shadow: 0 3px 14px #20140d80;
+}
+[data-activity='ch2.archiveBox'] .desk-heading p:first-of-type {
+  color: #582717;
+}
+[data-activity='ch2.archiveBox'] .desk-heading .desk-art {
+  display: flex;
+}
+[data-activity='ch2.archiveBox']:has(.debate-board) .desk-heading {
+  display: none;
+}
+[aria-label='Thẻ Căn Cước Hải Trình'] {
+  box-shadow: 0 8px 22px #160b06a6;
+  border: 4px double #c0995d;
+  border-radius: 4px;
+}
+[aria-label='Thẻ Căn Cước Hải Trình'] dl {
+  padding-block: 0.6rem;
+  border-block: 3px double var(--chi);
+}
+[aria-label='Thẻ Căn Cước Hải Trình'] > :last-child {
+  background: linear-gradient(#e4bb7b55, #dfbe8e55), var(--giay);
+}
+[data-activity='outro.pledge'] textarea {
+  background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), #a6785177 calc(2rem - 1px) 2rem);
+  line-height: 2rem;
+  border-radius: 0;
+}
+/* Căn tâm nút theo mặt kính trên tranh. Vùng soi và nhận chuột cùng lấy theo nút. */
+.cabinet-room > div:has(> [data-vitrine]) {
+  background:
+    linear-gradient(to top, #08070be6, transparent 34% 82%, #070a11e3),
+    url('/ui/boi-canh/tu-kinh.webp') right center / 79% 100% no-repeat #09090c;
+  counter-reset: glass;
+}
+.cabinet-room > div:has(> [data-vitrine]) > div:nth-child(-n + 2),
+[data-vitrine] > span:first-child {
+  display: none;
+}
+[data-task='intro.flashlight'] [data-vitrine] {
+  counter-increment: glass;
+  top: 17%;
+  height: 42%;
+  width: 17.5%;
+  color: #ffe6b9;
+  z-index: 1;
+  cursor: none;
+  background: none;
+  border: 1px solid transparent;
+  box-shadow: none;
+  border-radius: 2px;
+  padding-inline: 4px;
+}
+[data-vitrine='coc'] {
+  left: 38.5% !important;
+}
+[data-vitrine='tram'] {
+  left: 63% !important;
+}
+[data-vitrine='ban-do'] {
+  left: 86% !important;
+}
+[data-vitrine]:before {
+  content: 'Tủ ' counter(glass);
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  translate: -50% 0;
+  background: #1c0e06da;
+  font: 600 1.15rem var(--font-serif);
+  border: 1px solid #cb9962;
+  color: #ffe6b9;
+  padding: 0.24em 0.65em;
+  white-space: nowrap;
+}
+[data-task='intro.flashlight'] [data-vitrine]:is(:hover, :focus-visible, [class*='ring-4']) {
+  border-color: #ffc66e;
+  box-shadow:
+    inset 0 0 45px #ffe9b750,
+    0 0 10px #dea75277;
+}
+[data-vitrine] > span:not(:first-child) {
+  background: #160c07de;
+  padding: 0.25rem 0.5rem;
+  width: fit-content;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+[data-vitrine] > span:nth-of-type(3) {
+  line-height: 1.3;
+  margin-top: 0.15rem;
+}
+[data-task='intro.flashlight'] [data-vitrine] ~ div.pointer-events-none {
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+}
+[data-task='intro.flashlight'] [data-vitrine] ~ [aria-live] {
+  top: 68vh;
+  left: 12%;
+  z-index: 31;
+  font: 600 1rem var(--font-sans);
+  background: none;
+  box-shadow: none;
+  color: #802e1c;
+  padding: 0;
+  text-align: center;
+}
+.clue-page {
+  position: absolute;
+  top: 16vh;
+  left: -2.6vw;
+  width: 29vw;
+  height: 64vh;
+  padding: 4vh 3vw 14vh 4.5vw;
+  display: grid;
+  grid-template-rows: auto repeat(3, 1fr);
+  gap: 1vh;
+}
+.clue-page > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.65vw;
+  border-bottom: 1px dotted #ac7a5b;
+}
+.clue-page > div span:first-child {
+  color: #885234;
+}
+.clue-page :is(em, strong) {
+  font: 600 clamp(1.3rem, 2.1vw, 2rem) var(--font-serif);
+  color: #812b18;
+}
+.clue-page strong {
+  display: none;
+}
+/* Lấy trạng thái tủ từ nhãn hỗ trợ đọc của nút. Không dùng số khóa đã lưu. */
+[data-task]:has([data-vitrine='coc']:not([aria-label='Tủ kính chưa soi'])) [data-clue='coc'],
+[data-task]:has([data-vitrine='tram']:not([aria-label='Tủ kính chưa soi'])) [data-clue='tram'],
+[data-task]:has([data-vitrine='ban-do']:not([aria-label='Tủ kính chưa soi'])) [data-clue='ban-do'] {
+  strong {
+    display: inline;
+  }
+  em {
+    display: none;
+  }
+}
+/* Kính và dấu, cùng khung cho hai nhịp 1956 và bộ hồ sơ 1961–1973. */
+[data-task]:is([data-task='ch3.conveyor'], [data-task='ch3.records']) .archive-desk:has(.desk-content aside) {
+  background:
+    linear-gradient(0deg, #120b0a75, transparent 40% 80%, #090605ad),
+    url('/ui/boi-canh/van-kho.webp') right center/78% 100% no-repeat #0d0b0b;
+}
+.desk-content:is([data-activity='ch3.conveyor'], [data-activity='ch3.records']):has(aside) {
+  max-width: 100%;
+  padding-inline: 0 2vw;
+  padding-bottom: 1.2rem;
+  .desk-heading {
+    display: none;
+  }
+  > .grid {
+    grid-template-columns: 26vw minmax(0, 1fr);
+    gap: 1.6vw;
+  }
+  aside {
+    padding-top: 0.5rem;
+  }
+  aside > .paper {
+    background: url('/ui/so/trang-doi.webp') 97% 50%/205% 112%;
+    min-height: 43vh;
+    rotate: none;
+    box-shadow: none;
+    filter: drop-shadow(6px 6px 8px #120b0766);
+    padding: 4vh 3.1vw 4vh 4vw;
+    margin-left: -2.5vw;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-weight: 600;
+  }
+  aside > .paper > p:first-child {
+    font-size: 1.1rem;
+    margin: 0 0 0.8rem;
+  }
+  aside > .paper > p:first-child:before {
+    content: 'Sổ Hải Trình';
+    font-size: clamp(1.2rem, 1.85vw, 2rem);
+    color: #361e10;
+    display: block;
+    border-bottom: 1px solid var(--chi);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  aside > .paper > p:last-child {
+    color: #574029;
+    padding-top: 0.65rem;
+    border-top: 1px dotted var(--chi);
+  }
+  aside > button,
+  aside > p {
+    width: 90%;
+    margin-inline: auto;
+  }
+  aside > button {
+    background: linear-gradient(100deg, #5a281b, #1a1010);
+    outline: 1px solid #ca9762;
+    outline-offset: -5px;
+  }
+  aside > button:hover {
+    background: #702b19;
+  }
+  aside > button span span {
+    opacity: 1;
+  }
+  aside > p {
+    text-align: center;
+    text-shadow: 0 1px 4px #070400;
+  }
+  aside + div {
+    padding-top: 1vh;
+    gap: 1.5vh;
+    transition: opacity 0.2s;
+  }
+  aside + div > div:first-child {
+    width: min(45vw, 32rem);
+    height: 0.9rem;
+    border: 2px solid #271407;
+    background: #25190e;
+    box-shadow: 0 0 0 1px #d0a878;
+  }
+  aside + div > div:first-child > div {
+    background: linear-gradient(90deg, #c56330, #ffda8d);
+  }
+  .paper.cursor-none {
+    width: min(39vw, 28rem);
+    background: var(--giay);
+    box-shadow: var(--frame);
+    padding: 1.45rem 1.8rem;
+  }
+  .paper.cursor-none > span.rounded-full {
+    border-color: #4e321f;
+    outline: 3px solid #e5bb74;
+  }
+  .paper.cursor-none > span.rounded-full:after {
+    content: '';
+    position: absolute;
+    top: 84%;
+    left: 85%;
+    width: 1.1rem;
+    height: 6rem;
+    border: 2px solid #372112;
+    background: linear-gradient(90deg, #553721, #d09a5c, #422213);
+    rotate: -40deg;
+    transform-origin: top;
+  }
+  aside + div > .flex:has(button) {
+    padding: 0.45rem;
+    background: #210f09c9;
+    border: 1px solid #a47651;
+  }
+  .activity-error {
+    max-width: 44rem;
+  }
+  &[data-talking='true'] aside + div {
+    visibility: hidden;
+  }
+}
+@media (max-width: 1000px) {
+  .clue-page {
+    padding-inline: 4vw 2.4vw;
+  }
+  .clue-page > div {
+    grid-template-columns: auto 1fr;
+  }
+  .clue-page > div span:first-child {
+    display: none;
+  }
+}
+@media (max-width: 800px), (max-height: 580px) {
+  .clue-page {
+    display: none;
+  }
+  .cabinet-room > div:has(> [data-vitrine]) {
+    background-size:
+      100% 100%,
+      100% 100%;
+  }
+  [data-vitrine='coc'] {
+    left: 22% !important;
+  }
+  [data-vitrine='tram'] {
+    left: 53% !important;
+  }
+  [data-vitrine='ban-do'] {
+    left: 82% !important;
+  }
+  [data-task='intro.flashlight'] [data-vitrine] {
+    width: 25%;
+    top: 25%;
+    height: 38%;
+    overflow: auto;
+  }
+  [data-task='intro.flashlight'] [data-vitrine] ~ [aria-live] {
+    left: 50%;
+    top: 64%;
+    color: #fff8ec;
+    background: #211007;
+    padding: 0.45rem;
+  }
+  .desk-content:is([data-activity='ch3.conveyor'], [data-activity='ch3.records']):has(aside) {
+    > .grid {
+      grid-template-columns: 1fr;
+    }
+    aside > .paper {
+      min-height: 0;
+      padding: 1rem 10vw;
+    }
+    .paper.cursor-none {
+      width: min(85vw, 28rem);
+    }
+  }
+}
+[data-task='intro.flashlight'] [data-vitrine] ~ .ui-hint {
+  bottom: 5vh;
+  right: 3vw;
+  max-width: min(26rem, 62vw);
+}
+[data-task='intro.flashlight']:has(.speech) [data-vitrine] ~ .ui-hint {
+  bottom: auto;
+  top: 15vh;
+  right: auto;
+  left: 0.5rem;
+  max-width: 25vw;
+}
+[data-task='intro.flashlight'] > .archive-desk:empty {
+  background: #09090c;
+}
+@media (max-width: 940px) {
+  .clue-page {
+    display: none;
+  }
+  [data-task='intro.flashlight'] [data-vitrine] ~ [aria-live] {
+    left: 50%;
+    color: #ffefcf;
+    background: #301811;
+    padding: 0.5rem;
+  }
+}
+.cabinet-room {
+  position: absolute;
+  inset: 0;
+}
+.cabinet-room .lamp {
+  position: absolute;
+  left: 74.8%;
+  top: 54.8%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.light-cone {
+  position: absolute;
+  width: 500px;
+  height: 39vh;
+  top: -19.5vh;
+  transform-origin: left center;
+  transform: rotate(-165deg) scaleX(0.96);
+  background: linear-gradient(90deg, #ffdfa875, #e2a65e33 68%, transparent);
+  clip-path: polygon(0 39%, 100% 0, 100% 100%, 0 61%);
+}
+.glass-glow {
+  position: absolute;
+  top: -19vh;
+  left: -13vw;
+  width: 26vw;
+  height: 38vh;
+  transform: translate(-36.3vw, -16vh);
+  background: radial-gradient(ellipse, #ffdea488, #f9bf654d 38%, transparent 71%);
+}
+.lamp:before {
+  content: '';
+  position: absolute;
+  inset: -7vh -4vw;
+  background: radial-gradient(ellipse, #ffe0a59c, transparent 67%);
+}
+@media (max-width: 800px), (max-height: 580px) {
+  .cabinet-room .lamp {
+    left: 68%;
+  }
+  .glass-glow {
+    transform: translate(-46vw, -14vh);
+  }
+  .light-cone {
+    width: 500px;
+  }
+}

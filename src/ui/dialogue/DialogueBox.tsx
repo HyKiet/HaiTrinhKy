@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react'
 import type { DialogueLine } from '../../contracts/dialogue'
 import { characterDef, NARRATOR } from '../../content/characters'
 import { currentLine, useDialogue } from '../../state/dialogueStore'
+import { useGame } from '../../state/gameStore'
 import { sfx } from '../../systems/sfx'
 import { playVoice } from '../../systems/voice'
 import { Portrait } from './Portrait'
@@ -49,7 +50,8 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
   const typing = shown < full
   const narrator = line.speaker === 'narrator'
   const c = narrator ? NARRATOR : characterDef(line.speaker)
-  const right = !!c?.right
+  const atCabinet = useGame((s) => s.currentActivity === 'intro.flashlight')
+  const right = !!c?.right || (atCabinet && line.speaker === 'intern')
 
   // Mỗi lượt mới nói một lần (Turn được dựng lại theo key khi sang lượt); rời lượt thì im
   useEffect(
@@ -97,6 +99,7 @@ function Turn({ line, index, total }: { line: DialogueLine; index: number; total
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 12, transition: { duration: 0.15 } }}
       onClick={advance}
+      data-speaker={line.speaker}
       role="log"
       aria-live="polite"
       className={`speech absolute z-[45] cursor-pointer select-none ${right ? 'speech-right' : ''}`}

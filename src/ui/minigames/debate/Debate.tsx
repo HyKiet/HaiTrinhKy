@@ -4,6 +4,9 @@
 // Component chỉ hiển thị và báo kết quả qua callback; log và EXP ở chapters/.
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import { cardDef } from '../../../content/cards'
+import { characterDef } from '../../../content/characters'
+import { dialogueOpen, useDialogue } from '../../../state/dialogueStore'
 import { useGame } from '../../../state/gameStore'
 import { Portrait } from '../../dialogue/Portrait'
 import type { DebateOption, DebateRound } from '../../../contracts/debate'
@@ -70,6 +73,34 @@ export interface DebateProps {
   onFinish: () => void
 }
 
+/** Chỉ xem các thẻ đã mở, giữ nguyên bộ lựa chọn và quy tắc gợi ý. */
+function ForumCast({ won, wrong, speaker }: { won: boolean; wrong: boolean; speaker: string }) {
+  const owned = useGame((s) => s.unlockedCards)
+  return (
+    <>
+      <aside className="field-page forum-page">
+        <h2>Sổ Hải Trình</h2>
+        <p>Thẻ Di Sản · {owned.length}</p>
+        {owned.slice(-2).map((id) => (
+          <div key={id}>
+            <img width="48" height="48" alt="" src={`${import.meta.env.BASE_URL}ui/the/the-${id}.webp`} />
+            {cardDef(id).title}
+          </div>
+        ))}
+      </aside>
+      <div className="delegate delegate-player">
+        <Portrait speaker="khaoSatVien" expr={won ? 'proud' : wrong ? 'worried' : 'calm'} />
+        <strong>{characterDef('khaoSatVien')?.name}</strong>
+      </div>
+      <div className="delegate delegate-rival">
+        <Portrait speaker="phanBien" flip expr={won ? 'flustered' : 'calm'} />
+        <strong>{speaker}</strong>
+      </div>
+    </>
+  )
+}
+
+/** Bàn đối đáp với bộ thẻ, thời gian và phản hồi theo từng chương. */
 export function Debate({
   rounds,
   speaker = 'Đại diện phản biện',
@@ -81,6 +112,7 @@ export function Debate({
   onRoundWon,
   onFinish,
 }: DebateProps) {
+  const talking = useDialogue(dialogueOpen)
   const forum = useGame((s) => s.currentActivity === 'ch4.forum')
   const [round, setRound] = useState(0)
   const [wrong, setWrong] = useState<string[]>([])
@@ -128,12 +160,26 @@ export function Debate({
 
   const n = r.options.length
   return (
-    <div data-forum={forum} className="debate-board absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto pb-4">
+    <div
+      data-forum={forum}
+      data-speaking={talking}
+      data-won={!!won}
+      data-wrong={!!why}
+      className="debate-board absolute inset-0 z-20 flex flex-col justify-between overflow-y-auto pb-4"
+    >
+      {forum && <ForumCast won={!!won} wrong={!!why} speaker={speaker} />}
       {/* Bên phản biện */}
-      <div className="pointer-events-auto mx-auto w-[min(94vw,46rem)]">
-        <div className="mb-2 flex items-center justify-between text-[#f3ead6]">
+      <div className="argument pointer-events-auto mx-auto w-[min(94vw,46rem)]">
+        <div className="round-line mb-2 flex items-center justify-between text-[#f3ead6]">
           <span className="rounded-full bg-black/40 px-3 py-1 font-serif text-sm">
             Vòng {round + 1}/{rounds.length}
+            {forum && (
+              <span className="zone-progress" aria-hidden>
+                {rounds.map((item, i) => (
+                  <i key={item.claim} data-lit={i < round + Number(!!won)} />
+                ))}
+              </span>
+            )}
           </span>
           {timeLimitSec !== null && !won && <RoundTimer key={turn} seconds={timeLimitSec} onExpire={timeout} />}
         </div>
@@ -143,11 +189,6 @@ export function Debate({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           className="debate-claim relative"
         >
-          {forum && (
-            <div className="float-right ml-4">
-              <Portrait speaker="phanBien" size="sm" expr={won ? 'flustered' : 'calm'} flip />
-            </div>
-          )}
           <span className="font-serif italic text-[#f4cb92]">{speaker}</span>
           <span className="mt-1 block font-serif text-xl leading-snug">"{r.claim}"</span>
           <span className="absolute -bottom-2 left-10 h-4 w-4 rotate-45 bg-[#1f2229]/92" />
@@ -167,7 +208,7 @@ export function Debate({
       </div>
 
       {/* Thẻ vừa đập xuống bàn và lời đáp */}
-      <div className="pointer-events-auto mx-auto flex w-[min(94vw,46rem)] flex-col items-center gap-3">
+      <div className="response pointer-events-auto mx-auto flex w-[min(94vw,46rem)] flex-col items-center gap-3">
         <AnimatePresence>
           {won && (
             <motion.div
@@ -181,7 +222,6 @@ export function Debate({
               <p className="mt-1 leading-snug">{won.text}</p>
               {r.reply && (
                 <div className="mt-2 flex items-center gap-4 border-t border-muc/15 pt-2 font-serif italic">
-                  {forum && <Portrait speaker="khaoSatVien" size="sm" expr="proud" />}
                   <p>{r.reply}</p>
                 </div>
               )}

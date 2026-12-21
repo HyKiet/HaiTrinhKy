@@ -20,6 +20,7 @@ export default function App() {
   const musicVolume = useSettings((s) => s.musicVolume)
   const fontScale = useSettings((s) => s.fontScale)
   const titleOpen = useSettings((s) => s.titleOpen)
+  const activity = useGame((s) => s.currentActivity)
   const scene = useGame((s) => s.currentScene)
 
   useEffect(() => {
@@ -56,7 +57,13 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed inset-0 overflow-hidden bg-[#1c1814] font-sans">
+      {/* La bàn dùng nguyên giao diện và tranh cũ. Đặt phạm vi ở gốc để cả hộp thoại đi đúng cảnh. */}
+      <div
+        className="fixed inset-0 overflow-hidden bg-[#1c1814] font-sans"
+        data-art={titleOpen ? 'title' : activity === 'intro.compass' ? undefined : scene}
+        data-large={fontScale > 1 || undefined}
+        data-task={titleOpen ? undefined : activity}
+      >
         {/* Màn hình vào game che hết: chưa gắn sa bàn / hoạt động để đồng hồ (nước dâng, băng chuyền…) chưa chạy */}
         {!titleOpen && (
           <>
