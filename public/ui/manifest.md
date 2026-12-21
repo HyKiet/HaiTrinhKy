@@ -1,8 +1,8 @@
 # Phụ lục hình giao diện Hải Trình Ký
 
-Ngày tạo 20/12/2026. Công cụ OpenAI ImageGen (image_gen) cho toàn bộ hình. Bản 2 theo hướng hội họa ấn tượng đã duyệt. Các tranh được tạo từ lời mô tả, không dùng ảnh của game tham khảo làm tài nguyên. Sharp tách ô và nén WebP. Các ô đánh số từ 1, trái sang phải, trên xuống dưới. Cột P trỏ tới mô tả nguyên văn bên dưới. Nền bìa và trang đôi dùng lại tranh không chữ đã duyệt.
+[Bổ sung ngày 21/12/2026](#v3-a) · Bản đầu ngày 20/12/2026. Công cụ OpenAI ImageGen (image_gen) cho toàn bộ hình. Bản 2 theo hướng hội họa ấn tượng đã duyệt. Các tranh được tạo từ lời mô tả, không dùng ảnh của game tham khảo làm tài nguyên. Sharp tách ô và nén WebP. Các ô đánh số từ 1, trái sang phải, trên xuống dưới. Cột P trỏ tới mô tả nguyên văn bên dưới. Nền bìa và trang đôi dùng lại tranh không chữ đã duyệt.
 
-Có 62 hình, tổng 1.051.706 byte. Nét la bàn, khóa, biểu tượng điều khiển và phản hồi dùng SVG hoặc ký tự trong mã để đổi màu theo trạng thái. Bốn trạng thái nút dùng chung nền giấy, son và viền. Khung co giãn cắt chín phần bằng CSS. Hình minh họa không thay thế tư liệu. Nhóm phụ trách lịch sử cần xử lý các mục TODO(su) trước khi công bố.
+Đợt 2 có 62 hình, tổng 1.051.706 byte. Nét la bàn, khóa, biểu tượng điều khiển và phản hồi dùng SVG hoặc ký tự trong mã để đổi màu theo trạng thái. Bốn trạng thái nút dùng chung nền giấy, son và viền. Khung co giãn cắt chín phần bằng CSS. Hình minh họa không thay thế tư liệu. Nhóm phụ trách lịch sử cần xử lý các mục TODO(su) trước khi công bố.
 
 | Tệp | P | Ô | Kích thước | Byte | Ghi chú |
 |---|---|---|---|---:|---|
@@ -148,3 +148,106 @@ Góc từ trong phòng lưu trữ hàng hải Việt Nam nhìn qua khung cửa s
 Tranh nền tĩnh cho giao diện một cuốn sổ mở. Khổ ngang 16:9, tràn khung. Hướng mỹ thuật tham khảo là cách dùng ánh sáng và chất cọ của Gerda: A Flame in Winter. Sáng tác hoàn toàn mới cho Hải Trình Ký ở Việt Nam, tuyệt đối không dùng lại bối cảnh, logo, nhân vật hay hình ảnh của game tham khảo. Hội họa ấn tượng, tempera và gouache mờ trên giấy nhám màu ngà, mảng hình được gọt bằng nét cọ bẹt dứt khoát, cạnh cọ đứt đoạn, tương phản màu nóng lạnh giữa bóng xanh xám chàm, lục biển trầm và đốm nắng vàng mơ. Khối ba chiều tối giản được vẽ phủ thủ công. Tiết chế chi tiết ở chỗ tối. Trữ tình, giàu cảm xúc nhưng đời thường. Không ảnh chụp, không hoạt hình anime, không kiểu đồ họa bóng loáng, không đường viền truyện tranh. TUYỆT ĐỐI KHÔNG CHỮ, số, ký tự, dấu giả chữ, giao diện, hình mờ, logo, quân phục, cờ, bản đồ, đường biên hoặc văn bản có nội dung.
 Góc máy từ ngay trên cao nhìn vuông góc thẳng xuống quyển nhật ký mở phẳng, gần phủ kín hình trên mặt bàn gỗ nâu xám xanh than. Gáy đúng giữa hình tại x=50%, thẳng đứng, khâu bằng chỉ nâu mảnh. Bốn mép sách ngang dọc song song chính xác với bốn cạnh khung. Hai trang giấy ngà mờ sáng ấm dịu, có hạt giấy và sợi xơ rất khẽ, TRẮNG TRƠN HOÀN TOÀN không kẻ, không ố, bóng mờ chỉ nằm ở sát đường chỉ khâu và mép ngoài. Giấy rộng chiếm 91% ngang và 93% dọc khung hình. Cuốn sổ lưu trữ bình dị qua nhiều năm với bìa vải xanh mực bạc sờn nhô ra một chút, rìa trang hơi nham nhở cắt bằng tay và mấy lớp giấy lộ ra ở góc, một dải duy nhất bằng vải màu đỏ gạch nhỏ lòi ra ở mép dưới gần gáy. Bàn gỗ lộ một chút ở bốn mép, nét cọ xanh đen, góc trái có ánh ấm hắt lên. Dưới góc trái có thể lộ một mẩu nhỏ tấm ảnh úp sấp, ngoài mép phải có nửa thân bút chì gỗ. Giấy chiếm gần trọn ảnh và tuyệt đối KHÔNG bị vật nào hoặc bóng đổ che. Không thêm gáy kim loại, không họa tiết mạ vàng, không góc đồng, không minh họa trên giấy, không dấu triện, không trang trí cổ tích. Tĩnh, tinh tế, tự nhiên, hơi cũ nhưng sạch sẽ.
 ~~~
+
+## Đợt 3 · 21/12/2026
+
+Người chơi duyệt ba mẫu tủ kính, bàn công văn và Diễn đàn. Cảnh la bàn tiếp tục dùng bộ cũ. Ảnh tạo bằng OpenAI ImageGen (`image_gen`), tách ô và nén WebP bằng Sharp. Bộ bổ sung có 30 tệp với 1.406.940 byte. Tính chung 92 ảnh với 2.458.646 byte. Cột ô đếm theo hàng từ góc trên trái. Các chỗ gắn TODO(su) cần được duyệt sử liệu cùng với đợt trước. Không dùng tranh nền làm tư liệu hoặc nguồn dữ kiện.
+
+| Tệp | Mô tả | Ô | Kích thước | Byte | Ghi chú |
+|---|---|---|---|---:|---|
+| [ban-than/intern-a-calm.webp](ban-than/intern-a-calm.webp) | [A](#v3-a) | 1 | 390×390 | 39144 | Nhân vật hư cấu. |
+| [ban-than/intern-a-worried.webp](ban-than/intern-a-worried.webp) | [A](#v3-a) | 2 | 390×390 | 39690 | Nhân vật hư cấu. |
+| [ban-than/intern-a-proud.webp](ban-than/intern-a-proud.webp) | [A](#v3-a) | 3 | 390×390 | 37158 | Nhân vật hư cấu. |
+| [ban-than/intern-b-calm.webp](ban-than/intern-b-calm.webp) | [A](#v3-a) | 4 | 390×390 | 52484 | Nhân vật hư cấu. |
+| [ban-than/intern-b-worried.webp](ban-than/intern-b-worried.webp) | [A](#v3-a) | 5 | 390×390 | 49092 | Nhân vật hư cấu. |
+| [ban-than/intern-b-proud.webp](ban-than/intern-b-proud.webp) | [A](#v3-a) | 6 | 390×390 | 46520 | Nhân vật hư cấu. |
+| [ban-than/intern-c-calm.webp](ban-than/intern-c-calm.webp) | [A](#v3-a) | 7 | 390×390 | 39538 | Nhân vật hư cấu. |
+| [ban-than/intern-c-worried.webp](ban-than/intern-c-worried.webp) | [A](#v3-a) | 8 | 390×390 | 39858 | Nhân vật hư cấu. |
+| [ban-than/intern-c-proud.webp](ban-than/intern-c-proud.webp) | [A](#v3-a) | 9 | 390×390 | 40142 | Nhân vật hư cấu. |
+| [ban-than/cai-thuyen-calm.webp](ban-than/cai-thuyen-calm.webp) | [B](#v3-b) | 1 | 390×390 | 40776 | TODO(su) · Cai thuyền hư cấu, kiểm tra nón và áo. |
+| [ban-than/cai-thuyen-worried.webp](ban-than/cai-thuyen-worried.webp) | [B](#v3-b) | 2 | 390×390 | 40140 | TODO(su) · Cai thuyền hư cấu, kiểm tra nón và áo. |
+| [ban-than/cai-thuyen-proud.webp](ban-than/cai-thuyen-proud.webp) | [B](#v3-b) | 3 | 390×390 | 39772 | TODO(su) · Cai thuyền hư cấu, kiểm tra nón và áo. |
+| [ban-than/ky-thuat-vien-calm.webp](ban-than/ky-thuat-vien-calm.webp) | [B](#v3-b) | 4 | 390×390 | 29956 | Nhân vật hư cấu. |
+| [ban-than/ky-thuat-vien-worried.webp](ban-than/ky-thuat-vien-worried.webp) | [B](#v3-b) | 5 | 390×390 | 29702 | Nhân vật hư cấu. |
+| [ban-than/ky-thuat-vien-proud.webp](ban-than/ky-thuat-vien-proud.webp) | [B](#v3-b) | 6 | 390×390 | 29800 | Nhân vật hư cấu. |
+| [ban-than/chuyen-vien-calm.webp](ban-than/chuyen-vien-calm.webp) | [B](#v3-b) | 7 | 390×390 | 34276 | Nhân vật hư cấu. |
+| [ban-than/chuyen-vien-worried.webp](ban-than/chuyen-vien-worried.webp) | [B](#v3-b) | 8 | 390×390 | 34294 | Nhân vật hư cấu. |
+| [ban-than/chuyen-vien-proud.webp](ban-than/chuyen-vien-proud.webp) | [B](#v3-b) | 9 | 390×390 | 34590 | Nhân vật hư cấu. |
+| [ban-than/khao-sat-vien-calm.webp](ban-than/khao-sat-vien-calm.webp) | [C](#v3-c) | 1 | 390×390 | 37266 | Nhân vật hư cấu. |
+| [ban-than/khao-sat-vien-worried.webp](ban-than/khao-sat-vien-worried.webp) | [C](#v3-c) | 2 | 390×390 | 39818 | Nhân vật hư cấu. |
+| [ban-than/khao-sat-vien-proud.webp](ban-than/khao-sat-vien-proud.webp) | [C](#v3-c) | 3 | 390×390 | 38132 | Nhân vật hư cấu. |
+| [ban-than/phan-bien-calm.webp](ban-than/phan-bien-calm.webp) | [C](#v3-c) | 4 | 390×390 | 34560 | Nhân vật hư cấu. |
+| [ban-than/phan-bien-flustered.webp](ban-than/phan-bien-flustered.webp) | [C](#v3-c) | 5 | 390×390 | 35396 | Nhân vật hư cấu. |
+| [boi-canh/khoang-tau.webp](boi-canh/khoang-tau.webp) | [D](#v3-d) | 1 | 764×508 | 84426 | TODO(su) · Hình gợi ghe buồm, chỉ dùng làm phông. |
+| [boi-canh/tram-bao.webp](boi-canh/tram-bao.webp) | [D](#v3-d) | 2 | 764×508 | 74274 | Máy thu và đèn hư cấu. |
+| [boi-canh/ban-doc.webp](boi-canh/ban-doc.webp) | [D](#v3-d) | 3 | 764×508 | 56748 | Bàn đọc phòng lưu trữ. |
+| [boi-canh/binh-minh.webp](boi-canh/binh-minh.webp) | [D](#v3-d) | 4 | 764×508 | 81826 | Cảng nhìn từ cửa sổ. |
+| [boi-canh/tu-kinh.webp](boi-canh/tu-kinh.webp) | [E](#v3-e) | 1 | 1024×683 | 73964 | TODO(su) · Vật gỗ gợi cọc trong tủ. Ánh đèn do giao diện dựng. |
+| [boi-canh/van-kho.webp](boi-canh/van-kho.webp) | [F](#v3-f) | 3 | 764×508 | 90280 | Bàn công văn, giấy trống. |
+| [boi-canh/dien-dan.webp](boi-canh/dien-dan.webp) | [F](#v3-f) | 4 | 764×508 | 63318 | Dùng ánh sáng và hội trường ở rìa, giữ bản đồ 3D. |
+
+### V3-A
+
+Tham chiếu nhân vật thực tập sinh của [bản phác](../../design/ui/duyet-2d-2026-12-21/nguon-tranh.md#a).
+
+```text
+Tạo một tờ chân dung cho game Hải Trình Ký, lưới VUÔNG chuẩn 3 hàng 3 cột bằng nhau, tổng 9 hình bán thân TÁCH NỀN ALPHA. Dùng đúng chất tranh minh họa truyện tranh Việt Nam trong ảnh tham chiếu, nét viền mực nâu đen thanh, tô khối màu sạch, ánh viền vàng từ một bên, gương mặt biểu cảm, tỷ lệ tự nhiên. BẢN CẮT ẢNH, mỗi ô vuông là một chân dung độc lập có đủ tóc, hai vai và phần áo tới ngang ngực, chừa khe trong suốt rõ giữa các hàng và giữa các cột, không chạm ranh giới tại 1/3 và 2/3. Không viền khung, không chữ, không cờ, không quân phục, không người thật. Các cột cùng một người, cùng một góc mặt, cùng tóc và trang phục, CỘT TRÁI bình tĩnh, CỘT GIỮA lo lắng nhướn mày hé miệng, CỘT PHẢI tự hào cười tươi. Tất cả là người trưởng thành hư cấu.
+Hàng trên là nam thực tập sinh Việt Nam 22 tuổi tóc đen ngắn, đeo tai nghe chụp tai màu vàng mù tạt trên đầu, áo khoác nâu mật ong trên áo thun sáng, nhìn sang TRÁI. Hàng giữa là nữ thực tập sinh Việt Nam 22 tuổi áo khoác đỏ gạch, sơ mi trắng, tóc đen buộc đuôi ngựa cao, ruy băng đỏ, nhìn sang TRÁI. Hàng dưới là nam thực tập sinh kính tròn trong ảnh tham chiếu, giữ y nguyên ngoại hình và góc nhìn sang TRÁI, áo khoác xanh xám có mũ ngoài sơ mi trắng.
+```
+
+### V3-B
+
+Tham chiếu chuyên viên văn khố của bản phác.
+
+```text
+Tạo một tờ chân dung cho game Hải Trình Ký, lưới VUÔNG chuẩn 3 hàng 3 cột bằng nhau, tổng 9 hình bán thân TÁCH NỀN ALPHA. Dùng đúng chất tranh minh họa truyện tranh Việt Nam trong ảnh tham chiếu, nét viền mực nâu đen thanh, tô khối màu sạch, ánh viền vàng từ một bên, gương mặt biểu cảm, tỷ lệ tự nhiên. BẢN CẮT ẢNH, mỗi ô vuông là một chân dung độc lập có đủ tóc, hai vai và phần áo tới ngang ngực, chừa khe trong suốt rõ giữa các hàng và giữa các cột, không chạm ranh giới tại 1/3 và 2/3. Không viền khung, không chữ, không cờ, không quân phục, không người thật. Các cột cùng một người, cùng một góc mặt, cùng tóc và trang phục, CỘT TRÁI bình tĩnh, CỘT GIỮA lo lắng nhướn mày hé miệng, CỘT PHẢI tự hào cười tươi. Tất cả là người trưởng thành hư cấu.
+Hàng trên là người đi biển Việt Nam khoảng 45 tuổi, da rám nắng, khỏe khoắn, râu ngắn, nón lá Việt Nam màu rơm giản dị, áo vải thô nâu sòng trơn, góc mặt nhìn PHẢI. Hàng giữa là nam kỹ thuật viên dân sự trạm thời tiết khoảng 34 tuổi, gầy, sạch râu, mũ vải lưỡi trai trơn màu xanh than, áo sơ mi xanh chàm, nhìn PHẢI. Hàng dưới là nữ chuyên viên văn khố đúng như hình tham chiếu, ngoài 40 đeo kính búi tóc, áo công sở màu ô liu, mặt nhìn PHẢI.
+```
+
+Lần hai dùng chính tờ vừa tạo để làm sạch kênh trong suốt.
+
+```text
+Tách nền thật sạch của tờ 9 chân dung game đã gửi. Nền hoàn toàn trong suốt với alpha bằng 0, tuyệt đối không còn lớp giấy trắng mờ, không có bóng đổ, không vầng sáng, không viền trắng xung quanh. Giữ chính xác lưới hình vuông 3 hàng × 3 cột, mọi vị trí và khoảng cách, chừa khe trong suốt giữa mỗi hàng và mỗi cột, đủ 9 nhân vật bán thân, tất cả biểu cảm, nét vẽ và màu như cũ. Không thêm gì vào ảnh.
+```
+
+### V3-C
+
+Tham chiếu khảo sát viên và đại diện phản biện của bản phác.
+
+```text
+Tạo một tờ chân dung cho game Hải Trình Ký, lưới VUÔNG chuẩn 3 hàng 3 cột bằng nhau, tổng 9 hình bán thân TÁCH NỀN ALPHA. Dùng đúng chất tranh minh họa truyện tranh Việt Nam trong ảnh tham chiếu, nét viền mực nâu đen thanh, tô khối màu sạch, ánh viền vàng từ một bên, gương mặt biểu cảm, tỷ lệ tự nhiên. BẢN CẮT ẢNH, mỗi ô vuông là một chân dung độc lập có đủ tóc, hai vai và phần áo tới ngang ngực, chừa khe trong suốt rõ giữa các hàng và giữa các cột, không chạm ranh giới tại 1/3 và 2/3. Không viền khung, không chữ, không cờ, không quân phục, không người thật. Các cột cùng một người, cùng một góc mặt, cùng tóc và trang phục, CỘT TRÁI bình tĩnh, CỘT GIỮA lo lắng nhướn mày hé miệng, CỘT PHẢI tự hào cười tươi. Tất cả là người trưởng thành hư cấu.
+Hàng trên là nữ khảo sát viên trẻ trong hình đầu, tóc cột thấp áo xanh, nhìn sang PHẢI. Hàng giữa là đại diện phản biện trong hình thứ hai, tóc bạc vest và cà vạt, nhìn sang TRÁI, cột thứ hai nhân vật bối rối vì bị phản bác. Hàng dưới lặp lại nữ khảo sát viên cùng góc nhìn PHẢI, mặc áo khoác gió xanh lá và đội mũ lưỡi trai xanh lá thay vì áo xanh than.
+```
+
+### V3-D
+
+Tham chiếu tủ kính và bàn công văn của bản phác.
+
+```text
+Tạo lưới 2x2 bốn tranh bối cảnh cho game Hải Trình Ký. Các ảnh tham chiếu là chỉ dẫn về nét viền mảnh, minh họa truyện tranh điện ảnh Việt Nam có chiều sâu, ánh sáng hổ phách, màu gỗ, giấy, xanh đen. Tờ ngang 3:2. Bốn tranh phủ kín mép ô, cắt chính xác tại 50% rộng và cao. Không có viền ô. Mỗi cảnh có ánh sáng ở giữa, viền tối dịu, khoảng trống rộng ở giữa để chồng sổ lên sau. Không người, không tay, không chữ, không ký hiệu, không hình mờ, không cờ, không quân phục, không bản đồ hay tài liệu lịch sử.
+TRÊN TRÁI là buồng gỗ của một thuyền buồm gỗ nhỏ Việt Nam trên biển, nhìn từ phía trước một bàn gỗ trống ra cửa sổ mở hướng ra biển xanh ngọc nắng chiều, bên góc trái có cuộn dây thừng, bên góc phải có đèn dầu.
+TRÊN PHẢI là bàn gỗ trong trạm khí tượng ven biển thập niên 1930 giữa một đêm mưa bão, bên trái một máy vô tuyến dân dụng cổ, kính cửa sổ có vệt mưa và biển, đèn bão vàng bên phải.
+DƯỚI TRÁI là một mặt bàn phòng lưu trữ đêm khuya giống ảnh thứ hai nhưng sạch thoáng, bỏ hoàn toàn tay, giấy, dấu, kính lúp và băng chuyền, chỉ còn một chồng bìa giấy và ánh đèn bàn góc phải, những dãy tủ hồ sơ tối mờ phía xa.
+DƯỚI PHẢI là một phòng đọc sáng ấm khi bình minh qua cửa sổ, nhìn từ bàn gỗ thư viện ra ngoài cửa sổ thấy cảng nhỏ Việt Nam với vài thuyền cá, trời hồng cam và biển, vài tập sách hai bên mép.
+```
+
+### V3-E
+
+Chỉnh ô đầu của tờ F.
+
+```text
+Chỉnh chính ảnh nền tủ kính đã gửi để làm nền tương tác. Giữ chính xác phối cảnh và mọi vị trí, bố cục ba tủ gỗ, bàn, la bàn đồng, sách và bàn tay đang cầm đèn pin, cùng nét vẽ, tỷ lệ 3:2. CHỈ TẮT CHÙM SÁNG phát ra từ đèn pin, bỏ quầng sáng và vệt bụi trong ánh sáng, dùng ánh sáng vàng hổ phách môi trường thật yếu đồng đều trên cả ba tủ như độ sáng của tủ thứ hai, phần bàn gỗ vẫn ấm dịu. Mặt kính tủ thứ nhất tối như hai tủ còn lại. Giữ nguyên tay, đèn pin, sách và vật thể, viền mảnh quanh mọi vật. Không thêm vật, số, ký tự, chữ hoặc khung. Lý do là trò chơi sẽ tự vẽ chùm sáng riêng theo chuột.
+```
+
+### V3-F
+
+Bốn ảnh người dùng gửi là tham chiếu. Chỉ dùng hai ô dưới cho văn khố và hội trường. Ô trên trái được tách ánh sáng theo mô tả E.
+
+```text
+Chuyển bốn ảnh tham chiếu người dùng cung cấp thành MỘT tờ tranh bối cảnh sạch (background atlas) cho game phiêu lưu Hải Trình Ký. Vẽ lại bối cảnh dưới các lớp giao diện. Tờ tranh khổ ngang 3:2, bốn ô bằng nhau xếp lưới 2 cột × 2 hàng, cắt CHÍNH XÁC tại 50% ngang và 50% dọc. Bốn tranh riêng biệt tỉ lệ 3:2 tràn sát mép ô, sát nhau hoàn toàn. Không viền, không khe, không dải trắng hay đen ngăn cách. Giữ cách chiếu sáng điện ảnh, nét vẽ tay viền mảnh kiểu truyện tranh phiêu lưu có chiều sâu, tô bóng mượt, vật liệu gỗ, giấy và đồng, phối cảnh góc nhìn người chơi như các hình tham chiếu. Gỡ toàn bộ lớp giao diện, chữ, số, nhãn, đồng hồ, biểu trưng, các bảng, sổ mở bên trái, khung thoại đáy, chân dung và watermark ở cả bốn ô. Giữ các điểm chính ở 60% giữa mỗi ô, chừa trên cùng 15% và dưới cùng 18% tối, tương phản nhẹ để sau này ghép chữ bằng mã. Mỗi bức là một cảnh đẹp độc lập.
+TRÊN TRÁI dựa vào ảnh tủ kính: nhìn thẳng ba tủ gỗ cổ cao đứng sát nhau trong phòng lưu trữ tối, mỗi tủ kính có một hiện vật thẻ tre mờ không chữ, một bàn tay áo dài ở rất sát rìa phải cầm đèn pin đen rọi chùm sáng xiên qua bụi vào tủ thứ nhất, bàn gỗ chân tủ và la bàn đồng nhỏ.
+TRÊN PHẢI dựa vào ảnh la bàn: đặc tả lớn mặt la bàn hàng hải bằng đồng cổ tinh xảo đặt trên mặt bàn gỗ, chiếm 56% chiều rộng và nằm giữa ô, kim la bàn và hoa gió ở chính giữa, ba khe trống lắp mảnh, đèn pin bạc chiếu từ phía trái, bàn tay phải người lớn đang lắp một miếng đồng trơn từ bên phải, tia sáng vàng dịu. Không chữ số hay ký hiệu trên đồng.
+DƯỚI TRÁI dựa vào ảnh chương 3: văn khố thập niên 1950 ban đêm, đèn bàn đồng ở trên phải, chồng bìa hồ sơ ở trái, băng chuyền cơ khí nằm ngang có tờ giấy trống xếp ngay ngắn, phía trước có đôi bàn tay người lớn, kính lúp đang soi tờ giấy màu kem NGANG tầm giữa khung, lọ mực son và dấu gỗ đỏ cạnh phải. Chỉ bề mặt giấy trống.
+DƯỚI PHẢI dựa vào ảnh hội trường: phòng họp hiện đại xanh hải quân, hai dãy bàn gỗ và ghế trống đối xứng thành hình chữ U ôm quanh bàn kính phát sáng màu lam ngọc ở giữa ô; trên mặt bàn chỉ là sóng nước biển trừu tượng lấp lánh dưới kính, vài đường cong ánh sáng như sóng lan mặt nước. Tuyệt đối không có bản đồ, châu lục, địa giới, ký hiệu, đường ranh hay chữ. Không người ở ô này.
+Cấm mọi chữ viết, số, ký tự, cờ, quân phục hoặc bản đồ trên cả tờ tranh. Không chép ký hiệu góc dưới của hình gốc.
+```
