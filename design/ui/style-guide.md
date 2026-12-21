@@ -1,5 +1,16 @@
 # Hướng dẫn phong cách 2D · Hải Trình Ký
 
+## Bản 3 · Ngày 21/12/2026
+
+Ba [mẫu được duyệt](duyet-2d-2026-12-21/README.md) là **01 Tủ kính**, **03 Văn khố** và **04 Diễn đàn**. Riêng hoạt động `intro.compass` giữ hình, giao diện và điều khiển bản 2. [Ảnh trong game](../../production/qa/evidence/giao-dien-2d-2026-12-21/README.md) · [Kết quả thử](../../production/qa/ui-giao-dien-2d-2026-12-21.md).
+
+- Đặt tên chương bên trái, phiếu nhiệm vụ ở giữa, nút mở Sổ và EXP bên phải. Để trống phần giữa cho người chơi thao tác. Khi thiếu chỗ, ưu tiên câu hỏi, lựa chọn, thời gian và lời phản hồi.
+- Ánh sáng trong phòng tủ đi theo con trỏ. Ánh đèn hổ phách tại bàn công văn hướng mắt về tờ đang soi. Ở Diễn đàn, giữ sa bàn 3D sau thẻ và chân dung hai bên.
+- Dùng giấy ngà, nét mực nâu đen, dấu son, viền giấy xước nhẹ, chân dung bán thân có biểu cảm. Cỡ chữ cơ bản 16, 18 hoặc 20 px tùy thiết lập. Mọi lời dẫn, mốc năm và số liệu lấy từ trò chơi.
+- Sổ bên mép cảnh chỉ tóm lược thông tin đã có. Bấm Tab để mở Sổ đầy đủ. Nền và chân dung dùng theo cảnh, xem [danh mục và nguồn tranh](../../public/ui/manifest.md#v3-a).
+
+## Các quyết định trước đợt 3
+
 **Bản 2 · Ngày 20/12/2026 · Đã duyệt và tích hợp · GDD 4–7, 9, 14–16**
 
 Người chơi nhìn qua vai cô thực tập sinh ra bến cá lúc chiều xuống. Khi nước dâng trên sa bàn, ánh nắng ngoài cửa sổ lại xuất hiện trong phòng, lần này phản chiếu trên mặt nước. Mở Sổ, người chơi gặp lại chiếc la bàn trên bàn qua một nét ký họa. Ba hình nối với nhau bằng ánh sáng và những đồ vật thân thuộc.
